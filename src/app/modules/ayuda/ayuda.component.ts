@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { AppIconsModule } from '../../shared/icons.module';
+import { AppIconsModule } from '../../shared/icons';
 
 @Component({
   standalone: true,

@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { AppIconsModule } from '../../../shared/icons.module';
+import { AppIconsModule } from '../../../shared/icons';
 import { Chart, registerables } from 'chart.js';
 import { ReportesService } from '../../../core/services/reportes.service';
 import { forkJoin } from 'rxjs';

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
-import { AppIconsModule } from '../../shared/icons.module';
+import { AppIconsModule } from '../../shared/icons';
 
 @Component({
   standalone: true,

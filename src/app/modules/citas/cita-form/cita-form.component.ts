@@ -10,7 +10,7 @@ import { AbogadosService } from '../../../core/services/abogados.service';
 import { OficinasService } from '../../../core/services/oficinas.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
-import { AppIconsModule } from '../../../shared/icons.module';
+import { AppIconsModule } from '../../../shared/icons';
 
 interface Abogado { id: string; nombre: string; }
 interface AreaDerecho { id: string; nombre: string; }

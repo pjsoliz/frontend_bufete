@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ApiService } from '../../../core/services/api.services';
-import { AppIconsModule } from '../../../shared/icons.module';
+import { AppIconsModule } from '../../../shared/icons';
 
 @Component({
   standalone: true,

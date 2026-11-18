@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
-import { AppIconsModule } from '../../../../shared/icons.module';
+import { AppIconsModule } from '../../../../shared/icons';
 
 interface Notification {
   id: number;

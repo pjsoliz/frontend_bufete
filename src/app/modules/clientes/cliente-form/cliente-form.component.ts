@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } 
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { ClientesService, ClienteCreate } from '../../../core/services/clientes.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons.module';
+import { AppIconsModule } from '../../../shared/icons';
 
 @Component({
   standalone: true,

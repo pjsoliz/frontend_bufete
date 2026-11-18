@@ -6,7 +6,7 @@ import { CitasService } from '../../../core/services/citas.service';
 import { UsuariosService } from '../../../core/services/usuarios.service';
 import { ClientesService } from '../../../core/services/clientes.service';
 import { AbogadosService } from '../../../core/services/abogados.service';
-import { AppIconsModule } from '../../../shared/icons.module';
+import { AppIconsModule } from '../../../shared/icons';
 
 interface Estadistica {
   titulo: string;
