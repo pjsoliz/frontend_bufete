@@ -8,7 +8,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'login',
-        loadComponent: () => import('./modules/auth/login/login.component').then(m => m.LoginComponent)
+        loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
       },
       {
         path: '',
@@ -24,7 +24,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: () => import('./modules/dashboard/admin-dashboard/admin-dashboard.component').then(m => m.DashboardAdminComponent)
+        loadComponent: () => import('./features/dashboard/admin-dashboard/admin-dashboard.component').then(m => m.DashboardAdminComponent)
       },
       {
         path: 'clientes',
@@ -33,19 +33,19 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            loadComponent: () => import('./modules/clientes/clientes-list/clientes-list.component').then(m => m.ClientesListComponent)
+            loadComponent: () => import('./features/clientes/clientes-list/clientes-list.component').then(m => m.ClientesListComponent)
           },
           {
             path: 'nuevo',
-            loadComponent: () => import('./modules/clientes/cliente-form/cliente-form.component').then(m => m.ClienteFormComponent)
+            loadComponent: () => import('./features/clientes/cliente-form/cliente-form.component').then(m => m.ClienteFormComponent)
           },
           {
             path: 'editar/:id',
-            loadComponent: () => import('./modules/clientes/cliente-form/cliente-form.component').then(m => m.ClienteFormComponent)
+            loadComponent: () => import('./features/clientes/cliente-form/cliente-form.component').then(m => m.ClienteFormComponent)
           },
           {
             path: ':id',
-            loadComponent: () => import('./modules/clientes/cliente-detalle/cliente-detalle.component').then(m => m.ClienteDetalleComponent)
+            loadComponent: () => import('./features/clientes/cliente-detalle/cliente-detalle.component').then(m => m.ClienteDetalleComponent)
           }
         ]
       },
@@ -55,25 +55,25 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            loadComponent: () => import('./modules/citas/citas-list/citas-list.component').then(m => m.CitasListComponent),
+            loadComponent: () => import('./features/citas/citas-list/citas-list.component').then(m => m.CitasListComponent),
             canActivate: [roleGuard],
             data: { roles: ['admin', 'abogado', 'asistente_legal'] }
           },
           {
             path: 'nueva',
-            loadComponent: () => import('./modules/citas/cita-form/cita-form.component').then(m => m.CitaFormComponent),
+            loadComponent: () => import('./features/citas/cita-form/cita-form.component').then(m => m.CitaFormComponent),
             canActivate: [roleGuard],
             data: { roles: ['admin', 'abogado', 'asistente_legal'] }
           },
           {
             path: 'editar/:id',
-            loadComponent: () => import('./modules/citas/cita-form/cita-form.component').then(m => m.CitaFormComponent),
+            loadComponent: () => import('./features/citas/cita-form/cita-form.component').then(m => m.CitaFormComponent),
             canActivate: [roleGuard],
             data: { roles: ['admin', 'abogado', 'asistente_legal'] }
           },
           {
             path: ':id',
-            loadComponent: () => import('./modules/citas/cita-detalle/cita-detalle.component').then(m => m.CitaDetalleComponent),
+            loadComponent: () => import('./features/citas/cita-detalle/cita-detalle.component').then(m => m.CitaDetalleComponent),
             canActivate: [roleGuard],
             data: { roles: ['admin', 'abogado', 'asistente_legal'] }
           }
@@ -86,7 +86,7 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            loadComponent: () => import('./modules/reportes/reportes-list/reportes-list.component').then(m => m.ReportesListComponent)
+            loadComponent: () => import('./features/reportes/reportes-list/reportes-list.component').then(m => m.ReportesListComponent)
           }
         ]
       },
@@ -97,30 +97,30 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            loadComponent: () => import('./modules/usuarios/usuarios-list/usuarios-list.component').then(m => m.UsuariosListComponent)
+            loadComponent: () => import('./features/usuarios/usuarios-list/usuarios-list.component').then(m => m.UsuariosListComponent)
           },
           {
             path: 'nuevo',
-            loadComponent: () => import('./modules/usuarios/usuario-form/usuario-form.component').then(m => m.UsuarioFormComponent)
+            loadComponent: () => import('./features/usuarios/usuario-form/usuario-form.component').then(m => m.UsuarioFormComponent)
           },
           {
             path: 'editar/:id',
-            loadComponent: () => import('./modules/usuarios/usuario-form/usuario-form.component').then(m => m.UsuarioFormComponent)
+            loadComponent: () => import('./features/usuarios/usuario-form/usuario-form.component').then(m => m.UsuarioFormComponent)
           },
           {
             path: ':id',
-            loadComponent: () => import('./modules/usuarios/usuario-detalle/usuario-detalle.component').then(m => m.UsuarioDetalleComponent)
+            loadComponent: () => import('./features/usuarios/usuario-detalle/usuario-detalle.component').then(m => m.UsuarioDetalleComponent)
           }
         ]
       },
       {
         path: 'configuracion',
-        loadComponent: () => import('./modules/configuracion/configuracion.component').then(m => m.ConfiguracionComponent),
+        loadComponent: () => import('./features/configuracion/configuracion.component').then(m => m.ConfiguracionComponent),
         canActivate: [authGuard]
       },
       {
         path: 'ayuda',
-        loadComponent: () => import('./modules/ayuda/ayuda.component').then(m => m.AyudaComponent),
+        loadComponent: () => import('./features/ayuda/ayuda.component').then(m => m.AyudaComponent),
         canActivate: [authGuard]
       },
       {
