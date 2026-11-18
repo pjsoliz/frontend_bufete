@@ -1,13 +1,8 @@
-<aside class="sidebar" [class.collapsed]="isCollapsed">
-  <!-- Botón de Colapsar / Expandir (Apple Spring Button) -->
-  <button class="collapse-toggle" (click)="toggleCollapse()" [title]="isCollapsed ? 'Expandir barra' : 'Colapsar barra'" aria-label="Colapsar navegación">
-    <i-lucide [name]="isCollapsed ? 'chevron-right' : 'chevron-left'" [size]="18"></i-lucide>
-  </button>
-
+<aside class="sidebar" [class.collapsed]="isCollapsed()">
   <!-- Navegación Principal -->
   <nav class="sidebar-nav">
     <div class="nav-group">
-      @if (!isCollapsed) {
+      @if (!isCollapsed()) {
         <span class="group-label">GESTIÓN PRINCIPAL</span>
       }
 
@@ -16,12 +11,12 @@
         routerLink="/dashboard" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Panel de Control' : ''"
+        [title]="isCollapsed() ? 'Panel de Control' : ''"
       >
         <div class="nav-icon-wrapper">
           <i-lucide name="layout-dashboard" [size]="20"></i-lucide>
         </div>
-        @if (!isCollapsed) {
+        @if (!isCollapsed()) {
           <span class="nav-text">Dashboard</span>
         }
         <div class="active-indicator"></div>
@@ -32,12 +27,12 @@
         routerLink="/citas" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Gestión de Citas' : ''"
+        [title]="isCollapsed() ? 'Gestión de Citas' : ''"
       >
         <div class="nav-icon-wrapper">
           <i-lucide name="calendar" [size]="20"></i-lucide>
         </div>
-        @if (!isCollapsed) {
+        @if (!isCollapsed()) {
           <span class="nav-text">Citas Jurídicas</span>
         }
         <div class="active-indicator"></div>
@@ -48,12 +43,12 @@
         routerLink="/clientes" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Expedientes de Clientes' : ''"
+        [title]="isCollapsed() ? 'Expedientes de Clientes' : ''"
       >
         <div class="nav-icon-wrapper">
           <i-lucide name="user" [size]="20"></i-lucide>
         </div>
-        @if (!isCollapsed) {
+        @if (!isCollapsed()) {
           <span class="nav-text">Clientes</span>
         }
         <div class="active-indicator"></div>
@@ -61,9 +56,9 @@
     </div>
 
     <!-- Sección Administrativa (Solo Admin) -->
-    @if (isAdmin) {
+    @if (isAdmin()) {
       <div class="nav-group">
-        @if (!isCollapsed) {
+        @if (!isCollapsed()) {
           <span class="group-label">ADMINISTRACIÓN</span>
         }
 
@@ -72,12 +67,12 @@
           routerLink="/reportes" 
           routerLinkActive="active"
           class="nav-item"
-          [title]="isCollapsed ? 'Analíticas y Reportes' : ''"
+          [title]="isCollapsed() ? 'Analíticas y Reportes' : ''"
         >
           <div class="nav-icon-wrapper">
             <i-lucide name="chart-no-axes-combined" [size]="20"></i-lucide>
           </div>
-          @if (!isCollapsed) {
+          @if (!isCollapsed()) {
             <span class="nav-text">Analíticas</span>
           }
           <div class="active-indicator"></div>
@@ -88,12 +83,12 @@
           routerLink="/usuarios" 
           routerLinkActive="active"
           class="nav-item"
-          [title]="isCollapsed ? 'Usuarios del Sistema' : ''"
+          [title]="isCollapsed() ? 'Usuarios del Sistema' : ''"
         >
           <div class="nav-icon-wrapper">
             <i-lucide name="users" [size]="20"></i-lucide>
           </div>
-          @if (!isCollapsed) {
+          @if (!isCollapsed()) {
             <span class="nav-text">Usuarios</span>
           }
           <div class="active-indicator"></div>
@@ -110,12 +105,12 @@
         routerLink="/configuracion" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Configuración' : ''"
+        [title]="isCollapsed() ? 'Configuración' : ''"
       >
         <div class="nav-icon-wrapper">
           <i-lucide name="settings" [size]="20"></i-lucide>
         </div>
-        @if (!isCollapsed) {
+        @if (!isCollapsed()) {
           <span class="nav-text">Configuración</span>
         }
         <div class="active-indicator"></div>
@@ -126,12 +121,12 @@
         routerLink="/ayuda" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Centro de Ayuda' : ''"
+        [title]="isCollapsed() ? 'Centro de Ayuda' : ''"
       >
         <div class="nav-icon-wrapper">
           <i-lucide name="help-circle" [size]="20"></i-lucide>
         </div>
-        @if (!isCollapsed) {
+        @if (!isCollapsed()) {
           <span class="nav-text">Centro de Ayuda</span>
         }
         <div class="active-indicator"></div>
@@ -140,15 +135,15 @@
   </nav>
 
   <!-- Footer del Sidebar -->
-  @if (!isCollapsed) {
+  @if (!isCollapsed()) {
     <div class="sidebar-footer">
-      @if (currentUser) {
+      @if (currentUser()) {
         <div class="footer-user-card">
           <div class="user-role-badge">
             <i-lucide [name]="getUserIcon()" [size]="14"></i-lucide>
             <span>{{ getRolTexto() }}</span>
           </div>
-          <div class="user-display-name">{{ currentUser.nombreCompleto || currentUser.nombre || 'Usuario Activo' }}</div>
+          <div class="user-display-name">{{ currentUser()?.nombreCompleto || currentUser()?.nombre || 'Usuario Activo' }}</div>
         </div>
       }
 

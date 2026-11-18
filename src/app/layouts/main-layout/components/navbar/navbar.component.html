@@ -25,28 +25,28 @@
     <div class="navbar-item notifications-wrapper">
       <button class="icon-btn" (click)="toggleNotifications()" title="Notificaciones" aria-label="Notificaciones">
         <i-lucide name="bell" [size]="19"></i-lucide>
-        @if (unreadNotifications > 0) {
-          <span class="notification-badge">{{ unreadNotifications }}</span>
+        @if (unreadNotifications() > 0) {
+          <span class="notification-badge">{{ unreadNotifications() }}</span>
         }
       </button>
 
       <!-- Dropdown Notificaciones -->
-      @if (showNotifications) {
+      @if (showNotifications()) {
         <div class="dropdown-menu notifications-dropdown fade-in">
           <div class="dropdown-header">
             <div class="header-title">
               <span class="title">Notificaciones</span>
-              @if (unreadNotifications > 0) {
-                <span class="badge badge-primary">{{ unreadNotifications }} nuevas</span>
+              @if (unreadNotifications() > 0) {
+                <span class="badge badge-primary">{{ unreadNotifications() }} nuevas</span>
               }
             </div>
-            @if (unreadNotifications > 0) {
+            @if (unreadNotifications() > 0) {
               <button class="text-btn" (click)="markAllAsRead()">Marcar leídas</button>
             }
           </div>
 
           <div class="notifications-list">
-            @for (notif of notifications; track notif.id) {
+            @for (notif of notifications(); track notif.id) {
               <div class="notification-item" [class.unread]="!notif.read" (click)="markAsRead(notif)">
                 <div class="notif-icon" [class]="'notif-' + notif.type">
                   <i-lucide [name]="getNotificationIcon(notif.type)" [size]="16"></i-lucide>
@@ -74,8 +74,8 @@
     <div class="navbar-item user-menu" (click)="toggleUserMenu()">
       <div class="user-pill">
         <div class="user-avatar">
-          @if (userAvatar) {
-            <img [src]="userAvatar" alt="Avatar de usuario">
+          @if (userAvatar()) {
+            <img [src]="userAvatar()" alt="Avatar de usuario">
           } @else {
             <div class="avatar-placeholder">
               <i-lucide name="user" [size]="18"></i-lucide>
@@ -83,19 +83,19 @@
           }
         </div>
         <div class="user-info">
-          <span class="user-name">{{ userName || 'Usuario' }}</span>
-          <span class="user-role">{{ getRoleLabel(userRole) }}</span>
+          <span class="user-name">{{ userName() || 'Usuario' }}</span>
+          <span class="user-role">{{ getRoleLabel(userRole()) }}</span>
         </div>
-        <i-lucide name="chevron-down" [size]="15" class="dropdown-chevron" [class.rotated]="showUserMenu"></i-lucide>
+        <i-lucide name="chevron-down" [size]="15" class="dropdown-chevron" [class.rotated]="showUserMenu()"></i-lucide>
       </div>
 
       <!-- Dropdown de Usuario Apple Glass -->
-      @if (showUserMenu) {
+      @if (showUserMenu()) {
         <div class="dropdown-menu user-dropdown fade-in">
           <div class="user-dropdown-profile">
             <div class="profile-avatar">
-              @if (userAvatar) {
-                <img [src]="userAvatar" alt="Avatar de usuario">
+              @if (userAvatar()) {
+                <img [src]="userAvatar()" alt="Avatar de usuario">
               } @else {
                 <div class="avatar-large-placeholder">
                   <i-lucide name="user" [size]="24"></i-lucide>
@@ -103,9 +103,9 @@
               }
             </div>
             <div class="profile-details">
-              <h4>{{ userName }}</h4>
-              <p>{{ userEmail }}</p>
-              <span class="badge badge-secondary">{{ getRoleLabel(userRole) }}</span>
+              <h4>{{ userName() }}</h4>
+              <p>{{ userEmail() }}</p>
+              <span class="badge badge-secondary">{{ getRoleLabel(userRole()) }}</span>
             </div>
           </div>
 
