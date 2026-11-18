@@ -1,4 +1,8 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { AppIconsModule } from '../../../shared/icons.module';
 import { Chart, registerables } from 'chart.js';
 import { ReportesService } from '../../../core/services/reportes.service';
 import { forkJoin } from 'rxjs';
@@ -6,7 +10,8 @@ import { forkJoin } from 'rxjs';
 Chart.register(...registerables);
 
 @Component({
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, AppIconsModule],
   selector: 'app-reportes-list',
   templateUrl: './reportes-list.component.html',
   styleUrls: ['./reportes-list.component.css']
@@ -50,7 +55,9 @@ export class ReportesListComponent implements OnInit, OnDestroy {
   chartAreasDerecho: any = null;
   chartAbogados: any = null;
 
-  constructor(private reportesService: ReportesService) {
+  private reportesService = inject(ReportesService);
+
+  constructor() {
     // Inicializar fecha actual
     const hoy = new Date();
     this.mesSeleccionado = hoy.getMonth() + 1;

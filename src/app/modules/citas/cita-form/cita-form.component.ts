@@ -1,14 +1,16 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
-import { CitasService, CitaCreate } from '../../../core/services/citas.service';
-import { ClientesService, Cliente } from '../../../core/services/clientes.service';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { SwalService } from '../../../core/services/swal.service';
-import { environment } from '../../../../environments/environment';
 import { forkJoin } from 'rxjs';
+import { CitasService } from '../../../core/services/citas.service';
+import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { AbogadosService } from '../../../core/services/abogados.service';
 import { OficinasService } from '../../../core/services/oficinas.service';
+import { SwalService } from '../../../core/services/swal.service';
+import { environment } from '../../../../environments/environment';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 interface Abogado { id: string; nombre: string; }
 interface AreaDerecho { id: string; nombre: string; }
@@ -17,13 +19,35 @@ interface TipoCaso { id: string; nombre: string; }
 interface Oficina { id: string; nombre: string; }
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-cita-form',
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, AppIconsModule],
   templateUrl: './cita-form.component.html',
   styleUrls: ['./cita-form.component.css']
 })
 export class CitaFormComponent implements OnInit {
-  citaForm: FormGroup;
+  private fb = inject(FormBuilder);
+  private citasService = inject(CitasService);
+  private clientesService = inject(ClientesService);
+  private abogadosService = inject(AbogadosService);
+  private oficinasService = inject(OficinasService);
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private swal = inject(SwalService);
+
+  citaForm: FormGroup = this.fb.group({
+    fecha: ['', [Validators.required, this.validarDiaLaboral()]],
+    hora: ['', [Validators.required, this.validarHorarioPermitido()]],
+    clienteId: ['', Validators.required],
+    abogadoId: ['', Validators.required],
+    areaDerechoId: ['', Validators.required],
+    tipoCasoId: ['', Validators.required],
+    descripcion: [''],
+    urgencia: ['media', Validators.required],
+    telefonoContacto: ['']
+  });
+
   loading = false;
   isEditMode = false;
   citaId: string | null = null;
@@ -41,30 +65,6 @@ export class CitaFormComponent implements OnInit {
     { value: 'media', label: 'Media' },
     { value: 'alta', label: 'Alta' }
   ];
-
-  constructor(
-    private fb: FormBuilder,
-    private citasService: CitasService,
-    private clientesService: ClientesService,
-    private abogadosService: AbogadosService,
-    private oficinasService: OficinasService,
-    private http: HttpClient,
-    private router: Router,
-    private route: ActivatedRoute,
-    private swal: SwalService
-  ) {
-    this.citaForm = this.fb.group({
-      fecha: ['', [Validators.required, this.validarDiaLaboral()]],
-      hora: ['', [Validators.required, this.validarHorarioPermitido()]],
-      clienteId: ['', Validators.required],
-      abogadoId: ['', Validators.required],
-      areaDerechoId: ['', Validators.required],
-      tipoCasoId: ['', Validators.required],
-      descripcion: [''],
-      urgencia: ['media', Validators.required],
-      telefonoContacto: ['']
-    });
-  }
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -133,7 +133,6 @@ export class CitaFormComponent implements OnInit {
       const formValue = this.citaForm.value;
 
       if (this.isEditMode && this.citaId) {
-        // UPDATE: sin clienteId
         const updateData: any = {
           fecha: formValue.fecha,
           hora: formValue.hora,
@@ -163,7 +162,6 @@ export class CitaFormComponent implements OnInit {
         });
 
       } else {
-        // CREATE: incluye clienteId
         const citaData: any = {
           fecha: formValue.fecha,
           hora: formValue.hora,

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -7,9 +7,8 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class ApiService {
+  private http = inject(HttpClient);
   private apiUrl = environment.apiUrl;
-
-  constructor(private http: HttpClient) {}
 
   get(endpoint: string): Observable<any> {
     return this.http.get(`${this.apiUrl}${endpoint}`);

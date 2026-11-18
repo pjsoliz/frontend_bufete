@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -31,7 +31,7 @@ export interface ClienteCreate {
 export class ClientesService {
   private apiUrl = `${environment.apiUrl}/clientes`;
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   // Helper para construir nombreCompleto si viene separado
   private construirNombreCompleto(cliente: any): string {

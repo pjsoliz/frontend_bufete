@@ -1,23 +1,24 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, Input, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { AppIconsModule } from '../../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-sidebar',
+  imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   @Input() isCollapsed = false;
   
   currentUser: any = null;
   userRole: string = '';
-
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
 
   ngOnInit(): void {
     this.cargarUsuarioActual();
@@ -30,9 +31,6 @@ export class SidebarComponent implements OnInit {
   private cargarUsuarioActual(): void {
     this.currentUser = this.authService.getUser();
     this.userRole = this.authService.getUserRole() || '';
-    
-    console.log('Usuario actual:', this.currentUser);
-    console.log('Rol:', this.userRole);
   }
 
   /**
@@ -99,13 +97,7 @@ export class SidebarComponent implements OnInit {
   cerrarSesion(): void {
     if (confirm('¿Está seguro de cerrar sesión?')) {
       this.authService.logout();
+      this.router.navigate(['/auth/login']);
     }
-  }
-
-  /**
-   * Verifica si el usuario tiene alguno de los roles permitidos
-   */
-  hasPermission(allowedRoles: string[]): boolean {
-    return allowedRoles.includes(this.userRole);
   }
 }

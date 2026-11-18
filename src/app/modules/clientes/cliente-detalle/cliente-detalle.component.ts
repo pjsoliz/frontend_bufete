@@ -1,25 +1,26 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-cliente-detalle',
+  imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './cliente-detalle.component.html',
   styleUrls: ['./cliente-detalle.component.css']
 })
 export class ClienteDetalleComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private clientesService = inject(ClientesService);
+  private swal = inject(SwalService);
+
   cliente: Cliente | null = null;
   loading = true;
   errorMessage = '';
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private clientesService: ClientesService,
-    private swal: SwalService
-  ) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -34,7 +35,6 @@ export class ClienteDetalleComponent implements OnInit {
       next: (cliente) => {
         if (cliente) {
           this.cliente = cliente;
-          console.log('Cliente cargado:', cliente);
         } else {
           this.errorMessage = 'Cliente no encontrado';
         }
@@ -87,8 +87,6 @@ export class ClienteDetalleComponent implements OnInit {
     });
   }
 
-  // Métodos auxiliares para el template
-
   getPlataformaIcon(plataforma?: string): string {
     const iconos: any = {
       'whatsapp': '📱',
@@ -140,7 +138,6 @@ export class ClienteDetalleComponent implements OnInit {
   }
 
   formatearTelefono(telefono: string): string {
-    // Formatear teléfono para mejor visualización
     if (telefono.length === 8) {
       return `${telefono.slice(0, 4)}-${telefono.slice(4)}`;
     }
@@ -169,7 +166,6 @@ export class ClienteDetalleComponent implements OnInit {
     }
   }
 
-  // Mostrar primeras letras del nombre para el avatar
   getIniciales(): string {
     if (this.cliente) {
       const palabras = this.cliente.nombreCompleto.trim().split(' ');
@@ -181,7 +177,6 @@ export class ClienteDetalleComponent implements OnInit {
     return '?';
   }
 
-  // Formatear el ID del cliente (mostrar solo primeros 8 caracteres)
   getClienteIdCorto(): string {
     if (this.cliente?.id) {
       return this.cliente.id.substring(0, 8);

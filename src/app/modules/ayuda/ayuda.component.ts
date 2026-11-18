@@ -1,13 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { AppIconsModule } from '../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-ayuda',
+  imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './ayuda.component.html',
   styleUrls: ['./ayuda.component.css']
 })
-export class AyudaComponent implements OnInit {
-
+export class AyudaComponent {
   faqs = [
     {
       pregunta: '¿Cómo crear una nueva cita?',
@@ -34,10 +37,6 @@ export class AyudaComponent implements OnInit {
       respuesta: 'En la pantalla de login, haz clic en "¿Olvidaste tu contraseña?". Ingresa tu email y recibirás instrucciones para restablecerla.'
     }
   ];
-
-  constructor() {}
-
-  ngOnInit(): void {}
 
   contactarSoporte(): void {
     window.location.href = 'mailto:soporte@genesis.com';

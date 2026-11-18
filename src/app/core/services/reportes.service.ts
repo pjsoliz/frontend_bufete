@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import { environment } from 'src/environments/environment';
 export class ReportesService {
   private apiUrl = `${environment.apiUrl}/reportes`;
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   // ==================== MÉTODOS REALES DEL BACKEND ====================
   

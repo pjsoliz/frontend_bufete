@@ -1,25 +1,26 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UsuariosService, Usuario } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-usuario-detalle',
+  imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './usuario-detalle.component.html',
   styleUrls: ['./usuario-detalle.component.css']
 })
 export class UsuarioDetalleComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  public router = inject(Router);
+  private usuariosService = inject(UsuariosService);
+  private swal = inject(SwalService);
+
   usuario: Usuario | null = null;
   loading = true;
   errorMessage = '';
-
-  constructor(
-    private route: ActivatedRoute,
-    public router: Router,
-    private usuariosService: UsuariosService,
-    private swal: SwalService
-  ) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');

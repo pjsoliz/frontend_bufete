@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -26,9 +26,8 @@ export interface UsuarioCreate {
   providedIn: 'root'
 })
 export class UsuariosService {
+  private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/usuarios`;
-
-  constructor(private http: HttpClient) {}
 
   getUsuarios(): Observable<Usuario[]> {
     return this.http.get<Usuario[]>(this.apiUrl);

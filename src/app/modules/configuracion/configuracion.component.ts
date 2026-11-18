@@ -1,14 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
+import { AppIconsModule } from '../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-configuracion',
+  imports: [CommonModule, FormsModule, RouterModule, AppIconsModule],
   templateUrl: './configuracion.component.html',
   styleUrls: ['./configuracion.component.css']
 })
 export class ConfiguracionComponent implements OnInit {
+  private authService = inject(AuthService);
+  private usuariosService = inject(UsuariosService);
 
   currentUser: any = null;
   
@@ -32,11 +39,6 @@ export class ConfiguracionComponent implements OnInit {
   loading = false;
   errorMessage = '';
   successMessage = '';
-
-  constructor(
-    private authService: AuthService,
-    private usuariosService: UsuariosService
-  ) {}
 
   ngOnInit(): void {
     this.cargarUsuarioActual();

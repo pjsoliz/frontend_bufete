@@ -1,44 +1,43 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { ClientesService, ClienteCreate } from '../../../core/services/clientes.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-cliente-form',
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, AppIconsModule],
   templateUrl: './cliente-form.component.html',
   styleUrls: ['./cliente-form.component.css']
 })
 export class ClienteFormComponent implements OnInit {
-  clienteForm: FormGroup;
+  private fb = inject(FormBuilder);
+  private clientesService = inject(ClientesService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private swal = inject(SwalService);
+
+  clienteForm: FormGroup = this.fb.group({
+    nombreCompleto: ['', [Validators.required, Validators.minLength(3)]],
+    telefono: ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
+    email: ['', [Validators.email]],
+    plataforma: ['panel_web', Validators.required],
+    userIdPlataforma: ['']
+  });
+
   loading = false;
   isEditMode = false;
   clienteId: string | null = null;
   errorMessage = '';
 
-  // Plataformas disponibles
   plataformas = [
     { value: 'whatsapp', label: 'WhatsApp' },
     { value: 'telegram', label: 'Telegram' },
     { value: 'panel_web', label: 'Panel Web' }
   ];
-
-  constructor(
-    private fb: FormBuilder,
-    private clientesService: ClientesService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private swal: SwalService
-  ) {
-    this.clienteForm = this.fb.group({
-      nombreCompleto: ['', [Validators.required, Validators.minLength(3)]],
-      telefono: ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
-      email: ['', [Validators.email]], // Email es opcional
-      plataforma: ['panel_web', Validators.required],
-      userIdPlataforma: [''] // Opcional: para ID de Telegram/WhatsApp
-    });
-  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -77,7 +76,6 @@ export class ClienteFormComponent implements OnInit {
       this.loading = true;
       this.errorMessage = '';
 
-      // Preparar datos: eliminar campos vacíos opcionales
       const formValue = this.clienteForm.value;
       const clienteData: ClienteCreate = {
         nombreCompleto: formValue.nombreCompleto.trim(),
@@ -85,21 +83,17 @@ export class ClienteFormComponent implements OnInit {
         plataforma: formValue.plataforma
       };
 
-      // Agregar email solo si tiene valor
       if (formValue.email && formValue.email.trim()) {
         clienteData.email = formValue.email.trim();
       }
 
-      // Agregar userIdPlataforma solo si tiene valor
       if (formValue.userIdPlataforma && formValue.userIdPlataforma.trim()) {
         clienteData.userIdPlataforma = formValue.userIdPlataforma.trim();
       }
 
       if (this.isEditMode && this.clienteId) {
-        // Actualizar cliente existente
         this.clientesService.updateCliente(this.clienteId, clienteData).subscribe({
           next: (response) => {
-            console.log('Cliente actualizado:', response);
             this.loading = false;
             this.swal.toast('Cliente actualizado exitosamente');
             this.router.navigate(['/clientes']);
@@ -111,10 +105,8 @@ export class ClienteFormComponent implements OnInit {
           }
         });
       } else {
-        // Crear nuevo cliente
         this.clientesService.createCliente(clienteData).subscribe({
           next: (response) => {
-            console.log('Cliente creado:', response);
             this.loading = false;
             this.swal.toast('Cliente creado exitosamente');
             this.router.navigate(['/clientes']);
@@ -194,7 +186,6 @@ export class ClienteFormComponent implements OnInit {
     return '';
   }
 
-  // Método auxiliar para mostrar info sobre el campo userIdPlataforma
   getMensajeAyudaPlataforma(): string {
     const plataforma = this.clienteForm.get('plataforma')?.value;
     

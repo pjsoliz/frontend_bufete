@@ -1,6 +1,9 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, Output, EventEmitter, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
+import { AppIconsModule } from '../../../../shared/icons.module';
 
 interface Notification {
   id: number;
@@ -11,26 +14,30 @@ interface Notification {
 }
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-navbar',
+  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.css']
 })
 export class NavbarComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   @Output() sidebarToggle = new EventEmitter<void>();
 
   // Usuario
-  userName: string = '';
-  userEmail: string = '';
-  userRole: string = '';
-  userAvatar: string = '';
+  userName = '';
+  userEmail = '';
+  userRole = '';
+  userAvatar = '';
 
   // Estados de dropdowns
   showNotifications = false;
   showUserMenu = false;
 
   // Búsqueda
-  searchQuery: string = '';
+  searchQuery = '';
 
   // Notificaciones
   unreadNotifications = 0;
@@ -64,11 +71,6 @@ export class NavbarComponent implements OnInit {
       read: true
     }
   ];
-
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
 
   ngOnInit(): void {
     this.loadUserData();

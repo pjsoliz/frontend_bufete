@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
@@ -10,11 +10,8 @@ import { environment } from '../../../environments/environment';
 })
 export class AuthService {
   private apiUrl = environment.apiUrl;
-
-  constructor(
-    private http: HttpClient,
-    private router: Router
-  ) {}
+  private http = inject(HttpClient);
+  private router = inject(Router);
 
   /**
    * Login con backend real

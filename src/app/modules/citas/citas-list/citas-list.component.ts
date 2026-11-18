@@ -1,15 +1,23 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-citas-list',
+  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
   templateUrl: './citas-list.component.html',
   styleUrls: ['./citas-list.component.css']
 })
 export class CitasListComponent implements OnInit {
+  private citasService = inject(CitasService);
+  private router = inject(Router);
+  private swal = inject(SwalService);
+
   citas: Cita[] = [];
   citasFiltradas: Cita[] = [];
   loading = true;
@@ -29,12 +37,6 @@ export class CitasListComponent implements OnInit {
     canceladas: 0
   };
 
-  constructor(
-    private citasService: CitasService,
-    private router: Router,
-    private swal: SwalService
-  ) { }
-
   ngOnInit(): void {
     this.cargarCitas();
   }
@@ -43,7 +45,6 @@ export class CitasListComponent implements OnInit {
     this.loading = true;
     this.citasService.getCitas().subscribe({
       next: (data) => {
-        console.log('Citas cargadas:', data);
         this.citas = data;
         this.citasFiltradas = data;
         this.calcularEstadisticas();
@@ -68,16 +69,11 @@ export class CitasListComponent implements OnInit {
 
   aplicarFiltros(): void {
     this.citasFiltradas = this.citas.filter(cita => {
-      // Filtro por estado
       const cumpleEstado = this.filtroEstado === 'todos' || cita.estado === this.filtroEstado;
-
-      // Filtro por urgencia
       const cumpleUrgencia = this.filtroUrgencia === 'todos' || cita.urgencia === this.filtroUrgencia;
 
-      // Filtro por fecha
       let cumpleFecha = true;
       if (this.filtroFecha) {
-        // Convertimos el objeto Date a string (YYYY-MM-DD) para comparar con el input
         const fechaCitaStr = typeof cita.fecha === 'string'
           ? cita.fecha
           : new Date(cita.fecha).toISOString().split('T')[0];
@@ -85,12 +81,9 @@ export class CitasListComponent implements OnInit {
         cumpleFecha = fechaCitaStr === this.filtroFecha;
       }
 
-      // Filtro por búsqueda con protección contra undefined
       let cumpleBusqueda = true;
       if (this.filtroBusqueda) {
         const busquedaLower = this.filtroBusqueda.toLowerCase().trim();
-
-        // Proteger todos los accesos con optional chaining y valor por defecto
         const nombreCliente = cita.cliente?.nombreCompleto?.toLowerCase() || '';
         const nombreAbogado = cita.abogado?.nombreCompleto?.toLowerCase() || '';
         const descripcion = cita.descripcion?.toLowerCase() || '';
@@ -108,7 +101,6 @@ export class CitasListComponent implements OnInit {
       return cumpleEstado && cumpleUrgencia && cumpleFecha && cumpleBusqueda;
     });
 
-    // Ordenar por fecha y hora (más recientes primero)
     this.citasFiltradas.sort((a, b) => {
       const fechaA = new Date(a.fecha + 'T' + a.hora);
       const fechaB = new Date(b.fecha + 'T' + b.hora);
@@ -133,7 +125,6 @@ export class CitasListComponent implements OnInit {
     this.router.navigate(['/citas', id]);
   }
 
-  //  MÉTODO CONFIRMAR ACTUALIZADO CON NOTIFICACIONES
   confirmarCita(id: string, event: Event): void {
     event.stopPropagation();
     this.swal.confirm(
@@ -142,28 +133,21 @@ export class CitasListComponent implements OnInit {
       'Sí, confirmar'
     ).then((confirmado) => {
       if (confirmado) {
-        // 1. Cambiar estado a confirmada
         this.citasService.confirmarCita(id).subscribe({
           next: () => {
-            console.log('✅ Cita confirmada en BD');
-
-            // 2. Enviar notificaciones a cliente y abogado
             this.citasService.notificarCambioEstado(
               id,
               'pendiente',
               'Asistente Legal'
             ).subscribe({
               next: () => {
-                console.log('✅ Notificaciones enviadas correctamente');
                 this.swal.success('Cita confirmada', 'Notificaciones enviadas correctamente');
               },
               error: (err) => {
-                console.error('⚠️ Error al enviar notificaciones:', err);
+                console.error('Error al enviar notificaciones:', err);
                 this.swal.warning('Cita confirmada', 'Hubo un error al enviar las notificaciones');
               }
             });
-
-            // 3. Recargar lista
             this.cargarCitas();
           },
           error: (error) => {
@@ -175,11 +159,9 @@ export class CitasListComponent implements OnInit {
     });
   }
 
-  //  MÉTODO CANCELAR ACTUALIZADO CON NOTIFICACIONES Y MOTIVO
   async cancelarCita(id: string, event: Event): Promise<void> {
     event.stopPropagation();
 
-    // 1. Pedir motivo de cancelación con Swal
     const { value: motivo } = await import('sweetalert2').then(swal => swal.default.fire({
       title: 'Cancelar cita',
       input: 'text',
@@ -200,39 +182,29 @@ export class CitasListComponent implements OnInit {
     }));
 
     if (motivo) {
-      // 2. Obtener estado anterior de la cita antes de cancelar
       const citaActual = this.citas.find(c => c.id === id);
       const estadoAnterior = citaActual?.estado || 'pendiente';
 
-      // 3. Cancelar cita CON motivo
       this.citasService.cancelarCita(id, motivo.trim()).subscribe({
         next: () => {
-          console.log('✅ Cita cancelada en BD con motivo:', motivo);
-
-          // 4. Enviar notificaciones a cliente y abogado
           this.citasService.notificarCambioEstado(
             id,
             estadoAnterior,
             'Asistente Legal'
           ).subscribe({
             next: (response) => {
-              console.log('✅ Notificaciones de cancelación enviadas:', response);
               this.swal.success('Cita cancelada', 'Notificaciones enviadas correctamente');
-
-              // 5. Recargar lista
               this.cargarCitas();
             },
             error: (err) => {
-              console.error('⚠️ Error al enviar notificaciones:', err);
+              console.error('Error al enviar notificaciones:', err);
               this.swal.warning('Cita cancelada', 'Hubo un error al enviar las notificaciones');
-
-              // Recargar de todas formas
               this.cargarCitas();
             }
           });
         },
         error: (error) => {
-          console.error('❌ Error al cancelar cita:', error);
+          console.error('Error al cancelar cita:', error);
           this.swal.error('Error al cancelar', error.error?.message || error.message);
         }
       });
@@ -280,8 +252,6 @@ export class CitasListComponent implements OnInit {
       }
     });
   }
-
-  // Métodos auxiliares para el template
 
   getEstadoClass(estado: string): string {
     const classes: any = {
@@ -331,13 +301,10 @@ export class CitasListComponent implements OnInit {
   }
 
   formatearFecha(fecha: Date | string): string {
-    // Si es string, convertir correctamente sin zona horaria
     let fechaObj: Date;
 
     if (typeof fecha === 'string') {
-      // Separar la fecha en partes
       const [year, month, day] = fecha.split('-').map(Number);
-      // Crear Date con valores locales (sin conversión UTC)
       fechaObj = new Date(year, month - 1, day);
     } else {
       fechaObj = new Date(fecha);
@@ -352,7 +319,6 @@ export class CitasListComponent implements OnInit {
   }
 
   formatearHora(hora: string): string {
-    // Formato 24h a 12h con AM/PM
     const [hours, minutes] = hora.split(':');
     const hour = parseInt(hours);
     const ampm = hour >= 12 ? 'PM' : 'AM';
@@ -366,15 +332,12 @@ export class CitasListComponent implements OnInit {
     return ahoraBolivia.toISOString().split('T')[0];
   }
 
-  // Cambiamos el tipo a 'any' para evitar el error TS2345
   esCitaDeHoy(fecha: any): boolean {
-    // Si fecha es un objeto Date, lo convertimos a string YYYY-MM-DD
     const fechaStr = typeof fecha === 'string' ? fecha : new Date(fecha).toISOString().split('T')[0];
     return fechaStr === this.getHoyBolivia();
   }
 
   esCitaProxima(fecha: any, hora: string): boolean {
-    // Aseguramos que fecha sea string para el split
     const fechaStr = typeof fecha === 'string' ? fecha : new Date(fecha).toISOString().split('T')[0];
 
     const [y, m, d] = fechaStr.split('-').map(Number);
@@ -385,7 +348,6 @@ export class CitasListComponent implements OnInit {
     const ahoraBolivia = new Date(ahoraUTC.getTime() - 4 * 60 * 60 * 1000);
 
     const diffHours = (citaDateTime.getTime() - ahoraBolivia.getTime()) / (1000 * 60 * 60);
-    // Es próxima si es en las siguientes 24 horas y no ha pasado
     return diffHours > 0 && diffHours <= 24;
   }
 }

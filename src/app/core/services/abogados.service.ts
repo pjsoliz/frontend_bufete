@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -19,9 +19,8 @@ export interface Abogado {
   providedIn: 'root'
 })
 export class AbogadosService {
+  private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/abogados`;
-
-  constructor(private http: HttpClient) {}
 
   getAbogados(): Observable<Abogado[]> {
     return this.http.get<any[]>(this.apiUrl).pipe(

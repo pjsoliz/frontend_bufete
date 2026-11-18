@@ -1,24 +1,27 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { ApiService } from '../../../core/services/api.services';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-asistente-dashboard',
+  imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './asistente-dashboard.component.html',
   styleUrls: ['./asistente-dashboard.component.css']
 })
 export class AsistenteDashboardComponent implements OnInit {
+  private apiService = inject(ApiService);
+
   stats: any = null;
   loading = true;
-
-  constructor(private apiService: ApiService) {}
 
   ngOnInit(): void {
     this.cargarDatos();
   }
 
   cargarDatos(): void {
-    // Datos mock
     setTimeout(() => {
       this.stats = {
         total_casos: 128,

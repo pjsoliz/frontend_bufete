@@ -1,22 +1,30 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-clientes-list',
+  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
   templateUrl: './clientes-list.component.html',
   styleUrls: ['./clientes-list.component.css']
 })
 export class ClientesListComponent implements OnInit {
+  private clientesService = inject(ClientesService);
+  private router = inject(Router);
+  private swal = inject(SwalService);
+
   clientes: Cliente[] = [];
   clientesFiltrados: Cliente[] = [];
   loading = true;
 
   // Filtros
   filtroBusqueda: string = '';
-  filtroPlatforma: string = 'todos'; // Nuevo filtro por plataforma
+  filtroPlatforma: string = 'todos';
 
   // Estadísticas
   stats = {
@@ -26,12 +34,6 @@ export class ClientesListComponent implements OnInit {
     panel_web: 0
   };
 
-  constructor(
-    private clientesService: ClientesService,
-    private router: Router,
-    private swal: SwalService
-  ) {}
-
   ngOnInit(): void {
     this.cargarClientes();
   }
@@ -40,7 +42,6 @@ export class ClientesListComponent implements OnInit {
     this.loading = true;
     this.clientesService.getClientes().subscribe({
       next: (data) => {
-        console.log('Clientes cargados:', data);
         this.clientes = data;
         this.clientesFiltrados = data;
         this.calcularEstadisticas();
@@ -64,11 +65,9 @@ export class ClientesListComponent implements OnInit {
 
   aplicarFiltros(): void {
     this.clientesFiltrados = this.clientes.filter(cliente => {
-      // Filtro por plataforma
       const cumplePlataforma = this.filtroPlatforma === 'todos' || 
                                cliente.plataforma === this.filtroPlatforma;
 
-      // Filtro por búsqueda (nombre, teléfono, email)
       const cumpleBusqueda = !this.filtroBusqueda ||
         cliente.nombreCompleto.toLowerCase().includes(this.filtroBusqueda.toLowerCase()) ||
         cliente.telefono.includes(this.filtroBusqueda) ||
@@ -117,8 +116,6 @@ export class ClientesListComponent implements OnInit {
     });
   }
 
-  // Métodos auxiliares para el template
-
   getPlataformaIcon(plataforma?: string): string {
     const iconos: any = {
       'whatsapp': '📱',
@@ -158,7 +155,6 @@ export class ClientesListComponent implements OnInit {
   }
 
   formatearTelefono(telefono: string): string {
-    // Formatear teléfono para mejor visualización
     if (telefono.length === 8) {
       return `${telefono.slice(0, 4)}-${telefono.slice(4)}`;
     }

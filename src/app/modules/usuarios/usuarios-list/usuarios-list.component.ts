@@ -1,15 +1,23 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { UsuariosService, Usuario } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-usuarios-list',
+  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
   templateUrl: './usuarios-list.component.html',
   styleUrls: ['./usuarios-list.component.css']
 })
 export class UsuariosListComponent implements OnInit {
+  private usuariosService = inject(UsuariosService);
+  private router = inject(Router);
+  private swal = inject(SwalService);
+
   usuarios: Usuario[] = [];
   usuariosFiltrados: Usuario[] = [];
   loading = true;
@@ -24,12 +32,6 @@ export class UsuariosListComponent implements OnInit {
     asistentes: 0,
     activos: 0
   };
-
-  constructor(
-    private usuariosService: UsuariosService,
-    private router: Router,
-    private swal: SwalService
-  ) {}
 
   ngOnInit(): void {
     this.cargarUsuarios();

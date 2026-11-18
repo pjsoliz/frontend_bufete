@@ -1,17 +1,32 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { UsuariosService } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-usuario-form',
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, AppIconsModule],
   templateUrl: './usuario-form.component.html',
   styleUrls: ['./usuario-form.component.css']
 })
 export class UsuarioFormComponent implements OnInit {
-  usuarioForm: FormGroup;
+  private fb = inject(FormBuilder);
+  private usuariosService = inject(UsuariosService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private swal = inject(SwalService);
+
+  usuarioForm: FormGroup = this.fb.group({
+    nombreCompleto: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    rol: ['asistente_legal', Validators.required]
+  });
+
   loading = false;
   isEditMode = false;
   usuarioId: string | null = null;
@@ -20,21 +35,6 @@ export class UsuarioFormComponent implements OnInit {
   roles = [
     { value: 'asistente_legal', label: 'Asistente Legal' }
   ];
-
-  constructor(
-    private fb: FormBuilder,
-    private usuariosService: UsuariosService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private swal: SwalService
-  ) {
-    this.usuarioForm = this.fb.group({
-      nombreCompleto: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      rol: ['asistente_legal', Validators.required]
-    });
-  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -75,7 +75,6 @@ export class UsuarioFormComponent implements OnInit {
 
       const usuarioData = this.usuarioForm.value;
 
-      // Si es edición y no se cambió password, no enviarlo
       if (this.isEditMode && !usuarioData.password) {
         delete usuarioData.password;
       }

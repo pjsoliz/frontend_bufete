@@ -1,44 +1,43 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { AppIconsModule } from '../../../shared/icons.module';
 
 @Component({
-  standalone: false,
+  standalone: true,
   selector: 'app-cita-detalle',
+  imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './cita-detalle.component.html',
   styleUrls: ['./cita-detalle.component.css']
 })
 export class CitaDetalleComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  public router = inject(Router);
+  private citasService = inject(CitasService);
+  private cdr = inject(ChangeDetectorRef);
+  private swal = inject(SwalService);
+
   cita: Cita | null = null;
   loading = true;
   errorMessage = '';
 
-  constructor(
-    private route: ActivatedRoute,
-    public router: Router,
-    private citasService: CitasService,
-    private cdr: ChangeDetectorRef,
-    private swal: SwalService
-  ) {}
-
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
-      this.cargarCita(id); // CAMBIADO: de parseInt(id) a solo id (es UUID string)
+      this.cargarCita(id);
     }
   }
 
-  cargarCita(id: string): void { // CAMBIADO: de number a string
+  cargarCita(id: string): void {
     this.loading = true;
     this.errorMessage = '';
     
     this.citasService.getCitaById(id).subscribe({
       next: (cita) => {
         if (cita) {
-          // Solo asignar la cita tal como viene del backend
           this.cita = cita;
-          console.log('Cita cargada:', this.cita);
         } else {
           this.errorMessage = 'Cita no encontrada';
         }
@@ -150,14 +149,11 @@ export class CitaDetalleComponent implements OnInit {
     });
   }
 
-  // MÉTODOS HELPER - ADAPTADOS A TU BACKEND REAL
   tieneUbicacion(): boolean {
-    // Tu backend NO tiene campo "ubicacion", siempre retornar false
     return false;
   }
 
   tieneDescripcion(): boolean {
-    // Tu backend NO tiene campo "descripcion", siempre retornar false
     return false;
   }
 
@@ -208,25 +204,22 @@ export class CitaDetalleComponent implements OnInit {
   }
 
   formatearFecha(fecha: Date | string): string {
-  // Si es string, convertir correctamente sin zona horaria
-  let fechaObj: Date;
-  
-  if (typeof fecha === 'string') {
-    // Separar la fecha en partes
-    const [year, month, day] = fecha.split('-').map(Number);
-    // Crear Date con valores locales (sin conversión UTC)
-    fechaObj = new Date(year, month - 1, day);
-  } else {
-    fechaObj = new Date(fecha);
+    let fechaObj: Date;
+    
+    if (typeof fecha === 'string') {
+      const [year, month, day] = fecha.split('-').map(Number);
+      fechaObj = new Date(year, month - 1, day);
+    } else {
+      fechaObj = new Date(fecha);
+    }
+    
+    return fechaObj.toLocaleDateString('es-ES', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
   }
-  
-  return fechaObj.toLocaleDateString('es-ES', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-}
 
   formatearHora(hora: string): string {
     return hora;
@@ -235,7 +228,6 @@ export class CitaDetalleComponent implements OnInit {
   esPasada(): boolean {
     if (!this.cita) return false;
     const ahora = new Date();
-    // El backend envía Date, combinarlo con la hora
     const fechaCita = new Date(this.cita.fecha);
     const [horas, minutos] = this.cita.hora.split(':');
     fechaCita.setHours(parseInt(horas), parseInt(minutos), 0, 0);

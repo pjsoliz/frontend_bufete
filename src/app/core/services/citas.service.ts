@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -82,7 +82,7 @@ export interface CitaCreate {
 export class CitasService {
   private apiUrl = `${environment.apiUrl}/citas`;
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   // Helper para construir nombreCompleto
   private construirNombreCompleto(obj: any): string {
