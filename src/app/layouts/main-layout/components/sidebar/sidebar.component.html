@@ -1,125 +1,161 @@
 <aside class="sidebar" [class.collapsed]="isCollapsed">
-  <!-- Botón de colapsar/expandir -->
-  <button class="collapse-btn" (click)="toggleCollapse()">
-    <i-lucide [name]="isCollapsed ? 'chevron-right' : 'chevron-left'" [size]="20"></i-lucide>
+  <!-- Botón de Colapsar / Expandir (Apple Spring Button) -->
+  <button class="collapse-toggle" (click)="toggleCollapse()" [title]="isCollapsed ? 'Expandir barra' : 'Colapsar barra'" aria-label="Colapsar navegación">
+    <i-lucide [name]="isCollapsed ? 'chevron-right' : 'chevron-left'" [size]="18"></i-lucide>
   </button>
 
   <!-- Navegación Principal -->
   <nav class="sidebar-nav">
-    <div class="nav-section">
-      
-      <!-- Dashboard (Visible para todos) -->
+    <div class="nav-group">
+      @if (!isCollapsed) {
+        <span class="group-label">GESTIÓN PRINCIPAL</span>
+      }
+
+      <!-- Dashboard -->
       <a 
         routerLink="/dashboard" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Dashboard' : ''"
+        [title]="isCollapsed ? 'Panel de Control' : ''"
       >
-        <i-lucide name="layout-dashboard" [size]="22"></i-lucide>
-        <span class="nav-text" *ngIf="!isCollapsed">Dashboard</span>
+        <div class="nav-icon-wrapper">
+          <i-lucide name="layout-dashboard" [size]="20"></i-lucide>
+        </div>
+        @if (!isCollapsed) {
+          <span class="nav-text">Dashboard</span>
+        }
+        <div class="active-indicator"></div>
       </a>
 
-      <!-- Citas (Visible para todos) -->
+      <!-- Citas -->
       <a 
         routerLink="/citas" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Citas' : ''"
+        [title]="isCollapsed ? 'Gestión de Citas' : ''"
       >
-        <i-lucide name="Calendar" [size]="22"></i-lucide>
-        <span class="nav-text" *ngIf="!isCollapsed">Citas</span>
+        <div class="nav-icon-wrapper">
+          <i-lucide name="calendar" [size]="20"></i-lucide>
+        </div>
+        @if (!isCollapsed) {
+          <span class="nav-text">Citas Jurídicas</span>
+        }
+        <div class="active-indicator"></div>
       </a>
 
-      <!-- Clientes (Visible para todos) -->
+      <!-- Clientes -->
       <a 
         routerLink="/clientes" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Clientes' : ''"
+        [title]="isCollapsed ? 'Expedientes de Clientes' : ''"
       >
-        <i-lucide name="user" [size]="22"></i-lucide>
-        <span class="nav-text" *ngIf="!isCollapsed">Clientes</span>
-      </a>
-
-      <!--  Reportes (SOLO ADMIN)  -->
-      <a 
-        *ngIf="isAdmin"
-        routerLink="/reportes" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed ? 'Analíticas' : ''"
-      >
-        <i-lucide name="chart-no-axes-combined" [size]="22"></i-lucide>
-        <span class="nav-text" *ngIf="!isCollapsed">Analíticas</span>
-      </a>
-
-      <!--  Usuarios (SOLO ADMIN)  -->
-      <a 
-        *ngIf="isAdmin"
-        routerLink="/usuarios" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed ? 'Usuarios' : ''"
-      >
-        <i-lucide name="users" [size]="22"></i-lucide>
-        <span class="nav-text" *ngIf="!isCollapsed">Usuarios</span>
+        <div class="nav-icon-wrapper">
+          <i-lucide name="user" [size]="20"></i-lucide>
+        </div>
+        @if (!isCollapsed) {
+          <span class="nav-text">Clientes</span>
+        }
+        <div class="active-indicator"></div>
       </a>
     </div>
-    
-    <!-- Sección de Configuración y Ayuda -->
-    <div class="nav-section nav-section-bottom">
+
+    <!-- Sección Administrativa (Solo Admin) -->
+    @if (isAdmin) {
+      <div class="nav-group">
+        @if (!isCollapsed) {
+          <span class="group-label">ADMINISTRACIÓN</span>
+        }
+
+        <!-- Analíticas & Reportes -->
+        <a 
+          routerLink="/reportes" 
+          routerLinkActive="active"
+          class="nav-item"
+          [title]="isCollapsed ? 'Analíticas y Reportes' : ''"
+        >
+          <div class="nav-icon-wrapper">
+            <i-lucide name="chart-no-axes-combined" [size]="20"></i-lucide>
+          </div>
+          @if (!isCollapsed) {
+            <span class="nav-text">Analíticas</span>
+          }
+          <div class="active-indicator"></div>
+        </a>
+
+        <!-- Usuarios del Sistema -->
+        <a 
+          routerLink="/usuarios" 
+          routerLinkActive="active"
+          class="nav-item"
+          [title]="isCollapsed ? 'Usuarios del Sistema' : ''"
+        >
+          <div class="nav-icon-wrapper">
+            <i-lucide name="users" [size]="20"></i-lucide>
+          </div>
+          @if (!isCollapsed) {
+            <span class="nav-text">Usuarios</span>
+          }
+          <div class="active-indicator"></div>
+        </a>
+      </div>
+    }
+
+    <!-- Sección Inferior: Soporte & Configuración -->
+    <div class="nav-group nav-group-bottom">
       <div class="divider-dorado"></div>
 
-      <!-- Configuración (Visible para todos) -->
+      <!-- Configuración -->
       <a 
         routerLink="/configuracion" 
         routerLinkActive="active"
         class="nav-item"
         [title]="isCollapsed ? 'Configuración' : ''"
       >
-        <i-lucide name="settings" [size]="22"></i-lucide>
-        <span class="nav-text" *ngIf="!isCollapsed">Configuración</span>
+        <div class="nav-icon-wrapper">
+          <i-lucide name="settings" [size]="20"></i-lucide>
+        </div>
+        @if (!isCollapsed) {
+          <span class="nav-text">Configuración</span>
+        }
+        <div class="active-indicator"></div>
       </a>
 
-      <!-- Ayuda (Visible para todos) -->
+      <!-- Ayuda -->
       <a 
         routerLink="/ayuda" 
         routerLinkActive="active"
         class="nav-item"
-        [title]="isCollapsed ? 'Ayuda' : ''"
+        [title]="isCollapsed ? 'Centro de Ayuda' : ''"
       >
-        <i-lucide name="help-circle" [size]="22"></i-lucide>
-        <span class="nav-text" *ngIf="!isCollapsed">Ayuda</span>
+        <div class="nav-icon-wrapper">
+          <i-lucide name="help-circle" [size]="20"></i-lucide>
+        </div>
+        @if (!isCollapsed) {
+          <span class="nav-text">Centro de Ayuda</span>
+        }
+        <div class="active-indicator"></div>
       </a>
     </div>
   </nav>
 
   <!-- Footer del Sidebar -->
-  <div class="sidebar-footer" *ngIf="!isCollapsed">
-    <!-- Perfil del Usuario -->
-    <div class="footer-user" *ngIf="currentUser">
-      <div class="user-avatar">
-        <i-lucide [name]="getUserIcon()" [size]="28"></i-lucide>
-      </div>
-      <div class="user-info">
-        <div class="user-name">{{ currentUser.nombreCompleto || 'Usuario' }}</div>
-        <div class="user-role">{{ getRolTexto() }}</div>
+  @if (!isCollapsed) {
+    <div class="sidebar-footer">
+      @if (currentUser) {
+        <div class="footer-user-card">
+          <div class="user-role-badge">
+            <i-lucide [name]="getUserIcon()" [size]="14"></i-lucide>
+            <span>{{ getRolTexto() }}</span>
+          </div>
+          <div class="user-display-name">{{ currentUser.nombreCompleto || currentUser.nombre || 'Usuario Activo' }}</div>
+        </div>
+      }
+
+      <div class="security-pill">
+        <i-lucide name="shield-check" [size]="14"></i-lucide>
+        <span>Entorno Seguro Jurídico</span>
       </div>
     </div>
-
-    <!-- Botón de Logout -->
-    <button 
-      class="btn-logout" 
-      (click)="cerrarSesion()"
-      title="Cerrar Sesión">
-      <i-lucide name="log-out" [size]="20"></i-lucide>
-      <span>Cerrar Sesión</span>
-    </button>
-
-    <!-- Sistema Seguro Badge -->
-    <div class="footer-badge">
-      <i-lucide name="shield-check" [size]="16"></i-lucide>
-      <span>Sistema Seguro SSL</span>
-    </div>
-  </div>
+  }
 </aside>

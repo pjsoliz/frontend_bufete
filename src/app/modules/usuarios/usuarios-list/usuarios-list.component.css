@@ -1,647 +1,175 @@
-/* ============================================
-   🎨 USUARIOS LIST - PALETA PROFESIONAL
-   Azul Marino #003366 + Dorado #C7B47C
-   ============================================ */
-:root {
-  /* Dominante (60%) */
-  --color-fondo-principal: #F8F9FA;
-  
-  /* Base */
-  --color-blanco: #FFFFFF;
-  
-  /* Texto/Detalles */
-  --color-texto-principal: #212529;
-  
-  /* Primario (30%) */
-  --color-azul-marino: #003366;
-  
-  /* Secundario (10%) */
-  --color-dorado: #C7B47C;
-  
-  /* Acento (Acciones) */
-  --color-azul-acento: #007BFF;
-  
-  /* Colores adicionales */
-  --color-error: #dc3545;
-  --color-exito: #28a745;
-  --color-advertencia: #ffc107;
-  --color-borde: #dee2e6;
-}
+/* ==========================================================================
+   USUARIOS LIST - APPLE FLUID UI FOR LEGAL MANAGEMENT
+   ========================================================================== */
 
-/* ============================================
-   CONTENEDOR PRINCIPAL
-   ============================================ */
 .usuarios-container {
-  padding: 2rem;
-  max-width: 1800px;
+  max-width: 1400px;
   margin: 0 auto;
-  background-color: var(--color-fondo-principal);
-}
-
-/* ============================================
-   HEADER
-   ============================================ */
-.usuarios-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.header-left h1 {
-  color: var(--color-azul-marino);
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.icon-title {
-  color: var(--color-azul-marino);
-}
-
-.header-left p {
-  color: var(--color-texto-principal);
-  font-size: 1rem;
-  opacity: 0.7;
-}
-.btn-primary {
-  padding: 0.875rem 1.5rem;
-  background: linear-gradient(135deg, #003366 0%, #002447 100%);
-  color: #FFFFFF;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: all 0.3s;
-  box-shadow: 0 4px 12px rgba(0, 51, 102, 0.3);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 51, 102, 0.4);
-  background: linear-gradient(135deg, #C7B47C 0%, #B5A36A 100%);
-  color: #003366;
-}
-
-
-/* ============================================
-   ESTADÍSTICAS
-   ============================================ */
-.stats-section {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-}
-
-.stat-card {
-  background: var(--color-blanco);
-  border-radius: 12px;
-  padding: 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  box-shadow: 0 2px 12px rgba(0, 51, 102, 0.08);
-  border: 2px solid var(--color-dorado);
-  transition: all 0.3s;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 16px rgba(0, 51, 102, 0.12);
-}
-
-.stat-card .stat-icon {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-}
-
-/* Colores de iconos por tipo */
-.stat-card.blue .stat-icon { color: var(--color-azul-acento); }
-.stat-card.purple .stat-icon { color: #9b59b6; }
-.stat-card.green .stat-icon { color: var(--color-exito); }
-.stat-card.orange .stat-icon { color: var(--color-advertencia); }
-.stat-card.teal .stat-icon { color: #1abc9c; }
-
-.stat-content {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 1.5rem;
 }
 
-.stat-value {
-  font-size: 2rem;
+.usuarios-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-acento-dorado);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.usuarios-header h1 {
+  font-size: 1.85rem;
   font-weight: 700;
-  color: var(--color-azul-marino);
+  color: var(--color-primario);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.25rem;
 }
 
-.stat-label {
-  color: var(--color-texto-principal);
-  font-size: 0.9rem;
-  opacity: 0.7;
+.usuarios-header p {
+  font-size: 0.875rem;
+  color: var(--color-texto-secundario);
 }
 
-/* ============================================
-   FILTROS
-   ============================================ */
 .filtros-section {
-  background: var(--color-blanco);
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 12px rgba(0, 51, 102, 0.08);
-  margin-bottom: 2rem;
-  border: 2px solid var(--color-dorado);
+  padding: 1.25rem 1.5rem;
 }
 
 .filtros-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 1.25rem;
 }
 
 .filtro-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  margin-bottom: 0;
 }
 
-.filtro-item label {
-  color: var(--color-azul-marino);
-  font-weight: 600;
-  font-size: 0.95rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.icon-label {
-  width: 16px;
-  height: 16px;
-  color: var(--color-azul-marino);
-}
-
-.filtro-item input,
-.filtro-item select {
-  padding: 0.75rem;
-  border: 1px solid var(--color-dorado);
-  border-radius: 8px;
-  font-size: 0.95rem;
-  transition: all 0.3s;
-  color: var(--color-texto-principal);
-  background-color: var(--color-blanco);
-}
-
-.filtro-item input:focus,
-.filtro-item select:focus {
-  outline: none;
-  border-color: var(--color-azul-acento);
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
-}
-
-.filtro-item select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23003366' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 16px;
-  padding-right: 2.5rem;
-}
-
-/* ============================================
-   LOADING
-   ============================================ */
-.loading-container {
+.loading-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 400px;
+  min-height: 350px;
+  gap: 1rem;
 }
 
-.spinner {
-  border: 4px solid var(--color-fondo-principal);
-  border-top: 4px solid var(--color-azul-acento);
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  animation: spin 1s linear infinite;
-  margin-bottom: 1rem;
+.loading-text {
+  font-size: 0.875rem;
+  color: var(--color-texto-secundario);
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.usuarios-toolbar {
+  margin-bottom: 0.75rem;
 }
 
-.loading-container p {
+.results-counter {
+  font-size: 0.8125rem;
+  color: var(--color-texto-secundario);
+}
+
+.results-counter strong {
   color: var(--color-texto-principal);
-  font-weight: 600;
-}
-
-/* ============================================
-   CONTENT
-   ============================================ */
-.usuarios-content {
-  background: var(--color-blanco);
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 12px rgba(0, 51, 102, 0.08);
-  border: 2px solid var(--color-dorado);
-}
-
-.contador {
-  color: var(--color-texto-principal);
-  font-size: 0.95rem;
-  margin-bottom: 1rem;
-  opacity: 0.7;
-}
-
-.contador strong {
-  color: var(--color-azul-marino);
-  font-weight: 600;
-}
-
-/* ============================================
-   SIN RESULTADOS
-   ============================================ */
-.sin-resultados {
-  text-align: center;
-  padding: 4rem 2rem;
-}
-
-.sin-resultados-icon {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 1rem;
-  opacity: 0.3;
-  color: var(--color-texto-principal);
-}
-
-.sin-resultados h3 {
-  color: var(--color-azul-marino);
-  font-size: 1.5rem;
-  margin-bottom: 0.5rem;
-  font-weight: 700;
-}
-
-.sin-resultados p {
-  color: var(--color-texto-principal);
-  margin-bottom: 2rem;
-  opacity: 0.7;
-}
-
-/* ============================================
-   TABLA
-   ============================================ */
-.usuarios-table-container {
-  overflow-x: auto;
-  border-radius: 12px;
-}
-
-.usuarios-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.usuarios-table thead {
-  color: #FFFFFF;
-  background-color: var(--color-azul-marino);
-}
-
-.usuarios-table th {
-  padding: 1rem;
-  text-align: left;
-  font-weight: 600;
-  color: var(--color-blanco);
-  border-bottom: 2px solid var(--color-dorado);
-  font-size: 0.95rem;
-}
-
-.usuarios-table td {
-  padding: 1rem;
-  border-bottom: 1px solid var(--color-dorado);
 }
 
 .usuario-row {
   cursor: pointer;
-  transition: all 0.2s;
-  color: var(--color-blanco);
+  transition: background-color 0.15s ease;
 }
 
-.usuario-row:hover {
-  background: #f1f1f1;
+.usuario-row:hover td {
+  background-color: #F8FAFC;
 }
 
-/* ============================================
-   USUARIO INFO
-   ============================================ */
-.usuario-info {
+.cell-user {
   display: flex;
   align-items: center;
+  gap: 0.85rem;
+}
+
+.user-avatar-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--color-primario-light);
+  color: var(--color-primario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-fullname {
+  font-weight: 600;
+  color: var(--color-texto-principal);
+  font-size: 0.875rem;
+}
+
+.cell-email, .cell-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--color-texto-principal);
+}
+
+.cell-email i-lucide, .cell-date i-lucide {
+  color: var(--color-texto-muted);
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
   gap: 1rem;
 }
 
-.usuario-avatar {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-azul-marino) 0%, #004d99 100%);
+.empty-icon-box {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-full);
+  background: var(--color-primario-light);
+  color: var(--color-primario);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  border: 2px solid var(--color-dorado);
 }
 
-.avatar-icon {
-  width: 30px;
-  height: 32px;
-  color: #FFFFFF;
-}
-
-.usuario-datos {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.nombre {
-  color: var(--color-azul-marino);
+.empty-state-card h3 {
+  font-size: 1.25rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  color: var(--color-primario);
 }
 
-.especialidad {
-  color: var(--color-texto-principal);
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
-
-/* ============================================
-   EMAIL USERNAME
-   ============================================ */
-.email-username {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.email,
-.username {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--color-texto-principal);
-  font-size: 0.9rem;
-}
-
-.icon-small {
-  width: 14px;
-  height: 14px;
-  color: var(--color-dorado);
-  flex-shrink: 0;
-}
-
-.username {
-  opacity: 0.7;
-  font-size: 0.85rem;
-}
-
-/* ============================================
-   ROL BADGE
-   ============================================ */
-.rol-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.icon-badge {
-  width: 16px;
-  height: 16px;
-}
-
-
-/* ============================================
-   ESTADO BADGE
-   ============================================ */
-.estado-badge {
-  display: inline-block;
-  padding: 0.4rem 0.875rem;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border: 1px solid;
-}
-
-.estado-activo {
-  background: rgba(40, 167, 69, 0.1);
-  color: #2e7d32;
-  border-color: var(--color-exito);
-}
-
-.estado-inactivo {
-  background: rgba(255, 0, 0, 0.1);
-  color: var(--color-error);
-  border-color: var(--color-error);
-  
-}
-
-/* ============================================
-   TELÉFONO
-   ============================================ */
-.telefono {
-  color: var(--color-texto-principal);
-  font-size: 0.9rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.sin-dato {
-  color: #adb5bd;
-  text-align: center;
-}
-
-/* ============================================
-   CASOS ASIGNADOS
-   ============================================ */
-.casos-asignados {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.casos-numero {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--color-exito);
-}
-
-.casos-texto {
-  color: var(--color-texto-principal);
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
-
-/* ============================================
-   ÚLTIMO ACCESO
-   ============================================ */
-.ultimo-acceso {
-  color: var(--color-texto-principal);
-  font-size: 0.9rem;
-  opacity: 0.7;
-}
-
-/* ============================================
-   ACCIONES
-   ============================================ */
-.acciones-cell {
-  width: 180px;
-}
-
-.acciones-buttons {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.btn-accion {
-  padding: 0.5rem;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-  background: var(--color-fondo-principal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--color-borde);
-}
-
-.icon-accion {
-  width: 18px;
-  height: 18px;
-}
-
-.btn-accion:hover {
-  transform: scale(1.1);
-}
-
-.btn-ver:hover { 
-  background: rgba(0, 123, 255, 0.1); 
-  border-color: var(--color-azul-acento);
-}
-
-.btn-ver:hover .icon-accion {
-  color: var(--color-azul-acento);
-}
-
-.btn-editar:hover { 
-  background: rgba(199, 180, 124, 0.15); 
-  border-color: var(--color-dorado);
-}
-
-.btn-editar:hover .icon-accion {
-  color: var(--color-dorado);
-}
-
-.btn-activar:hover { 
-  background: rgba(40, 167, 69, 0.1); 
-  border-color: var(--color-exito);
-}
-
-.btn-activar:hover .icon-accion {
-  color: var(--color-exito);
-}
-
-.btn-desactivar:hover { 
-  background: rgba(255, 193, 7, 0.1); 
-  border-color: var(--color-advertencia);
-}
-
-.btn-desactivar:hover .icon-accion {
-  color: var(--color-advertencia);
-}
-
-.btn-eliminar:hover { 
-  background: rgba(220, 53, 69, 0.1); 
-  border-color: var(--color-error);
-}
-
-.btn-eliminar:hover .icon-accion {
-  color: var(--color-error);
-}
-
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-@media (max-width: 1400px) {
-  .usuarios-table {
-    font-size: 0.9rem;
-  }
-
-  .usuarios-table th,
-  .usuarios-table td {
-    padding: 0.75rem;
-  }
+.empty-state-card p {
+  font-size: 0.875rem;
+  color: var(--color-texto-secundario);
+  max-width: 420px;
 }
 
 @media (max-width: 768px) {
-  .usuarios-container {
-    padding: 1rem;
-  }
-
-  .usuarios-header {
-    flex-direction: column;
-  }
-
-  .stats-section {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .filtros-grid {
     grid-template-columns: 1fr;
-  }
-
-  .usuarios-table-container {
-    overflow-x: scroll;
-  }
-
-  .usuarios-table {
-    min-width: 1400px;
-  }
-}
-
-/* ============================================
-   ANIMACIONES
-   ============================================ */
-.stat-card,
-.filtros-section,
-.usuarios-content {
-  animation: fadeIn 0.3s ease-in;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }

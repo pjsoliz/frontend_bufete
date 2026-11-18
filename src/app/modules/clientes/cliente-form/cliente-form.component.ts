@@ -5,6 +5,7 @@ import { ClientesService, ClienteCreate } from '../../../core/services/clientes.
 import { SwalService } from '../../../core/services/swal.service';
 
 @Component({
+  standalone: false,
   selector: 'app-cliente-form',
   templateUrl: './cliente-form.component.html',
   styleUrls: ['./cliente-form.component.css']

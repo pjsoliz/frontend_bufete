@@ -1,264 +1,326 @@
-<div class="dashboard-admin">
+<div class="dashboard-admin fade-in">
 
-  <!-- Loading -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Cargando dashboard...</p>
-  </div>
-
-  <div *ngIf="!loading">
-    <!-- Header -->
-    <div class="dashboard-header">
-      <div class="header-content">
-        <h1>Panel de Administración</h1>
-        <p>Bienvenido al sistema de gestión legal</p>
-      </div>
-      <div class="header-date">
-        <div class="date-icon">
-          <i-lucide name="calendar" [size]="28"></i-lucide>
-        </div>
-        <div class="date-text">
-          <div class="date-day">{{ fechaActual | date:'EEEE, dd MMMM' }}</div>
-<div class="date-year">{{ fechaActual | date:'yyyy' }}</div>
-        </div>
-      </div>
+  <!-- Estado de Carga -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">Cargando panel jurídico y métricas operativas...</p>
     </div>
-
-    <!-- Estadísticas Principales -->
-    <div class="estadisticas-grid">
-      <div class="stat-card" *ngFor="let stat of estadisticas" [attr.data-color]="stat.color">
-        <div class="stat-icon">
-          <i-lucide [name]="getIconName(stat.icon)" [size]="32"></i-lucide>
+  } @else {
+    <!-- Header del Dashboard -->
+    <header class="dashboard-header">
+      <div class="header-intro">
+        <div class="header-badge">
+          <i-lucide name="scale" [size]="14"></i-lucide>
+          <span>Despacho Jurídico Central</span>
         </div>
-        <div class="stat-content">
-          <div class="stat-label">{{ stat.titulo }}</div>
-          <div class="stat-value">{{ stat.valor }}</div>
-          <div class="stat-cambio positivo">
-            <i-lucide name="trending-up" [size]="16"></i-lucide>
-            <span class="cambio-texto">En tiempo real</span>
+        <h1>Panel de Administración</h1>
+        <p class="header-desc">Supervisión operativa, agenda de audiencias y control de expedientes.</p>
+      </div>
+
+      <div class="header-date-card card-glass">
+        <div class="date-icon-box">
+          <i-lucide name="calendar" [size]="22"></i-lucide>
+        </div>
+        <div class="date-meta">
+          <div class="date-day">{{ fechaActual | date:'EEEE, dd MMMM' }}</div>
+          <div class="date-year">{{ fechaActual | date:'yyyy' }} · Horario Laboral</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Métricas Operativas Clave (Apple Tactile Stat Cards) -->
+    <section class="estadisticas-grid">
+      @for (stat of estadisticas; track stat.titulo) {
+        <div class="stat-card card-interactive" [attr.data-color]="stat.color">
+          <div class="stat-top">
+            <div class="stat-icon-wrapper">
+              <i-lucide [name]="getIconName(stat.icon)" [size]="24"></i-lucide>
+            </div>
+            <span class="stat-trend badge badge-info">
+              <i-lucide name="trending-up" [size]="12"></i-lucide>
+              <span>En vivo</span>
+            </span>
+          </div>
+          <div class="stat-meta">
+            <div class="stat-value">{{ stat.valor }}</div>
+            <div class="stat-label">{{ stat.titulo }}</div>
           </div>
         </div>
-      </div>
-    </div>
+      }
+    </section>
 
-    <!-- Grid Principal -->
+    <!-- Grid Principal de Trabajo -->
     <div class="main-grid">
 
-      <!-- Columna Izquierda -->
-      <div class="left-column">
+      <!-- Columna Principal Izquierda -->
+      <div class="grid-column left-column">
 
-        <!-- Gráfica de Citas por Mes -->
-        <div class="chart-card">
-          <div class="card-header">
-            <div>
-              <h2>
-                <i-lucide name="bar-chart-2" [size]="20" style="display: inline; margin-right: 8px;"></i-lucide>
-                Citas por Mes
-              </h2>
-              <span class="card-subtitle">Últimos 10 meses</span>
+        <!-- Gráfico de Actividad Mensual -->
+        <div class="card chart-card">
+          <div class="card-header card-header-gold">
+            <div class="card-title-group">
+              <div class="card-title-icon">
+                <i-lucide name="bar-chart-2" [size]="19"></i-lucide>
+              </div>
+              <div>
+                <h2 class="card-title">Citas & Audiencias por Mes</h2>
+                <span class="card-subtitle">Evolución de los últimos 10 meses</span>
+              </div>
             </div>
           </div>
+
           <div class="chart-container">
-            <div class="bar-chart" *ngIf="citasPorMes.length > 0">
-              <div class="bar-item" *ngFor="let item of citasPorMes">
-                <div class="bar-column">
-                  <div class="bar-fill" [style.height.%]="(item.citas / getMaxCitas()) * 100"></div>
-                </div>
-                <div class="bar-value">{{ item.citas }}</div>
-                <div class="bar-label">{{ item.mes }}</div>
+            @if (citasPorMes.length > 0) {
+              <div class="apple-bar-chart">
+                @for (item of citasPorMes; track item.mes) {
+                  <div class="bar-slot">
+                    <div class="bar-value-bubble">{{ item.citas }}</div>
+                    <div class="bar-track">
+                      <div class="bar-pillar" 
+                           [style.height.%]="(item.citas / getMaxCitas()) * 100">
+                      </div>
+                    </div>
+                    <div class="bar-caption">{{ item.mes }}</div>
+                  </div>
+                }
               </div>
-            </div>
-            <div *ngIf="citasPorMes.length === 0" class="sin-datos">
-              <p>No hay datos disponibles</p>
-            </div>
+            } @else {
+              <div class="empty-chart">
+                <i-lucide name="info" [size]="24"></i-lucide>
+                <p>No se registran datos para el periodo seleccionado</p>
+              </div>
+            }
           </div>
         </div>
 
-        <!-- Citas por Estado -->
-        <div class="chart-card">
+        <!-- Distribución de Citas por Estado -->
+        <div class="card distribution-card">
           <div class="card-header">
-            <div>
-              <h2>
-                <i-lucide name="folder-open" [size]="20" style="display: inline; margin-right: 8px;"></i-lucide>
-                Distribución de Citas
-              </h2>
-              <span class="card-subtitle">Por estado</span>
-            </div>
-          </div>
-          <div class="tipo-casos-list" *ngIf="getCitasTotal() > 0">
-            <div class="tipo-item" *ngFor="let estado of citasPorEstado">
-              <div class="tipo-info">
-                <div class="tipo-dot" [style.background]="estado.color"></div>
-                <div class="tipo-nombre">{{ estado.tipo }}</div>
+            <div class="card-title-group">
+              <div class="card-title-icon">
+                <i-lucide name="folder-open" [size]="19"></i-lucide>
               </div>
-              <div class="tipo-stats">
-                <div class="tipo-barra-container">
-                  <div class="tipo-barra-fill" [style.width.%]="getPorcentaje(estado.cantidad)"
-                       [style.background]="estado.color"></div>
+              <div>
+                <h2 class="card-title">Distribución por Estado Procesal</h2>
+                <span class="card-subtitle">Desglose de estados de atención</span>
+              </div>
+            </div>
+            <span class="badge badge-primary">Total: {{ getCitasTotal() }}</span>
+          </div>
+
+          @if (getCitasTotal() > 0) {
+            <div class="estado-progress-list">
+              @for (estado of citasPorEstado; track estado.tipo) {
+                <div class="estado-row">
+                  <div class="estado-info">
+                    <span class="estado-dot" [style.background]="estado.color"></span>
+                    <span class="estado-label">{{ estado.tipo }}</span>
+                  </div>
+                  <div class="estado-meter">
+                    <div class="meter-track">
+                      <div class="meter-bar" 
+                           [style.width.%]="getPorcentaje(estado.cantidad)"
+                           [style.background]="estado.color">
+                      </div>
+                    </div>
+                    <div class="estado-figures">
+                      <span class="count">{{ estado.cantidad }}</span>
+                      <span class="pct">{{ getPorcentaje(estado.cantidad) }}%</span>
+                    </div>
+                  </div>
                 </div>
-                <div class="tipo-cantidad">{{ estado.cantidad }}</div>
-                <div class="tipo-porcentaje">{{ getPorcentaje(estado.cantidad) }}%</div>
-              </div>
+              }
             </div>
-          </div>
-          <div class="tipo-total">
-            Total de citas: <strong>{{ getCitasTotal() }}</strong>
-          </div>
+          } @else {
+            <div class="empty-state">
+              <p>Sin registros de citas</p>
+            </div>
+          }
         </div>
 
-        <!-- Actividad Reciente -->
-        <div class="actividad-card">
+        <!-- Actividad Reciente del Bufete -->
+        <div class="card activity-card">
           <div class="card-header">
-            <h2>
-              <i-lucide name="activity" [size]="20" style="display: inline; margin-right: 8px;"></i-lucide>
-              Actividad Reciente
-            </h2>
-            <button class="ver-todo-btn" (click)="navegarA('/citas')">
-              Ver todo
-              <i-lucide name="arrow-right" [size]="16" style="display: inline; margin-left: 4px;"></i-lucide>
+            <div class="card-title-group">
+              <div class="card-title-icon">
+                <i-lucide name="activity" [size]="19"></i-lucide>
+              </div>
+              <div>
+                <h2 class="card-title">Actividad Reciente</h2>
+                <span class="card-subtitle">Auditoría de acciones en el despacho</span>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" (click)="navegarA('/citas')">
+              <span>Ver todo</span>
+              <i-lucide name="arrow-right" [size]="14"></i-lucide>
             </button>
           </div>
-          <div class="actividad-lista" *ngIf="actividadesRecientes.length > 0">
-            <div class="actividad-item" *ngFor="let actividad of actividadesRecientes">
-              <div class="actividad-icon" [attr.data-color]="actividad.color">
-                <i-lucide [name]="getActivityIcon(actividad.tipo)" [size]="20"></i-lucide>
-              </div>
-              <div class="actividad-content">
-                <div class="actividad-titulo">{{ actividad.titulo }}</div>
-                <div class="actividad-descripcion">{{ actividad.descripcion }}</div>
-                <div class="actividad-fecha">{{ actividad.fecha }}</div>
-              </div>
+
+          @if (actividadesRecientes.length > 0) {
+            <div class="activity-timeline">
+              @for (actividad of actividadesRecientes; track actividad.id) {
+                <div class="timeline-entry">
+                  <div class="entry-icon-badge" [attr.data-color]="actividad.color">
+                    <i-lucide [name]="getActivityIcon(actividad.tipo)" [size]="16"></i-lucide>
+                  </div>
+                  <div class="entry-body">
+                    <div class="entry-header">
+                      <strong class="entry-title">{{ actividad.titulo }}</strong>
+                      <span class="entry-time">{{ actividad.fecha }}</span>
+                    </div>
+                    <p class="entry-desc">{{ actividad.descripcion }}</p>
+                  </div>
+                </div>
+              }
             </div>
-          </div>
-          <div *ngIf="actividadesRecientes.length === 0" class="sin-datos">
-            <p>No hay actividad reciente</p>
-          </div>
+          } @else {
+            <div class="empty-state">
+              <p>No se registran eventos recientes en el sistema</p>
+            </div>
+          }
         </div>
 
       </div>
 
-      <!-- Columna Derecha -->
-      <div class="right-column">
+      <!-- Columna Lateral Derecha -->
+      <div class="grid-column right-column">
 
-        <!-- Próximas Citas -->
-        <div class="citas-card">
+        <!-- Próximas Citas Judiciales -->
+        <div class="card agenda-card">
           <div class="card-header">
-            <h2>
-              <i-lucide name="calendar-days" [size]="20" style="display: inline; margin-right: 8px;"></i-lucide>
-              Próximas Citas
-            </h2>
-            <button class="ver-todo-btn" (click)="navegarA('/citas')">
-              Ver todas
-              <i-lucide name="arrow-right" [size]="16" style="display: inline; margin-left: 4px;"></i-lucide>
-            </button>
-          </div>
-          <div class="citas-lista" *ngIf="citasProximas.length > 0">
-            <div class="cita-item" *ngFor="let cita of citasProximas" (click)="verCita(cita.id)"
-                 [class.hoy]="esHoy(cita.fecha)">
-              <div class="cita-fecha">
-                <div class="fecha-dia">{{ cita.fecha | date:'dd' }}</div>
-                <div class="fecha-mes">{{ cita.fecha | date:'MMM' }}</div>
+            <div class="card-title-group">
+              <div class="card-title-icon">
+                <i-lucide name="calendar-days" [size]="19"></i-lucide>
               </div>
-              <div class="cita-info">
-                <div class="cita-titulo">{{ cita.titulo }}</div>
-                <div class="cita-cliente">
-                  <i-lucide name="user-check" [size]="14" style="display: inline; margin-right: 4px;"></i-lucide>
-                  {{ cita.cliente }}
-                </div>
-                <div class="cita-detalles">
-                  <span class="cita-hora">
-                    <i-lucide name="clock" [size]="14" style="display: inline; margin-right: 4px;"></i-lucide>
-                    {{ cita.hora }}
-                  </span>
-                  <span class="cita-tipo">{{ cita.tipo }}</span>
-                </div>
-              </div>
-              <div class="cita-estado" [class.confirmada]="cita.estado === 'confirmada'"
-                   [class.pendiente]="cita.estado === 'programada'">
-                <i-lucide [name]="cita.estado === 'confirmada' ? 'check-circle' : 'clock'" [size]="24"></i-lucide>
+              <div>
+                <h2 class="card-title">Agenda Inmediata</h2>
+                <span class="card-subtitle">Próximos compromisos</span>
               </div>
             </div>
+            <button class="btn btn-secondary btn-sm" (click)="navegarA('/citas')">
+              <span>Agenda</span>
+            </button>
           </div>
-          <div *ngIf="citasProximas.length === 0" class="sin-datos">
-            <p>No hay citas próximas</p>
-          </div>
-          <button class="btn-nueva-cita" (click)="navegarA('/citas/nueva')">
-            <i-lucide name="calendar" [size]="20"></i-lucide>
-            <span>Nueva Cita</span>
+
+          @if (citasProximas.length > 0) {
+            <div class="agenda-items">
+              @for (cita of citasProximas; track cita.id) {
+                <div class="agenda-item card-interactive" 
+                     (click)="verCita(cita.id)"
+                     [class.is-today]="esHoy(cita.fecha)">
+                  <div class="date-chip">
+                    <span class="day">{{ cita.fecha | date:'dd' }}</span>
+                    <span class="month">{{ cita.fecha | date:'MMM' }}</span>
+                  </div>
+                  <div class="agenda-info">
+                    <div class="title">{{ cita.titulo }}</div>
+                    <div class="client-meta">
+                      <i-lucide name="user-check" [size]="13"></i-lucide>
+                      <span>{{ cita.cliente }}</span>
+                    </div>
+                    <div class="time-meta">
+                      <i-lucide name="clock" [size]="13"></i-lucide>
+                      <span>{{ cita.hora }}</span>
+                      <span class="dot">·</span>
+                      <span class="type-badge">{{ cita.tipo }}</span>
+                    </div>
+                  </div>
+                  <div class="agenda-status">
+                    @if (cita.estado === 'confirmada') {
+                      <span class="badge badge-success">Confirmada</span>
+                    } @else {
+                      <span class="badge badge-warning">Programada</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-state">
+              <p>No hay citas próximas agendadas</p>
+            </div>
+          }
+
+          <button class="btn btn-primary btn-block" style="margin-top: 1rem;" (click)="navegarA('/citas/nueva')">
+            <i-lucide name="calendar" [size]="16"></i-lucide>
+            <span>Agendar Nueva Cita</span>
           </button>
         </div>
 
-        <!-- Acciones Rápidas -->
-        <div class="acciones-card">
+        <!-- Acciones Rápidas (Direct Manipulation) -->
+        <div class="card quick-actions-card">
           <div class="card-header">
-            <h2>
-              <i-lucide name="layout-dashboard" [size]="20" style="display: inline; margin-right: 8px;"></i-lucide>
-              Acciones Rápidas
-            </h2>
+            <h2 class="card-title">Acciones Rápidas</h2>
           </div>
-          <div class="acciones-grid">
-            <button class="accion-btn" (click)="navegarA('/usuarios')">
-              <div class="accion-icon">
-                <i-lucide name="users" [size]="28"></i-lucide>
+          <div class="actions-grid">
+            <button class="action-tile" (click)="navegarA('/usuarios')">
+              <div class="tile-icon-box">
+                <i-lucide name="users" [size]="22"></i-lucide>
               </div>
-              <div class="accion-texto">Gestionar Usuarios</div>
+              <span class="tile-label">Usuarios</span>
             </button>
-            <button class="accion-btn" (click)="navegarA('/clientes')">
-              <div class="accion-icon">
-                <i-lucide name="user-check" [size]="28"></i-lucide>
+
+            <button class="action-tile" (click)="navegarA('/clientes')">
+              <div class="tile-icon-box">
+                <i-lucide name="user-check" [size]="22"></i-lucide>
               </div>
-              <div class="accion-texto">Ver Clientes</div>
+              <span class="tile-label">Clientes</span>
             </button>
-            <button class="accion-btn" (click)="navegarA('/citas')">
-              <div class="accion-icon">
-                <i-lucide name="calendar" [size]="28"></i-lucide>
+
+            <button class="action-tile" (click)="navegarA('/citas')">
+              <div class="tile-icon-box">
+                <i-lucide name="calendar" [size]="22"></i-lucide>
               </div>
-              <div class="accion-texto">Gestionar Citas</div>
+              <span class="tile-label">Citas</span>
             </button>
-            <button class="accion-btn" (click)="navegarA('/reportes')">
-              <div class="accion-icon">
-                <i-lucide name="bar-chart-2" [size]="28"></i-lucide>
+
+            <button class="action-tile" (click)="navegarA('/reportes')">
+              <div class="tile-icon-box">
+                <i-lucide name="bar-chart-2" [size]="22"></i-lucide>
               </div>
-              <div class="accion-texto">Ver Analíticas</div>
+              <span class="tile-label">Analíticas</span>
             </button>
           </div>
         </div>
 
-        <!-- Resumen Equipo -->
-        <div class="equipo-card">
+        <!-- Resumen del Equipo Legal -->
+        <div class="card team-summary-card">
           <div class="card-header">
-            <h2>
-              <i-lucide name="users" [size]="20" style="display: inline; margin-right: 8px;"></i-lucide>
-              Resumen del Equipo
-            </h2>
+            <h2 class="card-title">Personal del Bufete</h2>
           </div>
-          <div class="equipo-stats">
-            <div class="equipo-stat">
-              <div class="equipo-stat-icon">
-                <i-lucide name="scale" [size]="24"></i-lucide>
+          <div class="team-rows">
+            <div class="team-row">
+              <div class="team-icon-circle">
+                <i-lucide name="scale" [size]="18"></i-lucide>
               </div>
-              <div class="equipo-stat-info">
-                <div class="equipo-stat-label">Abogados</div>
-                <div class="equipo-stat-value">{{ totalAbogados }} activos</div>
+              <div class="team-info">
+                <span class="role-name">Cuerpo de Abogados</span>
+                <span class="role-detail">Titulares y asociados</span>
               </div>
+              <span class="badge badge-primary">{{ totalAbogados }} activos</span>
             </div>
-            <div class="equipo-stat">
-              <div class="equipo-stat-icon">
-                <i-lucide name="clipboard-list" [size]="24"></i-lucide>
+
+            <div class="team-row">
+              <div class="team-icon-circle">
+                <i-lucide name="clipboard-list" [size]="18"></i-lucide>
               </div>
-              <div class="equipo-stat-info">
-                <div class="equipo-stat-label">Asistentes</div>
-                <div class="equipo-stat-value">{{ totalAsistentes }} activos</div>
+              <div class="team-info">
+                <span class="role-name">Asistentes Legales</span>
+                <span class="role-detail">Gestión documental</span>
               </div>
+              <span class="badge badge-secondary">{{ totalAsistentes }} activos</span>
             </div>
-            <div class="equipo-stat">
-              <div class="equipo-stat-icon">
-                <i-lucide name="user-check" [size]="24"></i-lucide>
+
+            <div class="team-row">
+              <div class="team-icon-circle">
+                <i-lucide name="user-check" [size]="18"></i-lucide>
               </div>
-              <div class="equipo-stat-info">
-                <div class="equipo-stat-label">Administradores</div>
-                <div class="equipo-stat-value">{{ totalAdmins }} activos</div>
+              <div class="team-info">
+                <span class="role-name">Administradores</span>
+                <span class="role-detail">Control del sistema</span>
               </div>
+              <span class="badge badge-neutral">{{ totalAdmins }} activos</span>
             </div>
           </div>
         </div>
@@ -266,6 +328,6 @@
       </div>
 
     </div>
-  </div>
+  }
 
 </div>

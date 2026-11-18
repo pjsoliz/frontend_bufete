@@ -4,6 +4,7 @@ import { ClientesService, Cliente } from '../../../core/services/clientes.servic
 import { SwalService } from '../../../core/services/swal.service';
 
 @Component({
+  standalone: false,
   selector: 'app-cliente-detalle',
   templateUrl: './cliente-detalle.component.html',
   styleUrls: ['./cliente-detalle.component.css']

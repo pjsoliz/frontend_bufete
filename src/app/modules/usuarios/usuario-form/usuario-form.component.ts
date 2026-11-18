@@ -5,6 +5,7 @@ import { UsuariosService } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
 
 @Component({
+  standalone: false,
   selector: 'app-usuario-form',
   templateUrl: './usuario-form.component.html',
   styleUrls: ['./usuario-form.component.css']

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'app-ayuda',
   templateUrl: './ayuda.component.html',
   styleUrls: ['./ayuda.component.css']

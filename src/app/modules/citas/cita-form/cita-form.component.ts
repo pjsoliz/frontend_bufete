@@ -17,6 +17,7 @@ interface TipoCaso { id: string; nombre: string; }
 interface Oficina { id: string; nombre: string; }
 
 @Component({
+  standalone: false,
   selector: 'app-cita-form',
   templateUrl: './cita-form.component.html',
   styleUrls: ['./cita-form.component.css']

@@ -1,67 +1,79 @@
+<div class="ayuda-container fade-in">
+  <header class="ayuda-header">
+    <div class="header-badge">
+      <i-lucide name="help-circle" [size]="14"></i-lucide>
+      <span>Asistencia & Soporte</span>
+    </div>
+    <h1>Centro de Ayuda Institucional</h1>
+    <p>Guía de uso del sistema jurídico, preguntas frecuentes y canales de soporte técnico.</p>
+  </header>
 
-<div class="page-container">
-  <div class="page-header">
-    <h1>
-      <i-lucide name="help-circle" [size]="32" class="icon-title"></i-lucide>
-      Centro de Ayuda
-    </h1>
-    <p>Encuentra respuestas a tus preguntas frecuentes</p>
-  </div>
-
-  <div class="help-layout">
+  <div class="ayuda-grid">
     <!-- FAQs -->
-    <div class="help-section">
-      <div class="section-header">
-        <i-lucide name="book-open" [size]="28" class="section-icon"></i-lucide>
-        <h2>Preguntas Frecuentes</h2>
+    <div class="card faqs-card">
+      <div class="card-header card-header-gold">
+        <div class="card-title-group">
+          <i-lucide name="book-open" [size]="18"></i-lucide>
+          <h2 class="card-title">Preguntas Frecuentes</h2>
+        </div>
       </div>
       
       <div class="faq-list">
-        <div class="faq-item" *ngFor="let faq of faqs">
-          <div class="faq-question">
-            <i-lucide name="help-circle" [size]="20" class="faq-icon"></i-lucide>
-            <h3>{{ faq.pregunta }}</h3>
+        @for (faq of faqs; track faq.pregunta) {
+          <div class="faq-item">
+            <div class="faq-question">
+              <i-lucide name="help-circle" [size]="16" class="faq-icon"></i-lucide>
+              <h3>{{ faq.pregunta }}</h3>
+            </div>
+            <p class="faq-answer">{{ faq.respuesta }}</p>
           </div>
-          <p class="faq-answer">{{ faq.respuesta }}</p>
-        </div>
+        }
       </div>
     </div>
 
-    <!-- Contacto -->
-    <div class="help-section contact-section">
-      <div class="section-header">
-        <i-lucide name="mail" [size]="28" class="section-icon"></i-lucide>
-        <h2>Contacto de Soporte</h2>
+    <!-- Contacto de Soporte -->
+    <div class="card contact-card">
+      <div class="card-header card-header-gold">
+        <div class="card-title-group">
+          <i-lucide name="mail" [size]="18"></i-lucide>
+          <h2 class="card-title">Soporte Técnico</h2>
+        </div>
       </div>
       
-      <div class="contact-card">
-        <div class="contact-item">
-          <i-lucide name="mail" [size]="24" class="contact-icon"></i-lucide>
-          <div>
-            <strong>Email:</strong>
-            <p>soporte@genesis.com</p>
+      <div class="contact-details">
+        <div class="contact-row">
+          <div class="contact-icon-box">
+            <i-lucide name="mail" [size]="18"></i-lucide>
+          </div>
+          <div class="contact-text">
+            <span class="label">Correo de Soporte</span>
+            <strong class="value">soporte@genesis.com</strong>
           </div>
         </div>
 
-        <div class="contact-item">
-          <i-lucide name="phone" [size]="24" class="contact-icon"></i-lucide>
-          <div>
-            <strong>Teléfono:</strong>
-            <p>+591 77973096</p>
+        <div class="contact-row">
+          <div class="contact-icon-box">
+            <i-lucide name="phone" [size]="18"></i-lucide>
+          </div>
+          <div class="contact-text">
+            <span class="label">Línea de Asistencia</span>
+            <strong class="value">+591 77973096</strong>
           </div>
         </div>
 
-        <div class="contact-item">
-          <i-lucide name="clock" [size]="24" class="contact-icon"></i-lucide>
-          <div>
-            <strong>Horario de Atención:</strong>
-            <p>Lunes a Viernes<br>8:00 AM - 4:00 PM</p>
+        <div class="contact-row">
+          <div class="contact-icon-box">
+            <i-lucide name="clock" [size]="18"></i-lucide>
+          </div>
+          <div class="contact-text">
+            <span class="label">Horario de Atención</span>
+            <span class="value">Lunes a Viernes · 8:00 AM – 4:00 PM</span>
           </div>
         </div>
 
-        <button class="btn-contacto" (click)="contactarSoporte()">
-          <i-lucide name="send" [size]="20"></i-lucide>
-          Contactar Soporte
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top: 1rem;" (click)="contactarSoporte()">
+          <i-lucide name="send" [size]="16"></i-lucide>
+          <span>Contactar con Soporte</span>
         </button>
       </div>
     </div>

@@ -1,187 +1,220 @@
-<div class="page-container">
-  <div class="page-header">
-    <h1>
-      <i-lucide name="settings" [size]="32" class="icon-title"></i-lucide>
-      Configuración
-    </h1>
-    <p>Administra la configuración del sistema</p>
-  </div>
+<div class="config-container fade-in">
+  <header class="config-header">
+    <div class="header-badge">
+      <i-lucide name="settings" [size]="14"></i-lucide>
+      <span>Preferencias del Sistema</span>
+    </div>
+    <h1>Configuración de Cuenta & Seguridad</h1>
+    <p>Administre sus datos personales, credenciales de acceso y preferencias del bufete.</p>
+  </header>
 
   <div class="config-grid">
     <!-- Perfil de Usuario -->
-    <div class="config-card">
-      <div class="card-icon-wrapper">
-        <i-lucide name="user" [size]="40" class="card-icon"></i-lucide>
+    <div class="card config-card card-interactive" (click)="editarPerfil()">
+      <div class="card-icon-box">
+        <i-lucide name="user" [size]="28"></i-lucide>
       </div>
-      <h3>Perfil de Usuario</h3>
-      <p>Actualiza tu información personal y preferencias</p>
-      <button class="btn-primary" (click)="editarPerfil()">
-        <i-lucide name="edit" [size]="18"></i-lucide>
-        Editar Perfil
+      <div class="card-text">
+        <h3>Perfil de Usuario</h3>
+        <p>Actualice su nombre completo y correo institucional.</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" (click)="editarPerfil(); $event.stopPropagation()">
+        <i-lucide name="edit" [size]="15"></i-lucide>
+        <span>Editar Perfil</span>
       </button>
     </div>
 
     <!-- Seguridad -->
-    <div class="config-card">
-      <div class="card-icon-wrapper">
-        <i-lucide name="lock" [size]="40" class="card-icon"></i-lucide>
+    <div class="card config-card card-interactive" (click)="cambiarContrasena()">
+      <div class="card-icon-box gold-icon">
+        <i-lucide name="lock" [size]="28"></i-lucide>
       </div>
-      <h3>Seguridad</h3>
-      <p>Cambia tu contraseña y configuración de seguridad</p>
-      <button class="btn-primary" (click)="cambiarContrasena()">
-        <i-lucide name="key" [size]="18"></i-lucide>
-        Cambiar Contraseña
+      <div class="card-text">
+        <h3>Credenciales & Seguridad</h3>
+        <p>Modifique su contraseña de acceso y mantenga su cuenta protegida.</p>
+      </div>
+      <button class="btn btn-primary btn-sm" (click)="cambiarContrasena(); $event.stopPropagation()">
+        <i-lucide name="key" [size]="15"></i-lucide>
+        <span>Cambiar Contraseña</span>
       </button>
     </div>
   </div>
 </div>
 
 <!-- MODAL: Editar Perfil -->
-<div class="modal-overlay" *ngIf="mostrarModalPerfil" (click)="cerrarModalPerfil()">
-  <div class="modal-content" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h2>
-        <i-lucide name="user" [size]="28"></i-lucide>
-        Editar Perfil
-      </h2>
-      <button class="btn-close" (click)="cerrarModalPerfil()">
-        <i-lucide name="x" [size]="24"></i-lucide>
-      </button>
-    </div>
-
-    <div class="modal-body">
-      <!-- Mensajes -->
-      <div class="alert alert-error" *ngIf="errorMessage">
-        <i-lucide name="alert-circle" [size]="20"></i-lucide>
-        {{ errorMessage }}
-      </div>
-      <div class="alert alert-success" *ngIf="successMessage">
-        <i-lucide name="check-circle" [size]="20"></i-lucide>
-        {{ successMessage }}
+@if (mostrarModalPerfil) {
+  <div class="modal-backdrop fade-in" (click)="cerrarModalPerfil()">
+    <div class="modal-card scale-in" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div class="head-info">
+          <h3>Editar Perfil</h3>
+          <p>Actualice su información personal institucional</p>
+        </div>
+        <button class="btn-close" (click)="cerrarModalPerfil()" aria-label="Cerrar modal">
+          <i-lucide name="x" [size]="18"></i-lucide>
+        </button>
       </div>
 
-      <!-- Formulario -->
-      <div class="form-group">
-        <label>
-          <i-lucide name="user" [size]="18"></i-lucide>
-          Nombre Completo
-        </label>
-        <input 
-          type="text" 
-          [(ngModel)]="perfilForm.nombreCompleto"
-          placeholder="Ej: Juan Pérez García"
-          [disabled]="loading">
+      <div class="modal-body">
+        @if (errorMessage) {
+          <div class="alert alert-danger">
+            <i-lucide name="alert-circle" [size]="16"></i-lucide>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+        @if (successMessage) {
+          <div class="alert alert-success">
+            <i-lucide name="check-circle" [size]="16"></i-lucide>
+            <span>{{ successMessage }}</span>
+          </div>
+        }
+
+        <div class="form-group">
+          <label class="form-label" for="perfil-nombre">
+            <i-lucide name="user" [size]="14"></i-lucide>
+            <span>Nombre Completo</span>
+          </label>
+          <input 
+            id="perfil-nombre"
+            type="text" 
+            [(ngModel)]="perfilForm.nombreCompleto"
+            placeholder="Ej: Lic. Juan Pérez García"
+            class="form-control"
+            [disabled]="loading"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="perfil-email">
+            <i-lucide name="mail" [size]="14"></i-lucide>
+            <span>Correo Institucional</span>
+          </label>
+          <input 
+            id="perfil-email"
+            type="email" 
+            [(ngModel)]="perfilForm.email"
+            placeholder="juan.perez@genesis.com"
+            class="form-control"
+            [disabled]="loading"
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label>
-          <i-lucide name="mail" [size]="18"></i-lucide>
-          Email
-        </label>
-        <input 
-          type="email" 
-          [(ngModel)]="perfilForm.email"
-          placeholder="ejemplo@genesis.com"
-          [disabled]="loading">
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="cerrarModalPerfil()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button class="btn btn-primary" (click)="guardarPerfil()" [disabled]="loading">
+          @if (loading) {
+            <div class="spinner spinner-sm"></div>
+            <span>Guardando...</span>
+          } @else {
+            <span>Guardar Cambios</span>
+          }
+        </button>
       </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-secondary" (click)="cerrarModalPerfil()" [disabled]="loading">
-        Cancelar
-      </button>
-      <button class="btn-primary" (click)="guardarPerfil()" [disabled]="loading">
-        <span *ngIf="!loading">Guardar Cambios</span>
-        <span *ngIf="loading">Guardando...</span>
-      </button>
     </div>
   </div>
-</div>
+}
 
 <!-- MODAL: Cambiar Contraseña -->
-<div class="modal-overlay" *ngIf="mostrarModalSeguridad" (click)="cerrarModalSeguridad()">
-  <div class="modal-content" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h2>
-        <i-lucide name="lock" [size]="28"></i-lucide>
-        Cambiar Contraseña
-      </h2>
-      <button class="btn-close" (click)="cerrarModalSeguridad()">
-        <i-lucide name="x" [size]="24"></i-lucide>
-      </button>
-    </div>
-
-    <div class="modal-body">
-      <!-- Mensajes -->
-      <div class="alert alert-error" *ngIf="errorMessage">
-        <i-lucide name="alert-circle" [size]="20"></i-lucide>
-        {{ errorMessage }}
-      </div>
-      <div class="alert alert-success" *ngIf="successMessage">
-        <i-lucide name="check-circle" [size]="20"></i-lucide>
-        {{ successMessage }}
+@if (mostrarModalSeguridad) {
+  <div class="modal-backdrop fade-in" (click)="cerrarModalSeguridad()">
+    <div class="modal-card scale-in" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div class="head-info">
+          <h3>Cambiar Contraseña</h3>
+          <p>Asegúrese de elegir una contraseña segura y única</p>
+        </div>
+        <button class="btn-close" (click)="cerrarModalSeguridad()" aria-label="Cerrar modal">
+          <i-lucide name="x" [size]="18"></i-lucide>
+        </button>
       </div>
 
-      <!-- Formulario -->
-      <div class="form-group">
-        <label>
-          <i-lucide name="lock" [size]="18"></i-lucide>
-          Contraseña Actual
-        </label>
-        <input 
-          type="password" 
-          [(ngModel)]="seguridadForm.passwordActual"
-          placeholder="Ingresa tu contraseña actual"
-          [disabled]="loading">
+      <div class="modal-body">
+        @if (errorMessage) {
+          <div class="alert alert-danger">
+            <i-lucide name="alert-circle" [size]="16"></i-lucide>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+        @if (successMessage) {
+          <div class="alert alert-success">
+            <i-lucide name="check-circle" [size]="16"></i-lucide>
+            <span>{{ successMessage }}</span>
+          </div>
+        }
+
+        <div class="form-group">
+          <label class="form-label" for="pwd-actual">
+            <i-lucide name="lock" [size]="14"></i-lucide>
+            <span>Contraseña Actual</span>
+          </label>
+          <input 
+            id="pwd-actual"
+            type="password" 
+            [(ngModel)]="seguridadForm.passwordActual"
+            placeholder="Ingrese su clave actual"
+            class="form-control"
+            [disabled]="loading"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pwd-nuevo">
+            <i-lucide name="key" [size]="14"></i-lucide>
+            <span>Nueva Contraseña</span>
+          </label>
+          <input 
+            id="pwd-nuevo"
+            type="password" 
+            [(ngModel)]="seguridadForm.passwordNuevo"
+            placeholder="Mínimo 6 caracteres"
+            class="form-control"
+            [disabled]="loading"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pwd-confirm">
+            <i-lucide name="check" [size]="14"></i-lucide>
+            <span>Confirmar Nueva Contraseña</span>
+          </label>
+          <input 
+            id="pwd-confirm"
+            type="password" 
+            [(ngModel)]="seguridadForm.passwordConfirmar"
+            placeholder="Repita la nueva contraseña"
+            class="form-control"
+            [disabled]="loading"
+          />
+        </div>
+
+        <div class="password-checks">
+          <div class="check-item" [class.is-valid]="seguridadForm.passwordNuevo.length >= 6">
+            <i-lucide [name]="seguridadForm.passwordNuevo.length >= 6 ? 'check' : 'x'" [size]="14"></i-lucide>
+            <span>Mínimo 6 caracteres</span>
+          </div>
+          <div class="check-item" [class.is-valid]="seguridadForm.passwordNuevo === seguridadForm.passwordConfirmar && seguridadForm.passwordNuevo.length > 0">
+            <i-lucide [name]="seguridadForm.passwordNuevo === seguridadForm.passwordConfirmar && seguridadForm.passwordNuevo.length > 0 ? 'check' : 'x'" [size]="14"></i-lucide>
+            <span>Las contraseñas coinciden</span>
+          </div>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label>
-          <i-lucide name="key" [size]="18"></i-lucide>
-          Nueva Contraseña
-        </label>
-        <input 
-          type="password" 
-          [(ngModel)]="seguridadForm.passwordNuevo"
-          placeholder="Mínimo 6 caracteres"
-          [disabled]="loading">
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="cerrarModalSeguridad()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button class="btn btn-primary" (click)="guardarContrasena()" [disabled]="loading">
+          @if (loading) {
+            <div class="spinner spinner-sm"></div>
+            <span>Actualizando...</span>
+          } @else {
+            <span>Cambiar Contraseña</span>
+          }
+        </button>
       </div>
-
-      <div class="form-group">
-        <label>
-          <i-lucide name="check" [size]="18"></i-lucide>
-          Confirmar Nueva Contraseña
-        </label>
-        <input 
-          type="password" 
-          [(ngModel)]="seguridadForm.passwordConfirmar"
-          placeholder="Repite la nueva contraseña"
-          [disabled]="loading">
-      </div>
-
-      <div class="password-requirements">
-        <p><strong>Requisitos de contraseña:</strong></p>
-        <ul>
-          <li [class.valid]="seguridadForm.passwordNuevo.length >= 6">
-            <i-lucide [name]="seguridadForm.passwordNuevo.length >= 6 ? 'check' : 'x'" [size]="16"></i-lucide>
-            Mínimo 6 caracteres
-          </li>
-          <li [class.valid]="seguridadForm.passwordNuevo === seguridadForm.passwordConfirmar && seguridadForm.passwordNuevo.length > 0">
-            <i-lucide [name]="seguridadForm.passwordNuevo === seguridadForm.passwordConfirmar && seguridadForm.passwordNuevo.length > 0 ? 'check' : 'x'" [size]="16"></i-lucide>
-            Las contraseñas coinciden
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-secondary" (click)="cerrarModalSeguridad()" [disabled]="loading">
-        Cancelar
-      </button>
-      <button class="btn-primary" (click)="guardarContrasena()" [disabled]="loading">
-        <span *ngIf="!loading">Cambiar Contraseña</span>
-        <span *ngIf="loading">Cambiando...</span>
-      </button>
     </div>
   </div>
-</div>
+}

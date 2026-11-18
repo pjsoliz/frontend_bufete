@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 Chart.register(...registerables);
 
 @Component({
+  standalone: false,
   selector: 'app-reportes-list',
   templateUrl: './reportes-list.component.html',
   styleUrls: ['./reportes-list.component.css']
@@ -165,7 +166,7 @@ export class ReportesListComponent implements OnInit, OnDestroy {
             position: 'bottom',
             labels: {
               padding: 15,
-              font: { size: 12, weight: '500' },
+              font: { size: 12, weight: 500 },
               color: '#212529',
               usePointStyle: true,
               pointStyle: 'circle'
@@ -303,7 +304,7 @@ export class ReportesListComponent implements OnInit, OnDestroy {
             position: 'bottom',
             labels: {
               padding: 15,
-              font: { size: 12, weight: '500' },
+              font: { size: 12, weight: 500 },
               color: '#212529',
               usePointStyle: true,
               pointStyle: 'circle'

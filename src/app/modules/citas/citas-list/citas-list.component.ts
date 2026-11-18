@@ -4,6 +4,7 @@ import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
 
 @Component({
+  standalone: false,
   selector: 'app-citas-list',
   templateUrl: './citas-list.component.html',
   styleUrls: ['./citas-list.component.css']

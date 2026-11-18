@@ -1,129 +1,156 @@
-<div class="form-container">
+<div class="form-container fade-in">
   <!-- Header -->
-  <div class="form-header">
-    <button class="btn-back" (click)="cancelar()">
-      <i-lucide name="arrow-left" class="icon-back"></i-lucide>
-      Volver
+  <header class="form-header">
+    <button class="btn btn-secondary btn-sm" (click)="cancelar()">
+      <i-lucide name="arrow-left" [size]="16"></i-lucide>
+      <span>Volver</span>
     </button>
-    <h1>
-      <i-lucide [name]="isEditMode ? 'pencil' : 'user-plus'" [size]="30" class="icon-title"></i-lucide>
-      {{ isEditMode ? 'Editar Usuario' : 'Nuevo Usuario' }}
-    </h1>
-    <p>{{ isEditMode ? 'Modifica los datos del usuario' : 'Completa el formulario para crear un nuevo usuario del sistema' }}</p>
-  </div>
+    <div class="header-titles">
+      <div class="header-badge">
+        <i-lucide [name]="isEditMode ? 'pencil' : 'user-plus'" [size]="14"></i-lucide>
+        <span>Control de Usuarios</span>
+      </div>
+      <h1>{{ isEditMode ? 'Editar Cuenta de Usuario' : 'Crear Nuevo Usuario' }}</h1>
+      <p>{{ isEditMode ? 'Modifique las credenciales o el rol del personal' : 'Configure el acceso al sistema institucional para un nuevo miembro del bufete' }}</p>
+    </div>
+  </header>
 
-  <!-- Loading -->
-  <div *ngIf="loading" class="loading-overlay">
-    <div class="spinner"></div>
-    <p>{{ isEditMode ? 'Cargando usuario...' : 'Guardando usuario...' }}</p>
-  </div>
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">{{ isEditMode ? 'Cargando información del usuario...' : 'Guardando cuenta...' }}</p>
+    </div>
+  }
 
   <!-- Formulario -->
   <form [formGroup]="usuarioForm" (ngSubmit)="onSubmit()" class="usuario-form">
 
-    <!-- Error Message -->
-    <div *ngIf="errorMessage" class="error-alert">
-      <i-lucide name="alert-triangle" class="icon-alert"></i-lucide>
-      {{ errorMessage }}
-    </div>
+    @if (errorMessage) {
+      <div class="alert alert-danger">
+        <i-lucide name="alert-triangle" [size]="18"></i-lucide>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
 
     <!-- Sección: Información del Usuario -->
-    <div class="form-section">
-      <h2>
-        <i-lucide name="user"  [size]="25" class="icon-section"></i-lucide>
-        Información del Usuario
-      </h2>
+    <div class="card form-section-card">
+      <div class="card-header card-header-gold">
+        <div class="card-title-group">
+          <i-lucide name="user" [size]="18"></i-lucide>
+          <h2 class="card-title">Datos de Acceso & Perfil</h2>
+        </div>
+      </div>
 
       <div class="form-grid">
+        <!-- Nombre Completo -->
         <div class="form-group full-width">
-          <label for="nombreCompleto">
-            <i-lucide name="user" [size]="18" class="icon-label"></i-lucide>
-            Nombre Completo *
+          <label class="form-label" for="nombreCompleto">
+            <i-lucide name="user" [size]="14"></i-lucide>
+            <span>Nombre Completo *</span>
           </label>
           <input
             type="text"
             id="nombreCompleto"
             formControlName="nombreCompleto"
-            placeholder="Ej: Juan Pérez García"
-            [class.error]="usuarioForm.get('nombreCompleto')?.invalid && usuarioForm.get('nombreCompleto')?.touched">
-          <div class="error-message" *ngIf="usuarioForm.get('nombreCompleto')?.invalid && usuarioForm.get('nombreCompleto')?.touched">
-            <i-lucide name="alert-circle" [size]="18" class="icon-error"></i-lucide>
-            {{ getFieldErrorMessage('nombreCompleto') }}
-          </div>
+            placeholder="Ej: Lic. Marcelo Gutiérrez"
+            class="form-control"
+            [class.is-invalid]="usuarioForm.get('nombreCompleto')?.invalid && usuarioForm.get('nombreCompleto')?.touched"
+          />
+          @if (usuarioForm.get('nombreCompleto')?.invalid && usuarioForm.get('nombreCompleto')?.touched) {
+            <div class="invalid-feedback">
+              <i-lucide name="alert-circle" [size]="13"></i-lucide>
+              <span>{{ getFieldErrorMessage('nombreCompleto') }}</span>
+            </div>
+          }
         </div>
 
+        <!-- Email -->
         <div class="form-group">
-          <label for="email">
-            <i-lucide name="mail" [size]="18" class="icon-label"></i-lucide>
-            Email *
+          <label class="form-label" for="email">
+            <i-lucide name="mail" [size]="14"></i-lucide>
+            <span>Correo Institucional *</span>
           </label>
           <input
             type="email"
             id="email"
             formControlName="email"
-            placeholder="ejemplo@genesis.com"
-            [class.error]="usuarioForm.get('email')?.invalid && usuarioForm.get('email')?.touched">
-          <div class="error-message" *ngIf="usuarioForm.get('email')?.invalid && usuarioForm.get('email')?.touched">
-            <i-lucide name="alert-circle" [size]="18" class="icon-error"></i-lucide>
-            {{ getFieldErrorMessage('email') }}
-          </div>
+            placeholder="marcelo@genesis.com"
+            class="form-control"
+            [class.is-invalid]="usuarioForm.get('email')?.invalid && usuarioForm.get('email')?.touched"
+          />
+          @if (usuarioForm.get('email')?.invalid && usuarioForm.get('email')?.touched) {
+            <div class="invalid-feedback">
+              <i-lucide name="alert-circle" [size]="13"></i-lucide>
+              <span>{{ getFieldErrorMessage('email') }}</span>
+            </div>
+          }
         </div>
 
+        <!-- Contraseña -->
         <div class="form-group">
-          <label for="password">
-            <i-lucide name="lock" [size]="18" class="icon-label"></i-lucide>
-            {{ isEditMode ? 'Nueva Contraseña (dejar vacío para no cambiar)' : 'Contraseña *' }}
+          <label class="form-label" for="password">
+            <i-lucide name="lock" [size]="14"></i-lucide>
+            <span>{{ isEditMode ? 'Nueva Contraseña (dejar en blanco para conservar)' : 'Contraseña de Acceso *' }}</span>
           </label>
           <input
             type="password"
             id="password"
             formControlName="password"
-            [placeholder]="isEditMode ? 'Dejar vacío para mantener actual' : 'Mínimo 6 caracteres'"
-            [class.error]="usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched">
-          <div class="error-message" *ngIf="usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched">
-            <i-lucide name="alert-circle" [size]="18" class="icon-error"></i-lucide>
-            {{ getFieldErrorMessage('password') }}
-          </div>
+            [placeholder]="isEditMode ? 'Dejar en blanco para no cambiar' : 'Mínimo 6 caracteres'"
+            class="form-control"
+            [class.is-invalid]="usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched"
+          />
+          @if (usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched) {
+            <div class="invalid-feedback">
+              <i-lucide name="alert-circle" [size]="13"></i-lucide>
+              <span>{{ getFieldErrorMessage('password') }}</span>
+            </div>
+          }
         </div>
 
+        <!-- Rol -->
         <div class="form-group">
-          <label for="rol">
-            <i-lucide name="user-circle" [size]="18" class="icon-label"></i-lucide>
-            Rol del Sistema *
+          <label class="form-label" for="rol">
+            <i-lucide name="user-circle" [size]="14"></i-lucide>
+            <span>Rol en el Sistema *</span>
           </label>
-          <select
-            id="rol"
-            formControlName="rol">
-            <option *ngFor="let rol of roles" [value]="rol.value">
-               {{ rol.label }}
-            </option>
+          <select id="rol" formControlName="rol" class="form-control">
+            @for (rol of roles; track rol.value) {
+              <option [value]="rol.value">{{ rol.label }}</option>
+            }
           </select>
         </div>
       </div>
     </div>
 
     <!-- Permisos Info -->
-    <div class="permisos-info">
-      <h4>
-        <i-lucide name="info" [size]="18" class="icon-info"></i-lucide>
-        Permisos por Rol:
-      </h4>
-      <div class="permiso-item" *ngIf="usuarioForm.get('rol')?.value === 'asistente_legal'">
-        <i-lucide name="clipboard-list" [size]="18" class="permiso-icon"></i-lucide>
-        <div class="permiso-texto">
-          <strong>Asistente Legal:</strong> Puede gestionar citas, administrar clientes y dar soporte general del bufete.
+    <div class="card form-section-card" style="background: #F8FAFC;">
+      <div class="permisos-box">
+        <i-lucide name="info" [size]="18" style="color: var(--color-info); flex-shrink: 0;"></i-lucide>
+        <div class="permisos-text">
+          <strong>Alcance del Rol:</strong>
+          @if (usuarioForm.get('rol')?.value === 'admin') {
+            <span>Acceso irrestricto: gestión de usuarios, analíticas, configuración y todos los expedientes.</span>
+          } @else {
+            <span>Asistente Legal: gestión de citas de despacho, seguimiento de clientes y soporte administrativo.</span>
+          }
         </div>
       </div>
     </div>
 
     <!-- Botones -->
-    <div class="form-actions">
-      <button type="button" class="btn-secondary" (click)="cancelar()" [disabled]="loading">
-        Cancelar
+    <div class="form-actions-bar">
+      <button type="button" class="btn btn-secondary btn-lg" (click)="cancelar()" [disabled]="loading">
+        <span>Cancelar</span>
       </button>
-      <button type="submit" class="btn-primary" [disabled]="usuarioForm.invalid || loading">
-        <span *ngIf="!loading">{{ isEditMode ? 'Actualizar Usuario' : 'Crear Usuario' }}</span>
-        <span *ngIf="loading">Guardando...</span>
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="usuarioForm.invalid || loading">
+        @if (loading) {
+          <div class="spinner spinner-sm"></div>
+          <span>Guardando...</span>
+        } @else {
+          <i-lucide name="check" [size]="18"></i-lucide>
+          <span>{{ isEditMode ? 'Guardar Cambios' : 'Crear Usuario' }}</span>
+        }
       </button>
     </div>
 

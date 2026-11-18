@@ -36,6 +36,7 @@ interface CitaProxima {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-dashboard-admin',
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.css']

@@ -4,6 +4,7 @@ import { UsuariosService, Usuario } from '../../../core/services/usuarios.servic
 import { SwalService } from '../../../core/services/swal.service';
 
 @Component({
+  standalone: false,
   selector: 'app-usuario-detalle',
   templateUrl: './usuario-detalle.component.html',
   styleUrls: ['./usuario-detalle.component.css']

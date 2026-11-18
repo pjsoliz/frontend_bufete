@@ -1,294 +1,256 @@
-<div class="reportes-dashboard">
-  <!-- ========================================
-       HEADER CON FILTROS
-       ======================================== -->
-  <div class="dashboard-header">
+<div class="reportes-dashboard fade-in">
+  <!-- Header de Analíticas con Filtros -->
+  <header class="dashboard-header card card-glass">
     <div class="header-content">
-      <div class="header-icon">
-        <i-lucide name="bar-chart-3" [size]="32"></i-lucide>
+      <div class="header-icon-box">
+        <i-lucide name="bar-chart-3" [size]="28"></i-lucide>
       </div>
-      <div class="header-text">
-        <h1>Centro de Analíticas</h1>
-        <p>Análisis completo del sistema de gestión de citas</p>
+      <div class="header-titles">
+        <div class="header-badge">
+          <i-lucide name="scale" [size]="14"></i-lucide>
+          <span>Inteligencia de Datos Legal</span>
+        </div>
+        <h1>Centro de Analíticas & Rendimiento</h1>
+        <p>Métricas consolidadas de demanda jurídica, productividad de abogados y canales de atención.</p>
       </div>
     </div>
 
+    <!-- Filtros de Período -->
     <div class="header-filters">
-      <div class="filter-group">
-        <label>
-          <i-lucide name="calendar" [size]="18"></i-lucide>
-          Mes
-        </label>
-        <select [(ngModel)]="mesSeleccionado" (change)="cargarDatos()">
-          <option *ngFor="let mes of meses" [value]="mes.valor">
-            {{ mes.nombre }}
-          </option>
+      <div class="filter-pill">
+        <i-lucide name="calendar" [size]="15"></i-lucide>
+        <select [(ngModel)]="mesSeleccionado" (change)="cargarDatos()" class="select-clean" aria-label="Seleccionar Mes">
+          @for (mes of meses; track mes.valor) {
+            <option [value]="mes.valor">{{ mes.nombre }}</option>
+          }
         </select>
       </div>
 
-      <div class="filter-group">
-        <label>
-          <i-lucide name="calendar" [size]="18"></i-lucide>
-          Año
-        </label>
-        <select [(ngModel)]="anioSeleccionado" (change)="cargarDatos()">
-          <option *ngFor="let anio of anios" [value]="anio">
-            {{ anio }}
-          </option>
+      <div class="filter-pill">
+        <i-lucide name="calendar" [size]="15"></i-lucide>
+        <select [(ngModel)]="anioSeleccionado" (change)="cargarDatos()" class="select-clean" aria-label="Seleccionar Año">
+          @for (anio of anios; track anio) {
+            <option [value]="anio">{{ anio }}</option>
+          }
         </select>
       </div>
 
-      <button class="btn-refresh" (click)="cargarDatos()" [disabled]="loading">
-        <i-lucide name="refresh-cw" [size]="18" [class.spinning]="loading"></i-lucide>
-        Actualizar
+      <button class="btn btn-primary btn-sm" (click)="cargarDatos()" [disabled]="loading">
+        <i-lucide name="refresh-cw" [size]="14" [class.spinning]="loading"></i-lucide>
+        <span>Actualizar</span>
       </button>
     </div>
-  </div>
+  </header>
 
-  <!-- ========================================
-       LOADING STATE
-       ======================================== -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Cargando reportes...</p>
-  </div>
-
-  <!-- ========================================
-       DASHBOARD CONTENT
-       ======================================== -->
-  <div *ngIf="!loading" class="dashboard-content">
-
-    <!-- MÉTRICAS RÁPIDAS -->
-    <div class="metrics-grid">
-      <div class="metric-card metric-primary">
-        <div class="metric-icon">
-          <i-lucide name="calendar-check" [size]="32"></i-lucide>
-        </div>
-        <div class="metric-data">
-          <span class="metric-value">{{ estadisticas?.totalCitas || 0 }}</span>
-          <span class="metric-label">Total de Citas</span>
-        </div>
-      </div>
-
-      <div class="metric-card metric-success">
-        <div class="metric-icon">
-          <i-lucide name="briefcase" [size]="32"></i-lucide>
-        </div>
-        <div class="metric-data">
-          <span class="metric-value">{{ casosSolicitados.length }}</span>
-          <span class="metric-label">Tipos de Caso</span>
-        </div>
-      </div>
-
-      <div class="metric-card metric-info">
-        <div class="metric-icon">
-          <i-lucide name="users" [size]="32"></i-lucide>
-        </div>
-        <div class="metric-data">
-          <span class="metric-value">{{ abogadosSolicitados.length }}</span>
-          <span class="metric-label">Abogados Activos</span>
-        </div>
-      </div>
-
-      <div class="metric-card metric-warning">
-        <div class="metric-icon">
-          <i-lucide name="scale" [size]="32"></i-lucide>
-        </div>
-        <div class="metric-data">
-          <span class="metric-value">{{ areasDerecho.length }}</span>
-          <span class="metric-label">Áreas de Derecho</span>
-        </div>
-      </div>
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">Calculando analíticas y agregaciones del bufete...</p>
     </div>
+  } @else {
+    <div class="dashboard-content">
 
-    <!-- SECCIÓN: ANÁLISIS DE CITAS -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <i-lucide name="calendar" [size]="24"></i-lucide>
-          <h2>Análisis de Citas</h2>
-        </div>
-        <span class="section-subtitle">{{ nombreMes }} {{ anioSeleccionado }}</span>
-      </div>
-
-      <div class="charts-grid charts-grid-3">
-        <!-- Gráfico: Citas por Estado -->
-        <div class="chart-card">
-          <div class="chart-header">
-            <h3>Citas por Estado</h3>
-            <span class="chart-total">Total: {{ estadisticas?.totalCitas || 0 }}</span>
+      <!-- Métricas Rápidas Apple Cards -->
+      <section class="metrics-grid">
+        <div class="stat-card card-interactive">
+          <div class="stat-top">
+            <div class="stat-icon-wrapper" style="background: var(--color-primario-light); color: var(--color-primario);">
+              <i-lucide name="calendar-check" [size]="24"></i-lucide>
+            </div>
+            <span class="badge badge-primary">Total Período</span>
           </div>
-          <div class="chart-container">
-            <canvas id="chartEstadoCitas"></canvas>
+          <div class="stat-meta">
+            <div class="stat-value">{{ estadisticas?.totalCitas || 0 }}</div>
+            <div class="stat-label">Citas Tramitadas</div>
           </div>
         </div>
 
-        <!-- Gráfico: Citas por Origen -->
-        <div class="chart-card">
-          <div class="chart-header">
-            <h3>Origen de las Citas</h3>
-            <span class="chart-total">{{ estadisticas?.citasPorOrigen?.length || 0 }} canales</span>
+        <div class="stat-card card-interactive">
+          <div class="stat-top">
+            <div class="stat-icon-wrapper" style="background: var(--color-exito-bg); color: var(--color-exito);">
+              <i-lucide name="briefcase" [size]="24"></i-lucide>
+            </div>
+            <span class="badge badge-success">Materias</span>
           </div>
-          <div class="chart-container">
-            <canvas id="chartOrigenCitas"></canvas>
-          </div>
-        </div>
-
-        <!-- Gráfico: Citas por Urgencia -->
-        <div class="chart-card">
-          <div class="chart-header">
-            <h3>Nivel de Urgencia</h3>
-            <span class="chart-total">Clasificación</span>
-          </div>
-          <div class="chart-container">
-            <canvas id="chartUrgenciaCitas"></canvas>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SECCIÓN: TIPOS DE CASO Y ÁREAS -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <i-lucide name="briefcase" [size]="24"></i-lucide>
-          <h2>Casos y Áreas de Derecho</h2>
-        </div>
-        <span class="section-subtitle">Más solicitados del período</span>
-      </div>
-
-      <div class="charts-grid charts-grid-2">
-        <!-- Gráfico: Tipos de Caso -->
-        <div class="chart-card">
-          <div class="chart-header">
-            <h3>Tipos de Caso más Solicitados</h3>
-            <span class="chart-total">Top {{ casosSolicitados.length }}</span>
-          </div>
-          <div class="chart-container chart-large">
-            <canvas id="chartTiposCaso"></canvas>
+          <div class="stat-meta">
+            <div class="stat-value">{{ casosSolicitados.length }}</div>
+            <div class="stat-label">Tipos de Caso Activos</div>
           </div>
         </div>
 
-        <!-- Gráfico: Áreas de Derecho -->
-        <div class="chart-card">
-          <div class="chart-header">
-            <h3>Áreas de Derecho</h3>
-            <span class="chart-total">Top {{ areasDerecho.length }}</span>
+        <div class="stat-card card-interactive">
+          <div class="stat-top">
+            <div class="stat-icon-wrapper" style="background: var(--color-info-bg); color: var(--color-info);">
+              <i-lucide name="users" [size]="24"></i-lucide>
+            </div>
+            <span class="badge badge-info">Profesionales</span>
           </div>
-          <div class="chart-container chart-large">
-            <canvas id="chartAreasDerecho"></canvas>
+          <div class="stat-meta">
+            <div class="stat-value">{{ abogadosSolicitados.length }}</div>
+            <div class="stat-label">Abogados con Citas</div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- SECCIÓN: ABOGADOS -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <i-lucide name="user-check" [size]="24"></i-lucide>
-          <h2>Desempeño de Abogados</h2>
+        <div class="stat-card card-interactive">
+          <div class="stat-top">
+            <div class="stat-icon-wrapper" style="background: var(--color-acento-dorado-light); color: var(--color-acento-dorado);">
+              <i-lucide name="scale" [size]="24"></i-lucide>
+            </div>
+            <span class="badge badge-secondary">Especialidades</span>
+          </div>
+          <div class="stat-meta">
+            <div class="stat-value">{{ areasDerecho.length }}</div>
+            <div class="stat-label">Áreas de Práctica</div>
+          </div>
         </div>
-        <span class="section-subtitle">Ranking de productividad</span>
-      </div>
+      </section>
 
-      <div class="chart-card chart-full">
-        <div class="chart-header">
-          <h3>Abogados más Solicitados</h3>
-          <span class="chart-total">{{ abogadosSolicitados.length }} profesionales</span>
+      <!-- Análisis de Citas Gráficos -->
+      <section class="section">
+        <div class="section-heading">
+          <div class="heading-title">
+            <i-lucide name="calendar" [size]="20"></i-lucide>
+            <h2>Distribución de Citas</h2>
+          </div>
+          <span class="heading-badge">{{ nombreMes }} {{ anioSeleccionado }}</span>
         </div>
-        <div class="chart-container chart-large">
-          <canvas id="chartAbogados"></canvas>
-        </div>
-      </div>
-    </div>
 
-    <!-- SECCIÓN: RESUMEN DETALLADO -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">
-          <i-lucide name="list" [size]="24"></i-lucide>
-          <h2>Resumen Detallado</h2>
-        </div>
-        <span class="section-subtitle">Vista completa de datos</span>
-      </div>
+        <div class="charts-grid-3">
+          <div class="card chart-card">
+            <div class="card-header card-header-gold">
+              <h3 class="card-title">Por Estado Procesal</h3>
+              <span class="badge badge-primary">Total: {{ estadisticas?.totalCitas || 0 }}</span>
+            </div>
+            <div class="chart-canvas-container">
+              <canvas id="chartEstadoCitas"></canvas>
+            </div>
+          </div>
 
-      <div class="summary-grid">
-        <!-- Tabla: Estados de Citas -->
-        <div class="summary-card">
-          <h3>
-            <i-lucide name="pie-chart" [size]="20"></i-lucide>
-            Estados de Citas
-          </h3>
-          <div class="summary-table">
-            <div *ngFor="let estado of estadisticas?.citasPorEstado" class="summary-row">
-              <span class="summary-label">{{ estado.estado | titlecase }}</span>
-              <span class="summary-value">{{ estado.total }}</span>
-              <div class="summary-bar">
-                <div class="summary-bar-fill" 
-                     [style.width.%]="(estado.total / estadisticas.totalCitas) * 100"
-                     [ngClass]="getClaseEstado(estado.estado)"></div>
-              </div>
+          <div class="card chart-card">
+            <div class="card-header card-header-gold">
+              <h3 class="card-title">Canal de Entrada</h3>
+              <span class="badge badge-secondary">{{ estadisticas?.citasPorOrigen?.length || 0 }} canales</span>
+            </div>
+            <div class="chart-canvas-container">
+              <canvas id="chartOrigenCitas"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header card-header-gold">
+              <h3 class="card-title">Prioridad & Urgencia</h3>
+              <span class="badge badge-neutral">Clasificación</span>
+            </div>
+            <div class="chart-canvas-container">
+              <canvas id="chartUrgenciaCitas"></canvas>
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- Tabla: Orígenes -->
-        <div class="summary-card">
-          <h3>
-            <i-lucide name="map-pin" [size]="20"></i-lucide>
-            Canales de Origen
-          </h3>
-          <div class="summary-table">
-            <div *ngFor="let origen of estadisticas?.citasPorOrigen" class="summary-row">
-              <span class="summary-label">{{ origen.origen | titlecase }}</span>
-              <span class="summary-value">{{ origen.total }}</span>
-              <div class="summary-bar">
-                <div class="summary-bar-fill bar-info" 
-                     [style.width.%]="(origen.total / estadisticas.totalCitas) * 100"></div>
-              </div>
-            </div>
+      <!-- Tipos de Caso y Especialidades -->
+      <section class="section">
+        <div class="section-heading">
+          <div class="heading-title">
+            <i-lucide name="briefcase" [size]="20"></i-lucide>
+            <h2>Demanda por Áreas de Derecho</h2>
           </div>
         </div>
 
-        <!-- Tabla: Top 5 Casos -->
-        <div class="summary-card">
-          <h3>
-            <i-lucide name="trophy" [size]="20"></i-lucide>
-            Top 5 Casos
-          </h3>
-          <div class="summary-list">
-            <div *ngFor="let caso of casosSolicitados.slice(0, 5); let i = index" class="summary-list-item">
-              <span class="summary-rank">{{ i + 1 }}</span>
-              <span class="summary-name">{{ caso.tipoCaso || 'Sin especificar' }}</span>
-              <span class="summary-badge">{{ caso.total }}</span>
+        <div class="charts-grid-2">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3 class="card-title">Tipos de Caso Más Frecuentes</h3>
+              <span class="badge badge-primary">Top {{ casosSolicitados.length }}</span>
             </div>
+            <div class="chart-canvas-container chart-tall">
+              <canvas id="chartTiposCaso"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3 class="card-title">Áreas del Derecho Requeridas</h3>
+              <span class="badge badge-secondary">Top {{ areasDerecho.length }}</span>
+            </div>
+            <div class="chart-canvas-container chart-tall">
+              <canvas id="chartAreasDerecho"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Desempeño del Cuerpo de Abogados -->
+      <section class="section">
+        <div class="section-heading">
+          <div class="heading-title">
+            <i-lucide name="user-check" [size]="20"></i-lucide>
+            <h2>Desempeño y Asignación de Abogados</h2>
           </div>
         </div>
 
-        <!-- Tabla: Top 5 Abogados -->
-        <div class="summary-card">
-          <h3>
-            <i-lucide name="award" [size]="20"></i-lucide>
-            Top 5 Abogados
-          </h3>
-          <div class="summary-list">
-            <div *ngFor="let abogado of abogadosSolicitados.slice(0, 5); let i = index" class="summary-list-item">
-              <span class="summary-rank">{{ i + 1 }}</span>
-              <span class="summary-name">{{ abogado.abogado || 'Sin asignar' }}</span>
-              <span class="summary-badge">{{ abogado.total }}</span>
+        <div class="card chart-card">
+          <div class="card-header card-header-gold">
+            <h3 class="card-title">Ranking de Productividad por Profesional</h3>
+            <span class="badge badge-primary">{{ abogadosSolicitados.length }} abogados</span>
+          </div>
+          <div class="chart-canvas-container chart-tall">
+            <canvas id="chartAbogados"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tablas de Resumen Detallado -->
+      <section class="section">
+        <div class="section-heading">
+          <div class="heading-title">
+            <i-lucide name="list" [size]="20"></i-lucide>
+            <h2>Resumen Numérico Consolidado</h2>
+          </div>
+        </div>
+
+        <div class="summary-cards-grid">
+          <!-- Top 5 Casos -->
+          <div class="card summary-table-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i-lucide name="trophy" [size]="17" style="color: var(--color-acento-dorado);"></i-lucide>
+                Top 5 Casos
+              </h3>
+            </div>
+            <div class="ranking-list">
+              @for (caso of casosSolicitados.slice(0, 5); track $index) {
+                <div class="ranking-row">
+                  <span class="rank-index">{{ $index + 1 }}</span>
+                  <span class="rank-name">{{ caso.tipoCaso || 'Sin especificar' }}</span>
+                  <span class="badge badge-primary">{{ caso.total }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Top 5 Abogados -->
+          <div class="card summary-table-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i-lucide name="award" [size]="17" style="color: var(--color-acento-dorado);"></i-lucide>
+                Top Abogados con Mayor Demanda
+              </h3>
+            </div>
+            <div class="ranking-list">
+              @for (abogado of abogadosSolicitados.slice(0, 5); track $index) {
+                <div class="ranking-row">
+                  <span class="rank-index">{{ $index + 1 }}</span>
+                  <span class="rank-name">{{ abogado.abogado || 'Sin asignar' }}</span>
+                  <span class="badge badge-secondary">{{ abogado.total }}</span>
+                </div>
+              }
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
     </div>
-
-    <!-- MENSAJE SI NO HAY DATOS -->
-    <div *ngIf="!estadisticas?.totalCitas" class="no-data-message">
-      <i-lucide name="inbox" [size]="64"></i-lucide>
-      <h3>No hay datos para este período</h3>
-      <p>Selecciona un mes y año diferente para ver estadísticas</p>
-    </div>
-
-  </div>
+  }
 </div>

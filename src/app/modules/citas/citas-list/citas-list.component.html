@@ -1,83 +1,52 @@
-<div class="citas-container">
-  <!-- Header -->
-  <div class="citas-header">
+<div class="citas-container fade-in">
+  <!-- Header de Citas -->
+  <header class="citas-header">
     <div class="header-left">
-      <h1>
-        <i-lucide name="calendar" [size]="32" class="icon-title"></i-lucide>
-        Gestión de Citas
-      </h1>
-      <p>Administra todas las citas del sistema</p>
+      <div class="header-badge">
+        <i-lucide name="calendar" [size]="14"></i-lucide>
+        <span>Agenda Judicial</span>
+      </div>
+      <h1>Gestión de Citas & Audiencias</h1>
+      <p>Control de citas programadas, audiencias legales y seguimiento de clientes.</p>
     </div>
     <div class="header-right">
-      <button class="btn-primary" (click)="nuevaCita()">
-        <i-lucide name="plus" [size]="20" class="icon-btn"></i-lucide>
-        Nueva Cita
+      <button class="btn btn-primary btn-lg" (click)="nuevaCita()">
+        <i-lucide name="plus" [size]="18"></i-lucide>
+        <span>Nueva Cita</span>
       </button>
     </div>
-  </div>
+  </header>
 
-  <!-- Estadísticas 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon">
-        <i-lucide name="calendar" [size]="24"></i-lucide>
-      </div>
-      <div class="stat-content">
-        <div class="stat-value">{{ stats.total }}</div>
-        <div class="stat-label">Total Citas</div>
-      </div>
-    </div>
-
-    <div class="stat-card stat-pendiente">
-      <div class="stat-icon">
-        <i-lucide name="clock" [size]="24"></i-lucide>
-      </div>
-      <div class="stat-content">
-        <div class="stat-value">{{ stats.pendientes }}</div>
-        <div class="stat-label">Pendientes</div>
-      </div>
-    </div>
-
-    <div class="stat-card stat-confirmada">
-      <div class="stat-icon">
-        <i-lucide name="check-circle" [size]="24"></i-lucide>
-      </div>
-      <div class="stat-content">
-        <div class="stat-value">{{ stats.confirmadas }}</div>
-        <div class="stat-label">Confirmadas</div>
-      </div>
-    </div>
-
-    <div class="stat-card stat-completada">
-      <div class="stat-icon">
-        <i-lucide name="check" [size]="24"></i-lucide>
-      </div>
-      <div class="stat-content">
-        <div class="stat-value">{{ stats.completadas }}</div>
-        <div class="stat-label">Completadas</div>
-      </div>
-    </div>
-  </div>-->
-
-  <!-- Filtros -->
-  <div class="filtros-section">
+  <!-- Filtros Apple Style con Glass Material -->
+  <section class="card card-glass filtros-section">
     <div class="filtros-grid">
-      <div class="filtro-item">
-        <label>
-          <i-lucide name="search" [size]="17" class="icon-label"></i-lucide>
-          Buscar
+      <!-- Búsqueda -->
+      <div class="form-group filtro-item">
+        <label class="form-label" for="busqueda-citas">
+          <i-lucide name="search" [size]="14"></i-lucide>
+          <span>Buscar por cliente o motivo</span>
         </label>
-        <input type="text" placeholder="Buscar por cliente, abogado o motivo..." [(ngModel)]="filtroBusqueda"
-          (input)="onFiltroChange()">
+        <div class="input-group">
+          <i-lucide name="search" class="input-icon" [size]="16"></i-lucide>
+          <input 
+            id="busqueda-citas"
+            type="text" 
+            placeholder="Escriba para filtrar..." 
+            [(ngModel)]="filtroBusqueda"
+            (input)="onFiltroChange()"
+            class="form-control"
+          />
+        </div>
       </div>
 
-      <div class="filtro-item">
-        <label>
-          <i-lucide name="filter" [size]="17" class="icon-label"></i-lucide>
-          Estado
+      <!-- Estado Procesal -->
+      <div class="form-group filtro-item">
+        <label class="form-label" for="estado-citas">
+          <i-lucide name="filter" [size]="14"></i-lucide>
+          <span>Estado de Cita</span>
         </label>
-        <select [(ngModel)]="filtroEstado" (change)="onFiltroChange()">
-          <option value="todos">Todas</option>
+        <select id="estado-citas" class="form-control" [(ngModel)]="filtroEstado" (change)="onFiltroChange()">
+          <option value="todos">Todos los estados</option>
           <option value="pendiente">Pendiente</option>
           <option value="confirmada">Confirmada</option>
           <option value="completada">Completada</option>
@@ -85,173 +54,171 @@
         </select>
       </div>
 
-      <div class="filtro-item">
-        <label>
-          <i-lucide name="calendar" [size]="17" class="icon-label"></i-lucide>
-          Fecha
+      <!-- Fecha -->
+      <div class="form-group filtro-item">
+        <label class="form-label" for="fecha-citas">
+          <i-lucide name="calendar" [size]="14"></i-lucide>
+          <span>Fecha Programada</span>
         </label>
-        <input type="date" [(ngModel)]="filtroFecha" (change)="onFiltroChange()">
+        <input id="fecha-citas" type="date" class="form-control" [(ngModel)]="filtroFecha" (change)="onFiltroChange()">
       </div>
 
-      <div class="filtro-item">
-        <label>
-          <i-lucide name="alert-triangle" [size]="17" class="icon-label"></i-lucide>
-          Urgencia
+      <!-- Urgencia -->
+      <div class="form-group filtro-item">
+        <label class="form-label" for="urgencia-citas">
+          <i-lucide name="alert-triangle" [size]="14"></i-lucide>
+          <span>Nivel de Urgencia</span>
         </label>
-        <select [(ngModel)]="filtroUrgencia" (change)="onFiltroChange()">
-          <option value="todos">Todas</option>
+        <select id="urgencia-citas" class="form-control" [(ngModel)]="filtroUrgencia" (change)="onFiltroChange()">
+          <option value="todos">Todas las urgencias</option>
           <option value="alta">Alta</option>
           <option value="media">Media</option>
           <option value="baja">Baja</option>
         </select>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Loading -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Cargando citas...</p>
-  </div>
-
-  <!-- Lista de Citas -->
-  <div *ngIf="!loading" class="citas-content">
-
-    <!-- Contador -->
-    <div class="contador">
-      Mostrando <strong>{{ citasFiltradas.length }}</strong> de <strong>{{ citas.length }}</strong> citas
+  <!-- Estado de Carga -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">Cargando citas jurídicas...</p>
     </div>
-
-    <!-- Sin resultados -->
-    <div *ngIf="citasFiltradas.length === 0" class="sin-resultados">
-      <div class="sin-resultados-icon">
-        <i-lucide name="calendar" [size]="80"></i-lucide>
+  } @else {
+    <div class="citas-content">
+      <!-- Barra de Metadatos -->
+      <div class="citas-toolbar">
+        <div class="results-counter">
+          Mostrando <strong>{{ citasFiltradas.length }}</strong> de <strong>{{ citas.length }}</strong> citas registradas
+        </div>
       </div>
-      <h3>No se encontraron citas</h3>
-      <p>Intenta ajustar los filtros o crea una nueva cita</p>
-      <button class="btn-primary" (click)="nuevaCita()">
-        <i-lucide name="plus" [size]="20"></i-lucide>
-        Nueva Cita
-      </button>
+
+      <!-- Estado Vacío -->
+      @if (citasFiltradas.length === 0) {
+        <div class="card empty-state-card">
+          <div class="empty-icon-box">
+            <i-lucide name="calendar" [size]="48"></i-lucide>
+          </div>
+          <h3>No se encontraron citas</h3>
+          <p>Ajuste los criterios de búsqueda o programe una nueva cita en la agenda.</p>
+          <button class="btn btn-primary" (click)="nuevaCita()">
+            <i-lucide name="plus" [size]="16"></i-lucide>
+            <span>Crear Nueva Cita</span>
+          </button>
+        </div>
+      } @else {
+        <!-- Tabla Legal con Tipografía y Espaciado de Alta Calidad -->
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Fecha y Hora</th>
+                  <th>Cliente</th>
+                  <th>Abogado Titular</th>
+                  <th>Tipo de Caso</th>
+                  <th>Área de Derecho</th>
+                  <th>Urgencia</th>
+                  <th>Estado</th>
+                  <th style="text-align: right;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (cita of citasFiltradas; track cita.id) {
+                  <tr class="cita-row" 
+                      [class.cita-hoy]="esCitaDeHoy(cita.fecha)"
+                      [class.cita-proxima]="!esCitaDeHoy(cita.fecha) && esCitaProxima(cita.fecha, cita.hora)"
+                      (click)="verDetalle(cita.id)">
+                    
+                    <!-- Fecha y Hora -->
+                    <td>
+                      <div class="cell-datetime">
+                        <span class="cell-date">{{ formatearFecha(cita.fecha) }}</span>
+                        <span class="cell-time">
+                          <i-lucide name="clock" [size]="13"></i-lucide>
+                          {{ cita.hora }}
+                        </span>
+                      </div>
+                    </td>
+
+                    <!-- Cliente -->
+                    <td>
+                      <div class="cell-user">
+                        <i-lucide name="user" [size]="14"></i-lucide>
+                        <span class="user-fullname">{{ cita.cliente.nombreCompleto || 'Cliente' }}</span>
+                      </div>
+                    </td>
+
+                    <!-- Abogado -->
+                    <td>
+                      <div class="cell-lawyer">
+                        <i-lucide name="briefcase" [size]="14"></i-lucide>
+                        <span>{{ cita.abogado.nombreCompleto || 'Abogado Asignado' }}</span>
+                      </div>
+                    </td>
+
+                    <!-- Tipo de Caso -->
+                    <td>
+                      <span class="badge badge-neutral">{{ cita.tipoCaso.nombre || 'General' }}</span>
+                    </td>
+
+                    <!-- Área de Derecho -->
+                    <td>
+                      <span class="badge badge-secondary">{{ cita.areaDerecho.nombre || 'Civil' }}</span>
+                    </td>
+
+                    <!-- Urgencia -->
+                    <td>
+                      <span class="badge" [ngClass]="getUrgenciaClass(cita.urgencia)">
+                        {{ getUrgenciaTexto(cita.urgencia) }}
+                      </span>
+                    </td>
+
+                    <!-- Estado -->
+                    <td>
+                      <span class="badge" [ngClass]="getEstadoClass(cita.estado)">
+                        <span class="badge-dot"></span>
+                        {{ getEstadoTexto(cita.estado) }}
+                      </span>
+                    </td>
+
+                    <!-- Acciones Rápidas -->
+                    <td style="text-align: right;" (click)="$event.stopPropagation()">
+                      <div class="row-actions">
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="verDetalle(cita.id)" title="Ver detalle del expediente">
+                          <i-lucide name="eye" [size]="15"></i-lucide>
+                        </button>
+
+                        @if (cita.estado === 'pendiente') {
+                          <button class="btn btn-success btn-icon-only btn-sm" (click)="confirmarCita(cita.id, $event)" title="Confirmar Cita">
+                            <i-lucide name="check-circle" [size]="15"></i-lucide>
+                          </button>
+                        }
+
+                        @if (cita.estado === 'confirmada') {
+                          <button class="btn btn-primary btn-icon-only btn-sm" (click)="completarCita(cita.id, $event)" title="Marcar como Completada">
+                            <i-lucide name="check" [size]="15"></i-lucide>
+                          </button>
+                        }
+
+                        @if (cita.estado !== 'completada' && cita.estado !== 'cancelada') {
+                          <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarCita(cita.id, $event)" title="Editar Cita">
+                            <i-lucide name="edit-2" [size]="15"></i-lucide>
+                          </button>
+                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="cancelarCita(cita.id, $event)" title="Cancelar Cita">
+                            <i-lucide name="x-circle" [size]="15"></i-lucide>
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
     </div>
-
-    <!-- Tabla de Citas -->
-    <div *ngIf="citasFiltradas.length > 0" class="citas-table-container">
-      <table class="citas-table">
-        <thead>
-          <tr>
-            <th>Fecha y Hora</th>
-            <th>Cliente</th>
-            <th>Abogado</th>
-            <th>Tipo de Caso</th>
-            <th>Área de Derecho</th>
-            <th>Urgencia</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let cita of citasFiltradas" class="cita-row" [class.cita-hoy]="esCitaDeHoy(cita.fecha)"
-            [class.cita-proxima]="!esCitaDeHoy(cita.fecha) && esCitaProxima(cita.fecha, cita.hora)"
-            (click)="verDetalle(cita.id)">
-
-            <!-- Fecha y Hora -->
-            <td>
-              <div class="fecha-info">
-                <div class="fecha">{{ formatearFecha(cita.fecha) }}</div>
-                <div class="hora">
-                  <i-lucide name="clock" [size]="16" class="icon-inline"></i-lucide>
-                  {{ cita.hora }}
-                </div>
-              </div>
-            </td>
-
-            <!-- Cliente -->
-            <td>
-              <div class="cliente-info">
-                <i-lucide name="user" [size]="16" class="icon-inline"></i-lucide>
-                <span>{{ cita.cliente.nombreCompleto }}</span>
-              </div>
-            </td>
-
-            <!-- Abogado -->
-            <td>
-              <div class="abogado-info">
-                <i-lucide name="briefcase" [size]="16" class="icon-inline"></i-lucide>
-                <span>{{ cita.abogado.nombreCompleto }}</span>
-              </div>
-            </td>
-
-            <!-- Tipo de Caso -->
-            <td>
-              <span class="tipo-badge">{{ cita.tipoCaso.nombre }}</span>
-            </td>
-
-            <!-- Área de Derecho -->
-            <td>
-              <span class="area-badge">{{ cita.areaDerecho.nombre }}</span>
-            </td>
-
-            <!-- Urgencia -->
-            <td>
-              <span class="urgencia-badge" [ngClass]="getUrgenciaClass(cita.urgencia)">
-                {{ getUrgenciaTexto(cita.urgencia) }}
-              </span>
-            </td>
-
-            <!-- Estado -->
-            <td>
-              <span class="estado-badge" [ngClass]="getEstadoClass(cita.estado)">
-                {{ getEstadoTexto(cita.estado) }}
-              </span>
-            </td>
-
-            <!-- Acciones -->
-            <td class="acciones-cell" (click)="$event.stopPropagation()">
-              <div class="acciones-buttons">
-
-                <!-- Botón Ver -->
-                <button class="btn-accion btn-ver" (click)="verDetalle(cita.id)" title="Ver detalle">
-                  <i-lucide name="eye" [size]="16" class="icon-accion"></i-lucide>
-                </button>
-
-                <!-- Botón Confirmar (solo si está pendiente) -->
-                <button *ngIf="cita.estado === 'pendiente'" class="btn-accion btn-confirmar"
-                  (click)="confirmarCita(cita.id, $event)" title="Confirmar">
-                  <i-lucide name="check-circle" [size]="16" class="icon-accion"></i-lucide>
-                </button>
-
-                <!-- Botón Completar (solo si está confirmada) -->
-                <button *ngIf="cita.estado === 'confirmada'" class="btn-accion btn-completar"
-                  (click)="completarCita(cita.id, $event)" title="Completar">
-                  <i-lucide name="check" [size]="16" class="icon-accion"></i-lucide>
-                </button>
-
-                <!-- Botón Editar (solo si no está completada o cancelada) -->
-                <button *ngIf="cita.estado !== 'completada' && cita.estado !== 'cancelada'"
-                  class="btn-accion btn-editar" (click)="editarCita(cita.id, $event)" title="Editar">
-                  <i-lucide name="edit-2" [size]="16" class="icon-accion"></i-lucide>
-                </button>
-
-                <!-- Botón Cancelar (solo si no está completada o cancelada) -->
-                <button *ngIf="cita.estado !== 'completada' && cita.estado !== 'cancelada'"
-                  class="btn-accion btn-cancelar" (click)="cancelarCita(cita.id, $event)" title="Cancelar">
-                  <i-lucide name="x-circle" [size]="16" class="icon-accion"></i-lucide>
-                </button>
-
-                <!-- Botón Eliminar
-                <button
-                  class="btn-accion btn-eliminar"
-                  (click)="eliminarCita(cita.id, $event)"
-                  title="Eliminar">
-                  <i-lucide name="trash-2" [size]="16" class="icon-accion"></i-lucide>
-                </button>-->
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-  </div>
+  }
 </div>

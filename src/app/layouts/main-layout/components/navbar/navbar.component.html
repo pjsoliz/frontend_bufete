@@ -1,68 +1,135 @@
-<nav class="navbar">
-  <!-- Logo y Título -->
+<header class="navbar">
+  <!-- Logo y Marca Institucional -->
   <div class="navbar-brand">
-    <button class="menu-toggle" (click)="toggleSidebar()">
-      <i-lucide name="menu" [size]="24"></i-lucide>
+    <button class="menu-toggle" (click)="toggleSidebar()" title="Alternar menú lateral" aria-label="Alternar menú">
+      <i-lucide name="menu" [size]="20"></i-lucide>
     </button>
-    <!-- LOGO REAL EN LUGAR DEL ICONO -->
-    <div class="brand-logo">
-      <img src="assets/images/logo-genesis.svg" 
-           alt="Logo Genesis Integrales" 
-           class="brand-logo-image">
-    </div>
-    <div class="brand-text">
-      <span class="brand-title">Genesis Integrales</span>
-      <span class="brand-subtitle">Sistema Gestion de Citas</span>
+
+    <div class="brand-container">
+      <div class="brand-logo">
+        <img src="assets/images/logo-genesis.svg" 
+             alt="Logo Genesis Integrales" 
+             class="brand-logo-image">
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Genesis Integrales</span>
+        <span class="brand-subtitle">Gestión Jurídica & Citas</span>
+      </div>
     </div>
   </div>
 
-  <!-- Acciones del Navbar -->
+  <!-- Acciones del Navbar (Material Translúcido Apple) -->
   <div class="navbar-actions">
+    
+    <!-- Campana de Notificaciones Apple Style -->
+    <div class="navbar-item notifications-wrapper">
+      <button class="icon-btn" (click)="toggleNotifications()" title="Notificaciones" aria-label="Notificaciones">
+        <i-lucide name="bell" [size]="19"></i-lucide>
+        @if (unreadNotifications > 0) {
+          <span class="notification-badge">{{ unreadNotifications }}</span>
+        }
+      </button>
 
-    <!-- Perfil de Usuario -->
-    <div class="navbar-item user-menu" (click)="toggleUserMenu()">
-      <div class="user-avatar">
-        <img [src]="userAvatar || 'assets/images/default-avatar.png'" alt="Avatar" *ngIf="userAvatar">
-        <i-lucide name="user" [size]="20" *ngIf="!userAvatar"></i-lucide>
-      </div>
-      <div class="user-info">
-        <span class="user-name">{{ userName }}</span>
-        <span class="user-role" [class]="'role-' + userRole.toLowerCase()">
-          {{ getRoleLabel(userRole) }}
-        </span>
-      </div>
-      <i-lucide name="chevron-down" [size]="16" class="dropdown-icon"></i-lucide>
-
-      <!-- Dropdown de Usuario -->
-      <div class="dropdown-menu user-dropdown" *ngIf="showUserMenu">
-        <div class="dropdown-header user-header">
-          <div class="user-avatar-large">
-            <img [src]="userAvatar || 'assets/images/default-avatar.png'" alt="Avatar" *ngIf="userAvatar">
-            <i-lucide name="user" [size]="32" *ngIf="!userAvatar"></i-lucide>
+      <!-- Dropdown Notificaciones -->
+      @if (showNotifications) {
+        <div class="dropdown-menu notifications-dropdown fade-in">
+          <div class="dropdown-header">
+            <div class="header-title">
+              <span class="title">Notificaciones</span>
+              @if (unreadNotifications > 0) {
+                <span class="badge badge-primary">{{ unreadNotifications }} nuevas</span>
+              }
+            </div>
+            @if (unreadNotifications > 0) {
+              <button class="text-btn" (click)="markAllAsRead()">Marcar leídas</button>
+            }
           </div>
-          <div class="user-details">
-            <h4>{{ userName }}</h4>
-            <p>{{ userEmail }}</p>
-            <span class="badge" [class]="'badge-' + userRole.toLowerCase()">
-              {{ getRoleLabel(userRole) }}
-            </span>
+
+          <div class="notifications-list">
+            @for (notif of notifications; track notif.id) {
+              <div class="notification-item" [class.unread]="!notif.read" (click)="markAsRead(notif)">
+                <div class="notif-icon" [class]="'notif-' + notif.type">
+                  <i-lucide [name]="getNotificationIcon(notif.type)" [size]="16"></i-lucide>
+                </div>
+                <div class="notif-content">
+                  <p class="notif-message">{{ notif.message }}</p>
+                  <span class="notif-time">{{ notif.time }}</span>
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-state">
+                <i-lucide name="check" [size]="24"></i-lucide>
+                <p>No tienes notificaciones pendientes</p>
+              </div>
+            }
           </div>
         </div>
-        <div class="dropdown-divider"></div>
-        <a routerLink="/perfil" class="dropdown-item">
-          <i-lucide name="user" [size]="18"></i-lucide>
-          <span>Mi Perfil</span>
-        </a>
-        <a routerLink="/configuracion" class="dropdown-item">
-          <i-lucide name="settings" [size]="18"></i-lucide>
-          <span>Configuración</span>
-        </a>
-        <div class="dropdown-divider"></div>
-        <button class="dropdown-item logout-item" (click)="logout()">
-          <i-lucide name="log-out" [size]="18"></i-lucide>
-          <span>Cerrar Sesión</span>
-        </button>
-      </div>
+      }
     </div>
+
+    <!-- Divisor Sutil -->
+    <div class="navbar-divider"></div>
+
+    <!-- Perfil de Usuario con Menú Translúcido -->
+    <div class="navbar-item user-menu" (click)="toggleUserMenu()">
+      <div class="user-pill">
+        <div class="user-avatar">
+          @if (userAvatar) {
+            <img [src]="userAvatar" alt="Avatar de usuario">
+          } @else {
+            <div class="avatar-placeholder">
+              <i-lucide name="user" [size]="18"></i-lucide>
+            </div>
+          }
+        </div>
+        <div class="user-info">
+          <span class="user-name">{{ userName || 'Usuario' }}</span>
+          <span class="user-role">{{ getRoleLabel(userRole) }}</span>
+        </div>
+        <i-lucide name="chevron-down" [size]="15" class="dropdown-chevron" [class.rotated]="showUserMenu"></i-lucide>
+      </div>
+
+      <!-- Dropdown de Usuario Apple Glass -->
+      @if (showUserMenu) {
+        <div class="dropdown-menu user-dropdown fade-in">
+          <div class="user-dropdown-profile">
+            <div class="profile-avatar">
+              @if (userAvatar) {
+                <img [src]="userAvatar" alt="Avatar de usuario">
+              } @else {
+                <div class="avatar-large-placeholder">
+                  <i-lucide name="user" [size]="24"></i-lucide>
+                </div>
+              }
+            </div>
+            <div class="profile-details">
+              <h4>{{ userName }}</h4>
+              <p>{{ userEmail }}</p>
+              <span class="badge badge-secondary">{{ getRoleLabel(userRole) }}</span>
+            </div>
+          </div>
+
+          <div class="dropdown-separator"></div>
+
+          <a routerLink="/configuracion" class="dropdown-link">
+            <i-lucide name="settings" [size]="17"></i-lucide>
+            <span>Configuración</span>
+          </a>
+
+          <a routerLink="/ayuda" class="dropdown-link">
+            <i-lucide name="help-circle" [size]="17"></i-lucide>
+            <span>Centro de Ayuda</span>
+          </a>
+
+          <div class="dropdown-separator"></div>
+
+          <button class="dropdown-link logout-link" (click)="logout()">
+            <i-lucide name="log-out" [size]="17"></i-lucide>
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
+      }
+    </div>
+
   </div>
-</nav>
+</header>

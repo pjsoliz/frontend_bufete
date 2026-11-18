@@ -1,304 +1,257 @@
-<div class="detalle-container">
+<div class="detalle-container fade-in">
   <!-- Loading -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Cargando cita...</p>
-  </div>
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">Cargando expediente de la cita...</p>
+    </div>
+  }
 
   <!-- Error -->
-  <div *ngIf="!loading && errorMessage" class="error-container">
-    <div class="error-icon">
-      <i-lucide name="alert-triangle" class="icon-error-large"></i-lucide>
+  @if (!loading && errorMessage) {
+    <div class="card error-container">
+      <div class="error-icon-box">
+        <i-lucide name="alert-triangle" [size]="40"></i-lucide>
+      </div>
+      <h2>{{ errorMessage }}</h2>
+      <button class="btn btn-primary" (click)="volver()">Volver al Listado</button>
     </div>
-    <h2>{{ errorMessage }}</h2>
-    <button class="btn-primary" (click)="volver()">Volver a Citas</button>
-  </div>
+  }
 
   <!-- Detalle de la Cita -->
-  <div *ngIf="!loading && cita" class="detalle-content">
-    
-    <!-- Header -->
-    <div class="detalle-header">
-      <button class="btn-back" (click)="volver()">
-        <i-lucide name="arrow-left" class="icon-back"></i-lucide>
-        Volver
-      </button>
+  @if (!loading && cita) {
+    <div class="detalle-content">
       
-      <div class="header-main">
-        <div class="header-left">
-          <div class="cita-icon-large">
-            <i-lucide name="calendar" size="55" class="icon-calendar-large"></i-lucide>
-          </div>
-          <div class="cita-info-header">
-            <!--  CAMBIADO: cita.titulo → cita.motivo (campo real del backend) -->
-            <h1>{{ cita.descripcion || 'Sin descripción' }}</h1>
-            <div class="badges-row">
-              <!--  CAMBIADO: cita.tipo → cita.tipoCita.nombre (relación del backend) -->
-              <span class="badge-tipo">
-                {{ cita.tipoCita ? cita.tipoCita.nombre : 'Sin tipo' }}
-              </span>
-              <span class="badge-estado" [ngClass]="getEstadoClass(cita.estado)">
-                {{ getEstadoTexto(cita.estado) }}
-              </span>
-              <!--  NUEVO: Badge de urgencia (campo real del backend) -->
-              <span class="badge-urgente" *ngIf="cita.urgencia === 'alta'">
-                <i-lucide name="alert-triangle" class="icon-badge"></i-lucide>
-                URGENTE
-              </span>
-              <span class="badge-urgente" *ngIf="esHoy()">
-                <i-lucide name="alert-triangle" class="icon-badge"></i-lucide>
-                HOY
-              </span>
+      <!-- Header Superior -->
+      <header class="detalle-header card card-glass">
+        <div class="header-nav">
+          <button class="btn btn-secondary btn-sm" (click)="volver()">
+            <i-lucide name="arrow-left" [size]="16"></i-lucide>
+            <span>Volver a Citas</span>
+          </button>
+        </div>
+
+        <div class="header-main">
+          <div class="header-left">
+            <div class="cita-avatar">
+              <i-lucide name="calendar" [size]="32"></i-lucide>
+            </div>
+            <div class="header-info">
+              <h1>{{ cita.descripcion || 'Cita de Consulta Jurídica' }}</h1>
+              <div class="badges-row">
+                <span class="badge badge-secondary">
+                  {{ cita.tipoCita ? cita.tipoCita.nombre : 'Consulta General' }}
+                </span>
+                <span class="badge" [ngClass]="getEstadoClass(cita.estado)">
+                  <span class="badge-dot"></span>
+                  {{ getEstadoTexto(cita.estado) }}
+                </span>
+                @if (cita.urgencia === 'alta') {
+                  <span class="badge badge-danger">
+                    <i-lucide name="alert-triangle" [size]="12"></i-lucide>
+                    <span>URGENTE</span>
+                  </span>
+                }
+                @if (esHoy()) {
+                  <span class="badge badge-warning">
+                    <i-lucide name="clock" [size]="12"></i-lucide>
+                    <span>PROGRAMADA PARA HOY</span>
+                  </span>
+                }
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="header-right">
-          <button class="btn-action btn-confirmar" 
-                  (click)="confirmarCita()"
-                  *ngIf="cita.estado === 'pendiente'"
-                  title="Confirmar">
-            <i-lucide name="check" class="icon-btn"></i-lucide>
-            Confirmar
-          </button>
-          <button class="btn-action btn-completar" 
-                  (click)="completarCita()"
-                  *ngIf="cita.estado !== 'completada' && cita.estado !== 'cancelada'"
-                  title="Completar">
-            <i-lucide name="check" class="icon-btn"></i-lucide>
-            Completar
-          </button>
-          <button class="btn-action btn-edit" 
-                  (click)="editarCita()"
-                  *ngIf="cita.estado !== 'completada' && cita.estado !== 'cancelada'">
-            <i-lucide name="edit-2" class="icon-btn"></i-lucide>
-            Editar
-          </button>
-          <button class="btn-action btn-cancelar" 
-                  (click)="cancelarCita()"
-                  *ngIf="cita.estado !== 'completada' && cita.estado !== 'cancelada'"
-                  title="Cancelar">
-            <i-lucide name="x-circle" class="icon-btn"></i-lucide>
-            Cancelar
-          </button>
-          <!--<button class="btn-action btn-delete" (click)="eliminarCita()">
-            <i-lucide name="trash-2" class="icon-btn"></i-lucide>
-            Eliminar
-          </button>-->
-        </div>
-      </div>
-    </div>
+          <div class="header-actions">
+            @if (cita.estado === 'pendiente') {
+              <button class="btn btn-success" (click)="confirmarCita()" title="Confirmar Cita">
+                <i-lucide name="check" [size]="16"></i-lucide>
+                <span>Confirmar</span>
+              </button>
+            }
 
-    <!-- Content Grid -->
-    <div class="content-grid">
-      
-      <!-- Columna Izquierda -->
-      <div class="left-column">
+            @if (cita.estado !== 'completada' && cita.estado !== 'cancelada') {
+              <button class="btn btn-primary" (click)="completarCita()" title="Marcar como Completada">
+                <i-lucide name="check-circle" [size]="16"></i-lucide>
+                <span>Completar</span>
+              </button>
+
+              <button class="btn btn-secondary" (click)="editarCita()" title="Editar">
+                <i-lucide name="edit-2" [size]="16"></i-lucide>
+                <span>Editar</span>
+              </button>
+
+              <button class="btn btn-danger" (click)="cancelarCita()" title="Cancelar Cita">
+                <i-lucide name="x-circle" [size]="16"></i-lucide>
+                <span>Cancelar</span>
+              </button>
+            }
+          </div>
+        </div>
+      </header>
+
+      <!-- Grid de Información -->
+      <div class="detalle-grid">
         
-        <!-- Información de Fecha y Hora -->
-        <div class="info-card fecha-card">
-          <h2>
-            <i-lucide name="clock" class="icon-section"></i-lucide>
-            Fecha y Hora
-          </h2>
+        <!-- Columna Izquierda: Cronograma y Personas -->
+        <div class="detail-column">
           
-          <div class="fecha-hora-grid">
-            <div class="fecha-hora-item">
-              <div class="fecha-hora-icon">
-                <i-lucide name="calendar" class="icon-fecha"></i-lucide>
-              </div>
-              <div class="fecha-hora-info">
-                <div class="fecha-hora-label">Fecha</div>
-                <div class="fecha-hora-value">{{ formatearFecha(cita.fecha) }}</div>
+          <!-- Fecha y Hora -->
+          <div class="card detail-card">
+            <div class="card-header card-header-gold">
+              <div class="card-title-group">
+                <i-lucide name="clock" [size]="18"></i-lucide>
+                <h2 class="card-title">Fecha y Horario Programado</h2>
               </div>
             </div>
 
-            <div class="fecha-hora-item">
-              <div class="fecha-hora-icon">
-                <i-lucide name="clock" class="icon-fecha"></i-lucide>
+            <div class="schedule-pills">
+              <div class="schedule-pill">
+                <div class="pill-icon">
+                  <i-lucide name="calendar" [size]="20"></i-lucide>
+                </div>
+                <div class="pill-meta">
+                  <span class="meta-label">Fecha Hábil</span>
+                  <strong class="meta-value">{{ formatearFecha(cita.fecha) }}</strong>
+                </div>
               </div>
-              <div class="fecha-hora-info">
-                <div class="fecha-hora-label">Hora</div>
-                <div class="fecha-hora-value">{{ formatearHora(cita.hora) }}</div>
+
+              <div class="schedule-pill">
+                <div class="pill-icon">
+                  <i-lucide name="clock" [size]="20"></i-lucide>
+                </div>
+                <div class="pill-meta">
+                  <span class="meta-label">Hora de Atención</span>
+                  <strong class="meta-value">{{ formatearHora(cita.hora) }}</strong>
+                </div>
               </div>
             </div>
 
-            <!--  ELIMINADO: Campo "duracion" no existe en tu backend -->
+            @if (esPasada() && cita.estado !== 'completada' && cita.estado !== 'cancelada') {
+              <div class="alert alert-warning" style="margin-top: 1rem;">
+                <i-lucide name="alert-triangle" [size]="16"></i-lucide>
+                <span>Esta cita ya venció en calendario. Por favor actualice o cierre el expediente.</span>
+              </div>
+            }
           </div>
 
-          <div class="alerta-tiempo" *ngIf="esPasada() && cita.estado !== 'completada' && cita.estado !== 'cancelada'">
-            <i-lucide name="alert-triangle" class="icon-alerta"></i-lucide>
-            Esta cita ya pasó. Considera completarla o cancelarla.
+          <!-- Participantes -->
+          <div class="card detail-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <i-lucide name="users" [size]="18"></i-lucide>
+                <h2 class="card-title">Partes Involucradas</h2>
+              </div>
+            </div>
+
+            <div class="parties-grid">
+              <div class="party-box">
+                <div class="party-avatar">
+                  <i-lucide name="user" [size]="20"></i-lucide>
+                </div>
+                <div class="party-info">
+                  <span class="party-role">Cliente / Representado</span>
+                  <strong class="party-name">{{ cita.cliente ? cita.cliente.nombreCompleto : 'Cliente no especificado' }}</strong>
+                </div>
+              </div>
+
+              @if (cita.abogado) {
+                <div class="party-box">
+                  <div class="party-avatar party-avatar-lawyer">
+                    <i-lucide name="briefcase" [size]="20"></i-lucide>
+                  </div>
+                  <div class="party-info">
+                    <span class="party-role">Abogado Asignado</span>
+                    <strong class="party-name">{{ cita.abogado.nombreCompleto }}</strong>
+                  </div>
+                </div>
+              }
+            </div>
           </div>
 
-          <div class="alerta-hoy" *ngIf="esHoy() && cita.estado !== 'completada' && cita.estado !== 'cancelada'">
-            <i-lucide name="alert-triangle" class="icon-alerta"></i-lucide>
-            Esta cita es HOY. ¡No olvides confirmarla!
-          </div>
+          <!-- Notas Adicionales -->
+          @if (tieneNotas()) {
+            <div class="card detail-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i-lucide name="file-text" [size]="18"></i-lucide>
+                  <h2 class="card-title">Anotaciones del Expediente</h2>
+                </div>
+              </div>
+              <p class="notes-body">{{ cita.notasAdicionales }}</p>
+            </div>
+          }
+
         </div>
 
-        <!-- Participantes -->
-        <div class="info-card">
-          <h2>
-            <i-lucide name="users" class="icon-section"></i-lucide>
-            Participantes
-          </h2>
+        <!-- Columna Derecha: Estado y Metadatos -->
+        <div class="detail-column">
           
-          <div class="info-grid">
-            <!--  CAMBIADO: cita.cliente (string) → cita.cliente.nombreCompleto (objeto del backend) -->
-            <div class="info-item">
-              <div class="info-label">Cliente</div>
-              <div class="info-value">
-                <i-lucide name="user" class="icon"></i-lucide>
-                {{ cita.cliente ? cita.cliente.nombreCompleto : 'Sin cliente' }}
-              </div>
+          <!-- Tarjeta de Estado Visual -->
+          <div class="card status-visual-card">
+            <div class="card-header">
+              <h2 class="card-title">Estado Procesal</h2>
             </div>
-
-            <!--  CAMBIADO: cita.abogado (string) → cita.abogado (objeto del backend) -->
-            <div class="info-item" *ngIf="cita.abogado">
-              <div class="info-label">Abogado Asignado</div>
-              <div class="info-value">
-                <i-lucide name="briefcase" class="icon"></i-lucide>
-                {{ cita.abogado.nombreCompleto }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!--  ELIMINADO: Sección "Ubicación" - No existe en tu backend -->
-
-        <!--  ELIMINADO: Sección "Descripción" - No existe en tu backend -->
-
-        <!-- Notas - CAMBIADO para usar notasAdicionales del backend -->
-        <div class="info-card" *ngIf="tieneNotas()">
-          <h2>
-            <i-lucide name="file-text" class="icon-section"></i-lucide>
-            Notas Adicionales
-          </h2>
-          <!--  CAMBIADO: cita.notas → cita.notasAdicionales -->
-          <p class="notas">{{ cita.notasAdicionales }}</p>
-        </div>
-
-      </div>
-
-      <!-- Columna Derecha -->
-      <div class="right-column">
-        
-        <!-- Estado de la Cita -->
-        <div class="estado-card">
-          <h2>
-            <i-lucide name="briefcase" class="icon-section"></i-lucide>
-            Estado de la Cita
-          </h2>
-          
-          <div class="estado-visual">
-            <div class="estado-icon-grande" [ngClass]="getEstadoClass(cita.estado)">
-              <i-lucide *ngIf="cita.estado === 'pendiente'" size="95" name="clock" class="icon-estado"></i-lucide>
-              <i-lucide *ngIf="cita.estado === 'confirmada'" size="95" name="check" class="icon-estado"></i-lucide>
-              <i-lucide *ngIf="cita.estado === 'completada'" size="95" name="check" class="icon-estado"></i-lucide>
-              <i-lucide *ngIf="cita.estado === 'cancelada'" size="95" name="x-circle" class="icon-estado"></i-lucide>
-            </div>
-            <div class="estado-texto-grande">{{ getEstadoTexto(cita.estado) }}</div>
-          </div>
-
-          <!-- Acciones Rápidas -->
-          <div class="acciones-rapidas" *ngIf="cita.estado !== 'completada' && cita.estado !== 'cancelada'">
-            <h3>Acciones Rápidas</h3>
             
-            <button class="accion-rapida confirmar" 
-                    (click)="confirmarCita()"
-                    *ngIf="cita.estado === 'pendiente'">
-              <i-lucide name="check" class="accion-icon"></i-lucide>
-              <span class="accion-texto">Confirmar Cita</span>
-            </button>
-
-            <button class="accion-rapida completar" (click)="completarCita()">
-              <i-lucide name="check" class="accion-icon"></i-lucide>
-              <span class="accion-texto">Marcar como Completada</span>
-            </button>
-
-            <button class="accion-rapida cancelar" (click)="cancelarCita()">
-              <i-lucide name="x-circle" class="accion-icon"></i-lucide>
-              <span class="accion-texto">Cancelar Cita</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Información Adicional -->
-        <div class="info-adicional-card">
-          <h2>
-            <i-lucide name="folder" class="icon-section"></i-lucide>
-            Información Adicional
-          </h2>
-          
-          <!--  CAMBIADO: Mostrar tipoCita del backend -->
-          <div class="info-item-simple">
-            <div class="info-simple-label">Tipo de Cita</div>
-            <div class="info-simple-value">
-              {{ cita.tipoCita ? cita.tipoCita.nombre : 'Sin tipo' }}
+            <div class="status-big-badge">
+              <div class="status-icon-ring" [ngClass]="getEstadoClass(cita.estado)">
+                @if (cita.estado === 'pendiente') {
+                  <i-lucide name="clock" [size]="38"></i-lucide>
+                }
+                @if (cita.estado === 'confirmada' || cita.estado === 'completada') {
+                  <i-lucide name="check" [size]="38"></i-lucide>
+                }
+                @if (cita.estado === 'cancelada') {
+                  <i-lucide name="x-circle" [size]="38"></i-lucide>
+                }
+              </div>
+              <div class="status-text">{{ getEstadoTexto(cita.estado) }}</div>
             </div>
           </div>
 
-          <!--  NUEVO: Mostrar areaDerecho del backend -->
-          <div class="info-item-simple">
-            <div class="info-simple-label">Área de Derecho</div>
-            <div class="info-simple-value">
-              {{ cita.areaDerecho ? cita.areaDerecho.nombre : 'Sin área' }}
+          <!-- Metadatos Clasificatorios -->
+          <div class="card metadata-card">
+            <div class="card-header">
+              <h2 class="card-title">Clasificación Jurídica</h2>
+            </div>
+
+            <div class="metadata-list">
+              <div class="meta-row">
+                <span class="label">Área de Derecho</span>
+                <span class="value">{{ cita.areaDerecho ? cita.areaDerecho.nombre : 'General' }}</span>
+              </div>
+
+              @if (cita.tipoCaso) {
+                <div class="meta-row">
+                  <span class="label">Tipo de Caso</span>
+                  <span class="value">{{ cita.tipoCaso.nombre }}</span>
+                </div>
+              }
+
+              <div class="meta-row">
+                <span class="label">Urgencia</span>
+                <span class="value">
+                  @if (cita.urgencia === 'alta') {
+                    <span class="badge badge-danger">Alta</span>
+                  } @else if (cita.urgencia === 'media') {
+                    <span class="badge badge-warning">Media</span>
+                  } @else {
+                    <span class="badge badge-success">Baja</span>
+                  }
+                </span>
+              </div>
+
+              <div class="meta-row">
+                <span class="label">Canal de Registro</span>
+                <span class="value">{{ cita.origen === 'chatbot' ? 'Chatbot' : cita.origen === 'panel_web' ? 'Panel Web' : 'Presencial' }}</span>
+              </div>
             </div>
           </div>
 
-          <!--  NUEVO: Mostrar tipoCaso del backend si existe -->
-          <div class="info-item-simple" *ngIf="cita.tipoCaso">
-            <div class="info-simple-label">Tipo de Caso</div>
-            <div class="info-simple-value">
-              {{ cita.tipoCaso.nombre }}
-            </div>
-          </div>
-
-          <!--  NUEVO: Mostrar urgencia del backend -->
-          <div class="info-item-simple">
-            <div class="info-simple-label">Urgencia</div>
-            <div class="info-simple-value">
-              <span [ngClass]="{
-                'texto-rojo': cita.urgencia === 'alta',
-                'texto-naranja': cita.urgencia === 'media',
-                'texto-verde': cita.urgencia === 'baja'
-              }">
-                {{ cita.urgencia === 'alta' ? 'Alta' : cita.urgencia === 'media' ? 'Media' : 'Baja' }}
-              </span>
-            </div>
-          </div>
-
-          <!--  NUEVO: Mostrar origen del backend -->
-          <div class="info-item-simple">
-            <div class="info-simple-label">Origen</div>
-            <div class="info-simple-value">
-              {{ cita.origen === 'chatbot' ? 'Chatbot' : cita.origen === 'panel_web' ? 'Panel Web' : 'Presencial' }}
-            </div>
-          </div>
-
-          <!--  ELIMINADO: Campo "duracion" no existe en tu backend -->
-
-          <div class="info-item-simple" *ngIf="esPasada()">
-            <div class="info-simple-label">Estado</div>
-            <div class="info-simple-value texto-rojo">
-              <i-lucide name="alert-triangle" class="icon-small"></i-lucide>
-              Cita pasada
-            </div>
-          </div>
-
-          <div class="info-item-simple" *ngIf="esHoy()">
-            <div class="info-simple-label">Importante</div>
-            <div class="info-simple-value texto-naranja">
-              <i-lucide name="alert-triangle" class="icon-small"></i-lucide>
-              Cita programada para HOY
-            </div>
-          </div>
         </div>
 
       </div>
 
     </div>
-
-  </div>
+  }
 </div>

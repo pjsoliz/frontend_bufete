@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../../core/services/api.services';
 
 @Component({
+  standalone: false,
   selector: 'app-asistente-dashboard',
   templateUrl: './asistente-dashboard.component.html',
   styleUrls: ['./asistente-dashboard.component.css']

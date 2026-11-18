@@ -1,186 +1,207 @@
-<div class="usuarios-container">
-  <!-- Header -->
-  <div class="usuarios-header">
+<div class="usuarios-container fade-in">
+  <!-- Header de Usuarios -->
+  <header class="usuarios-header">
     <div class="header-left">
-      <h1>
-        <i-lucide name="users" class="icon-title"></i-lucide>
-        Gestión de Usuarios
-      </h1>
-      <p>Administra los usuarios del sistema</p>
+      <div class="header-badge">
+        <i-lucide name="shield" [size]="14"></i-lucide>
+        <span>Control de Acceso</span>
+      </div>
+      <h1>Personal del Bufete & Usuarios</h1>
+      <p>Administración de cuentas de acceso, roles institucionales y estados operativos.</p>
     </div>
     <div class="header-right">
-      <button class="btn-primary" (click)="nuevoUsuario()">
-        <i-lucide name="user-plus" class="btn-icon"></i-lucide>
-        Nuevo Usuario
+      <button class="btn btn-primary btn-lg" (click)="nuevoUsuario()">
+        <i-lucide name="user-plus" [size]="18"></i-lucide>
+        <span>Nuevo Usuario</span>
       </button>
     </div>
-  </div>
+  </header>
 
-  <!-- Filtros -->
-  <div class="filtros-section">
+  <!-- Filtros Apple Style -->
+  <section class="card card-glass filtros-section">
     <div class="filtros-grid">
-      <div class="filtro-item">
-        <label>
-          <i-lucide name="search" [size]="18" class="icon-label"></i-lucide>
-          Buscar
+      <div class="form-group filtro-item">
+        <label class="form-label" for="busqueda-usuarios">
+          <i-lucide name="search" [size]="14"></i-lucide>
+          <span>Buscar por nombre o correo</span>
         </label>
-        <input
-          type="text"
-          placeholder="Buscar por nombre o email..."
-          [(ngModel)]="filtroBusqueda"
-          (input)="onFiltroChange()">
+        <div class="input-group">
+          <i-lucide name="search" class="input-icon" [size]="16"></i-lucide>
+          <input
+            id="busqueda-usuarios"
+            type="text"
+            placeholder="Escriba para filtrar personal..."
+            [(ngModel)]="filtroBusqueda"
+            (input)="onFiltroChange()"
+            class="form-control"
+          />
+        </div>
       </div>
 
-      <div class="filtro-item">
-        <label>
-          <i-lucide name="user-circle" [size]="18" class="icon-label"></i-lucide>
-          Rol
+      <div class="form-group filtro-item">
+        <label class="form-label" for="rol-usuarios">
+          <i-lucide name="user-circle" [size]="14"></i-lucide>
+          <span>Rol en el Despacho</span>
         </label>
-        <select [(ngModel)]="filtroRol" (change)="onFiltroChange()">
-          <option value="todos">Todos</option>
+        <select id="rol-usuarios" class="form-control" [(ngModel)]="filtroRol" (change)="onFiltroChange()">
+          <option value="todos">Todos los roles</option>
           <option value="admin">Administrador</option>
           <option value="asistente_legal">Asistente Legal</option>
         </select>
       </div>
 
-      <div class="filtro-item">
-        <label>
-          <i-lucide name="activity" [size]="18" class="icon-label"></i-lucide>
-          Estado
+      <div class="form-group filtro-item">
+        <label class="form-label" for="estado-usuarios">
+          <i-lucide name="activity" [size]="14"></i-lucide>
+          <span>Estado de Cuenta</span>
         </label>
-        <select [(ngModel)]="filtroEstado" (change)="onFiltroChange()">
-          <option value="todos">Todos</option>
-          <option value="activo">Activos</option>
-          <option value="inactivo">Inactivos</option>
+        <select id="estado-usuarios" class="form-control" [(ngModel)]="filtroEstado" (change)="onFiltroChange()">
+          <option value="todos">Todos los estados</option>
+          <option value="activo">Solo Activos</option>
+          <option value="inactivo">Solo Inactivos</option>
         </select>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Loading -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Cargando usuarios...</p>
-  </div>
-
-  <!-- Lista de Usuarios -->
-  <div *ngIf="!loading" class="usuarios-content">
-
-    <!-- Contador -->
-    <div class="contador">
-      Mostrando <strong>{{ usuariosFiltrados.length }}</strong> de <strong>{{ usuarios.length }}</strong> usuarios
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">Cargando personal del sistema...</p>
     </div>
+  } @else {
+    <div class="usuarios-content">
+      <!-- Toolbar -->
+      <div class="usuarios-toolbar">
+        <span class="results-counter">
+          Mostrando <strong>{{ usuariosFiltrados.length }}</strong> de <strong>{{ usuarios.length }}</strong> usuarios
+        </span>
+      </div>
 
-    <!-- Sin resultados -->
-    <div *ngIf="usuariosFiltrados.length === 0" class="sin-resultados">
-      <i-lucide name="search-x" class="sin-resultados-icon"></i-lucide>
-      <h3>No se encontraron usuarios</h3>
-      <p>Intenta ajustar los filtros o crea un nuevo usuario</p>
-      <button class="btn-primary" (click)="nuevoUsuario()">
-        <i-lucide name="user-plus" class="btn-icon"></i-lucide>
-        Nuevo Usuario
-      </button>
+      <!-- Estado Vacío -->
+      @if (usuariosFiltrados.length === 0) {
+        <div class="card empty-state-card">
+          <div class="empty-icon-box">
+            <i-lucide name="users" [size]="48"></i-lucide>
+          </div>
+          <h3>No se encontraron usuarios</h3>
+          <p>No existen coincidencias con los filtros aplicados en el sistema.</p>
+          <button class="btn btn-primary" (click)="nuevoUsuario()">
+            <i-lucide name="user-plus" [size]="16"></i-lucide>
+            <span>Crear Usuario</span>
+          </button>
+        </div>
+      } @else {
+        <!-- Tabla Legal -->
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Correo Institucional</th>
+                  <th>Rol Asignado</th>
+                  <th>Estado</th>
+                  <th>Último Acceso</th>
+                  <th style="text-align: right;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (usuario of usuariosFiltrados; track usuario.id) {
+                  <tr class="usuario-row" (click)="verDetalle(usuario.id)">
+                    
+                    <!-- Usuario con Avatar -->
+                    <td>
+                      <div class="cell-user">
+                        <div class="user-avatar-circle">
+                          <i-lucide [name]="getRolIconName(usuario.rol)" [size]="18"></i-lucide>
+                        </div>
+                        <span class="user-fullname">{{ usuario.nombreCompleto }}</span>
+                      </div>
+                    </td>
+
+                    <!-- Correo -->
+                    <td>
+                      <div class="cell-email">
+                        <i-lucide name="mail" [size]="13"></i-lucide>
+                        <span>{{ usuario.email }}</span>
+                      </div>
+                    </td>
+
+                    <!-- Rol -->
+                    <td>
+                      @if (esAdmin(usuario)) {
+                        <span class="badge badge-primary">
+                          <i-lucide name="shield" [size]="12"></i-lucide>
+                          <span>Administrador</span>
+                        </span>
+                      } @else {
+                        <span class="badge badge-secondary">
+                          <i-lucide name="clipboard-list" [size]="12"></i-lucide>
+                          <span>Asistente Legal</span>
+                        </span>
+                      }
+                    </td>
+
+                    <!-- Estado -->
+                    <td>
+                      @if (usuario.activo) {
+                        <span class="badge badge-success">
+                          <span class="badge-dot"></span>
+                          <span>Activo</span>
+                        </span>
+                      } @else {
+                        <span class="badge badge-danger">
+                          <span class="badge-dot"></span>
+                          <span>Inactivo</span>
+                        </span>
+                      }
+                    </td>
+
+                    <!-- Último Acceso -->
+                    <td>
+                      @if (usuario.ultimoAcceso) {
+                        <div class="cell-date">
+                          <i-lucide name="calendar" [size]="13"></i-lucide>
+                          <span>{{ formatearFecha(usuario.ultimoAcceso) }}</span>
+                        </div>
+                      } @else {
+                        <span class="text-muted">Nunca</span>
+                      }
+                    </td>
+
+                    <!-- Acciones -->
+                    <td style="text-align: right;" (click)="$event.stopPropagation()">
+                      <div class="row-actions">
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarUsuario(usuario.id, $event)" title="Editar">
+                          <i-lucide name="pencil" [size]="15"></i-lucide>
+                        </button>
+
+                        @if (!esAdmin(usuario)) {
+                          @if (usuario.activo) {
+                            <button class="btn btn-secondary btn-icon-only btn-sm" (click)="cambiarEstado(usuario, false, $event)" title="Suspender Acceso">
+                              <i-lucide name="pause-circle" [size]="15"></i-lucide>
+                            </button>
+                          } @else {
+                            <button class="btn btn-success btn-icon-only btn-sm" (click)="cambiarEstado(usuario, true, $event)" title="Reactivar Acceso">
+                              <i-lucide name="play-circle" [size]="15"></i-lucide>
+                            </button>
+                          }
+
+                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarUsuario(usuario, $event)" title="Eliminar Usuario">
+                            <i-lucide name="trash-2" [size]="15"></i-lucide>
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
     </div>
-
-    <!-- Tabla de Usuarios -->
-    <div *ngIf="usuariosFiltrados.length > 0" class="usuarios-table-container">
-      <table class="usuarios-table">
-        <thead>
-          <tr>
-            <th>Usuario</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th>Estado</th>
-            <th>Último Acceso</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let usuario of usuariosFiltrados"
-              class="usuario-row"
-              (click)="verDetalle(usuario.id)">
-
-            <td>
-              <div class="usuario-info">
-                <div class="usuario-avatar">
-                  <i-lucide [name]="getRolIconName(usuario.rol)" [size]="30" class="avatar-icon"></i-lucide>
-                </div>
-                <div class="usuario-datos">
-                  <div class="nombre">{{ usuario.nombreCompleto }}</div>
-                </div>
-              </div>
-            </td>
-
-            <td>
-              <div class="email-username">
-                <div class="email">
-                  <i-lucide name="mail" [size]="16" class="icon-small"></i-lucide>
-                  {{ usuario.email }}
-                </div>
-              </div>
-            </td>
-
-            <td>
-              <span class="rol-badge" [ngClass]="getRolClass(usuario.rol)">
-                <i-lucide [name]="getRolIconName(usuario.rol)" [size]="16" class="icon-badge"></i-lucide>
-                {{ getRolTexto(usuario.rol) }}
-              </span>
-            </td>
-
-            <td>
-              <span class="estado-badge" [ngClass]="getEstadoClass(usuario.activo)">
-                {{ getEstadoTexto(usuario.activo) }}
-              </span>
-            </td>
-
-            <td>
-              <div class="ultimo-acceso" *ngIf="usuario.ultimoAcceso">
-                <i-lucide name="calendar" [size]="16" class="icon-accion"></i-lucide>
-                {{ formatearFecha(usuario.ultimoAcceso) }}
-              </div>
-              <div *ngIf="!usuario.ultimoAcceso" class="sin-dato">-</div>
-            </td>
-
-            <td class="acciones-cell" (click)="$event.stopPropagation()">
-              <div class="acciones-buttons">
-                <button
-                  class="btn-accion btn-editar"
-                  (click)="editarUsuario(usuario.id, $event)"
-                  title="Editar">
-                  <i-lucide name="pencil" [size]="16" class="icon-accion"></i-lucide>
-                </button>
-
-                <!-- Botones ocultos para administradores -->
-                <ng-container *ngIf="!esAdmin(usuario)">
-                  <button
-                    *ngIf="usuario.activo"
-                    class="btn-accion btn-desactivar"
-                    (click)="cambiarEstado(usuario, false, $event)"
-                    title="Desactivar">
-                    <i-lucide name="pause-circle" [size]="16" class="icon-accion"></i-lucide>
-                  </button>
-
-                  <button
-                    *ngIf="!usuario.activo"
-                    class="btn-accion btn-activar"
-                    (click)="cambiarEstado(usuario, true, $event)"
-                    title="Activar">
-                    <i-lucide name="play-circle" [size]="16" class="icon-accion"></i-lucide>
-                  </button>
-
-                  <button
-                    class="btn-accion btn-eliminar"
-                    (click)="eliminarUsuario(usuario, $event)"
-                    title="Eliminar">
-                    <i-lucide name="trash-2" [size]="16" class="icon-accion"></i-lucide>
-                  </button>
-                </ng-container>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-  </div>
+  }
 </div>

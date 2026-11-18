@@ -1,8 +1,13 @@
+/* ==========================================================================
+   MAIN LAYOUT - APPLE FLUID FRAMEWORK
+   ========================================================================== */
+
 .main-layout {
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+  background-color: var(--color-fondo-base);
 }
 
 .layout-container {
@@ -15,30 +20,32 @@
 .content-area {
   flex: 1;
   overflow-y: auto;
-  padding: var(--spacing-xl);
-  background-color: var(--color-fondo-principal);
-  transition: all var(--transition-normal);
+  -webkit-overflow-scrolling: touch;
+  padding: 1.75rem 2rem;
+  background-color: var(--color-fondo-base);
+  transition: padding var(--transition-normal);
 }
 
-/* Overlay para cerrar sidebar en mobile */
+/* Overlay para cerrar sidebar en mobile con Apple Blur */
 .sidebar-overlay {
   display: none;
   position: fixed;
-  top: 70px;
+  top: 64px;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 998;
-  backdrop-filter: blur(2px);
+  background-color: rgba(15, 23, 42, 0.4);
+  z-index: 980;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--transition-normal);
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (max-width: 768px) {
   .content-area {
-    padding: var(--spacing-md);
+    padding: 1.25rem 1rem;
   }
 
   .sidebar-overlay {
@@ -48,11 +55,5 @@
   .sidebar-overlay.active {
     opacity: 1;
     pointer-events: auto;
-  }
-}
-
-@media (max-width: 480px) {
-  .sidebar-overlay {
-    top: 60px;
   }
 }

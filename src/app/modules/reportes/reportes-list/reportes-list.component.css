@@ -1,680 +1,299 @@
-/* ============================================
-   🎨 DASHBOARD DE REPORTES - SMART COLORS
-   UI/Estructura: Azul Marino #003366 + Dorado #C7B47C
-   Gráficos: Colores funcionales diversos
-   Estados: Colores semánticos
-   ============================================ */
+/* ==========================================================================
+   REPORTES LIST - APPLE FLUID UI FOR LEGAL ANALYTICS
+   ========================================================================== */
 
 .reportes-dashboard {
-  padding: 2rem;
-  background-color: var(--color-fondo-principal);
-  min-height: 100vh;
-  max-width: 1800px;
+  max-width: 1400px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
 }
 
-/* ============================================
-   HEADER CON FILTROS (PALETA MARCA)
-   ============================================ */
+/* Header */
 .dashboard-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 2.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 2px solid var(--color-borde);
-  gap: 2rem;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 1.75rem;
+  flex-wrap: wrap;
 }
 
 .header-content {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
-.header-icon {
+.header-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primario-light);
+  color: var(--color-primario);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, var(--color-azul-marino), var(--color-azul-acento));
-  border-radius: 12px;
-  color: var(--color-blanco);
   flex-shrink: 0;
 }
 
-.header-text h1 {
-  color: var(--color-azul-marino);
-  font-size: 1.75rem;
-  margin: 0 0 0.25rem 0;
-  font-weight: 700;
-}
-
-.header-text p {
-  color: var(--color-texto-principal);
-  opacity: 0.7;
-  font-size: 0.95rem;
-  margin: 0;
-}
-
-/* FILTROS (PALETA MARCA) */
-.header-filters {
-  display: flex;
-  gap: 1rem;
-  align-items: flex-end;
-}
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.filter-group label {
-  display: flex;
+.header-badge {
+  display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-azul-marino);
+  color: var(--color-acento-dorado);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
 }
 
-.filter-group select {
-  padding: 0.65rem 1rem;
-  border: 2px solid var(--color-borde);
-  border-radius: 8px;
-  font-size: 0.95rem;
-  color: var(--color-texto-principal);
-  background: var(--color-blanco);
-  cursor: pointer;
-  transition: all 0.3s;
-  min-width: 150px;
-  font-weight: 500;
+.header-titles h1 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--color-primario);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
-.filter-group select:hover {
-  border-color: var(--color-azul-acento);
+.header-titles p {
+  font-size: 0.84375rem;
+  color: var(--color-texto-secundario);
+  margin-top: 0.15rem;
 }
 
-.filter-group select:focus {
-  outline: none;
-  border-color: var(--color-azul-marino);
-  box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
-}
-
-.btn-refresh {
-  padding: 0.875rem 1.5rem;
-  background: linear-gradient(135deg, #003366 0%, #002447 100%);
-  color: #FFFFFF;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
+/* Filtros en Header */
+.header-filters {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
-  transition: all 0.3s;
-  box-shadow: 0 4px 12px rgba(0, 51, 102, 0.3);
+  padding: 0.45rem 0.85rem;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  color: var(--color-secundario);
 }
 
-.btn-refresh:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 51, 102, 0.4);
-  background: linear-gradient(135deg, #C7B47C 0%, #B5A36A 100%);
-  color: #003366;
+.select-clean {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-texto-principal);
+  cursor: pointer;
 }
 
-.btn-refresh:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-refresh .spinning {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* ============================================
-   LOADING STATE (PALETA MARCA)
-   ============================================ */
-.loading-container {
+/* Loading State */
+.loading-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4rem 2rem;
-  gap: 1.5rem;
+  min-height: 400px;
+  gap: 1rem;
 }
 
-.spinner {
-  width: 60px;
-  height: 60px;
-  border: 5px solid var(--color-borde);
-  border-top-color: var(--color-azul-marino);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.loading-text {
+  font-size: 0.875rem;
+  color: var(--color-texto-secundario);
 }
 
-.loading-container p {
-  color: var(--color-texto-principal);
-  font-size: 1.1rem;
-  font-weight: 500;
-}
-
-/* ============================================
-   DASHBOARD CONTENT
-   ============================================ */
+/* Dashboard Content */
 .dashboard-content {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 2rem;
 }
 
-/* ============================================
-   MÉTRICAS RÁPIDAS (COLORES SEMÁNTICOS)
-   ============================================ */
+/* Metrics Grid */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
 }
 
-.metric-card {
+.stat-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-borde);
+  padding: 1.35rem;
+  box-shadow: var(--sombra-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-md);
+}
+
+.stat-top {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1.5rem;
-  background: var(--color-blanco);
-  border-radius: 12px;
-  border-left: 4px solid;
-  box-shadow: 0 4px 12px rgba(0, 51, 102, 0.08);
-  transition: all 0.3s;
+  justify-content: space-between;
 }
 
-.metric-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 51, 102, 0.12);
-}
-
-/* COLORES SEMÁNTICOS PARA MÉTRICAS */
-.metric-card.metric-primary {
-  border-left-color: #003366; /* Azul Marino - Tu marca */
-}
-
-.metric-card.metric-success {
-  border-left-color: #28a745; /* Verde - Positivo */
-}
-
-.metric-card.metric-info {
-  border-left-color: #17a2b8; /* Cian - Información */
-}
-
-.metric-card.metric-warning {
-  border-left-color: #C7B47C; /* Dorado - Tu marca */
-}
-
-.metric-icon {
+.stat-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  flex-shrink: 0;
 }
 
-.metric-primary .metric-icon {
-  background: linear-gradient(135deg, rgba(0, 51, 102, 0.1), rgba(0, 51, 102, 0.15));
-  color: #003366;
-}
-
-.metric-success .metric-icon {
-  background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(40, 167, 69, 0.15));
-  color: #28a745;
-}
-
-.metric-info .metric-icon {
-  background: linear-gradient(135deg, rgba(23, 162, 184, 0.1), rgba(23, 162, 184, 0.15));
-  color: #17a2b8;
-}
-
-.metric-warning .metric-icon {
-  background: linear-gradient(135deg, rgba(199, 180, 124, 0.1), rgba(199, 180, 124, 0.15));
-  color: #C7B47C;
-}
-
-.metric-data {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.metric-value {
+.stat-value {
   font-size: 2rem;
   font-weight: 700;
-  color: var(--color-azul-marino);
-  line-height: 1;
-}
-
-.metric-label {
   color: var(--color-texto-principal);
-  opacity: 0.8;
-  font-size: 0.9rem;
-  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-/* ============================================
-   SECCIONES (PALETA MARCA)
-   ============================================ */
+.stat-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  margin-top: 0.25rem;
+}
+
+/* Section Common */
 .section {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-.section-header {
+.section-heading {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid var(--color-borde);
 }
 
-.section-title {
+.heading-title {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  color: var(--color-azul-marino);
+  gap: 0.65rem;
+  color: var(--color-primario);
 }
 
-.section-title h2 {
-  font-size: 1.5rem;
-  margin: 0;
+.heading-title h2 {
+  font-size: 1.35rem;
   font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
-.section-subtitle {
-  color: var(--color-texto-principal);
-  opacity: 0.7;
-  font-size: 0.95rem;
-  font-weight: 500;
+.heading-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-acento-dorado);
+  background: var(--color-acento-dorado-light);
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
 }
 
-/* ============================================
-   GRIDS DE GRÁFICAS
-   ============================================ */
-.charts-grid {
+/* Charts Grids */
+.charts-grid-3 {
   display: grid;
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
 }
 
 .charts-grid-2 {
-  grid-template-columns: repeat(2, 1fr);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
 }
 
-.charts-grid-3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-/* ============================================
-   CARDS DE GRÁFICAS (PALETA MARCA)
-   ============================================ */
 .chart-card {
-  background: var(--color-blanco);
-  border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 51, 102, 0.08);
-  border: 1px solid var(--color-borde);
-  transition: all 0.3s;
 }
 
-.chart-card:hover {
-  box-shadow: 0 8px 20px rgba(0, 51, 102, 0.12);
-  border-color: var(--color-azul-acento);
-}
-
-.chart-card.chart-full {
-  grid-column: 1 / -1;
-}
-
-.chart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-borde);
-}
-
-.chart-header h3 {
-  color: var(--color-azul-marino);
-  font-size: 1.15rem;
-  margin: 0;
-  font-weight: 600;
-}
-
-.chart-total {
-  color: var(--color-texto-principal);
-  opacity: 0.7;
-  font-size: 0.9rem;
-  font-weight: 500;
-  background: var(--color-fondo-principal);
-  padding: 0.4rem 0.8rem;
-  border-radius: 6px;
-}
-
-.chart-container {
+.chart-canvas-container {
   position: relative;
-  height: 280px;
+  height: 250px;
+  width: 100%;
 }
 
-.chart-container.chart-large {
-  height: 350px;
+.chart-canvas-container.chart-tall {
+  height: 320px;
 }
 
-/* ============================================
-   RESUMEN DETALLADO (PALETA MARCA)
-   ============================================ */
-.summary-grid {
+/* Summary Cards Grid */
+.summary-cards-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
 }
 
-.summary-card {
-  background: var(--color-blanco);
-  border-radius: 12px;
+.summary-table-card {
   padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 51, 102, 0.08);
+}
+
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.ranking-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--color-fondo-base);
   border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
 }
 
-.summary-card h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--color-azul-marino);
-  font-size: 1.1rem;
-  margin: 0 0 1.25rem 0;
-  font-weight: 600;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--color-borde);
-}
-
-/* TABLA DE RESUMEN */
-.summary-table {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.summary-row {
-  display: grid;
-  grid-template-columns: 1fr auto 150px;
-  align-items: center;
-  gap: 1rem;
-}
-
-.summary-label {
-  color: var(--color-texto-principal);
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.summary-value {
-  color: var(--color-azul-marino);
-  font-size: 1rem;
+.rank-index {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-primario-light);
+  color: var(--color-primario);
+  font-size: 0.75rem;
   font-weight: 700;
-  min-width: 40px;
-  text-align: right;
-}
-
-.summary-bar {
-  background: var(--color-fondo-principal);
-  border-radius: 6px;
-  height: 10px;
-  overflow: hidden;
-}
-
-.summary-bar-fill {
-  height: 100%;
-  border-radius: 6px;
-  transition: width 0.6s ease;
-}
-
-/* COLORES SEMÁNTICOS PARA ESTADOS */
-
-
-.summary-bar-fill.bar-completada {
-  background: linear-gradient(90deg, #28a745, #1e7e34);
-}
-
-.summary-bar-fill.bar-cancelada {
-  background: linear-gradient(90deg, #dc3545, #bd2130);
-}
-
-.summary-bar-fill.bar-info {
-  background: linear-gradient(90deg, #17a2b8, #117a8b);
-}
-
-/* LISTA DE RESUMEN */
-.summary-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.summary-list-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem;
-  background: var(--color-fondo-principal);
-  border-radius: 8px;
-  transition: all 0.3s;
-}
-
-.summary-list-item:hover {
-  background: linear-gradient(135deg, rgba(0, 51, 102, 0.05), rgba(0, 123, 255, 0.05));
-  transform: translateX(4px);
-}
-
-.summary-rank {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  background: var(--color-azul-marino);
-  color: var(--color-blanco);
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  flex-shrink: 0;
 }
 
-.summary-name {
+.rank-name {
   flex: 1;
-  color: var(--color-texto-principal);
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.summary-badge {
-  background: var(--color-dorado);
-  color: var(--color-blanco);
-  padding: 0.4rem 0.8rem;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-/* ============================================
-   NO HAY DATOS (PALETA MARCA)
-   ============================================ */
-.no-data-message {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 4rem 2rem;
-  background: var(--color-blanco);
-  border-radius: 12px;
-  border: 2px dashed var(--color-borde);
-  text-align: center;
-  gap: 1rem;
-}
-
-.no-data-message lucide-icon {
-  color: var(--color-borde);
-  opacity: 0.5;
-}
-
-.no-data-message h3 {
-  color: var(--color-azul-marino);
-  font-size: 1.35rem;
-  margin: 0;
+  font-size: 0.84375rem;
   font-weight: 600;
-}
-
-.no-data-message p {
   color: var(--color-texto-principal);
-  opacity: 0.7;
-  font-size: 1rem;
-  margin: 0;
 }
 
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-@media (max-width: 1400px) {
-  .charts-grid-3 {
-    grid-template-columns: repeat(2, 1fr);
-  }
+@keyframes spinIcon {
+  to { transform: rotate(360deg); }
 }
 
-@media (max-width: 1200px) {
-  .metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .summary-grid {
-    grid-template-columns: 1fr;
-  }
+.spinning {
+  animation: spinIcon 1s linear infinite;
 }
 
-@media (max-width: 992px) {
-  .charts-grid-2,
+@media (max-width: 1024px) {
   .charts-grid-3 {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 768px) {
-  .reportes-dashboard {
-    padding: 1rem;
-  }
-
-  .dashboard-header {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 1.5rem;
-  }
-
-  .header-content {
-    flex-direction: column;
-  }
-
-  .header-filters {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-  }
-
-  .filter-group select {
-    width: 100%;
-  }
-
-  .btn-refresh {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .metrics-grid {
+  .charts-grid-2, .summary-cards-grid {
     grid-template-columns: 1fr;
   }
-
-  .metric-card {
-    padding: 1rem;
-  }
-
-  .metric-value {
-    font-size: 1.75rem;
-  }
-
-  .section-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .summary-row {
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem;
-  }
-
-  .summary-bar {
-    grid-column: 1 / -1;
-    height: 8px;
-  }
-}
-
-@media (max-width: 480px) {
-  .header-text h1 {
-    font-size: 1.5rem;
-  }
-
-  .chart-card {
-    padding: 1rem;
-  }
-
-  .chart-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .chart-container {
-    height: 220px;
-  }
-}
-/* ============================================
-   COLORES PARA BARRAS DE PROGRESO DEL RESUMEN
-   ============================================ */
-.summary-bar-fill.bar-programada {
-  background: linear-gradient(90deg, #007BFF, #0056b3) !important;
-}
-
-.summary-bar-fill.bar-confirmada {
-  background: linear-gradient(90deg, #ffc107, #e0a800) !important;
-}
-
-.summary-bar-fill.bar-completada {
-  background: linear-gradient(90deg, #28a745, #1e7e34) !important;
-}
-
-.summary-bar-fill.bar-cancelada {
-  background: linear-gradient(90deg, #dc3545, #bd2130) !important;
-}
-
-.summary-bar-fill.bar-info {
-  background: linear-gradient(90deg, #17a2b8, #117a8b) !important;
 }

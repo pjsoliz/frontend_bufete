@@ -1,244 +1,157 @@
-<div class="detalle-container">
-  <!-- Loading -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Cargando cliente...</p>
-  </div>
+<div class="detalle-container fade-in">
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">Cargando expediente del cliente...</p>
+    </div>
+  }
 
-  <!-- Error -->
-  <div *ngIf="!loading && errorMessage" class="error-container">
-    <i-lucide name="alert-triangle" class="error-icon" [size]="64"></i-lucide>
-    <h2>{{ errorMessage }}</h2>
-    <button class="btn-primary" (click)="volver()">
-      <i-lucide name="arrow-left" [size]="18"></i-lucide>
-      Volver a Clientes
-    </button>
-  </div>
-
-  <!-- Detalle del Cliente -->
-  <div *ngIf="!loading && cliente" class="detalle-content">
-
-    <!-- Header -->
-    <div class="detalle-header">
-      <button class="btn-back" (click)="volver()">
-        <i-lucide name="arrow-left" [size]="18"></i-lucide>
-        Volver
+  @if (!loading && errorMessage) {
+    <div class="card error-container">
+      <div class="error-icon-box">
+        <i-lucide name="alert-triangle" [size]="40"></i-lucide>
+      </div>
+      <h2>{{ errorMessage }}</h2>
+      <button class="btn btn-primary" (click)="volver()">
+        <i-lucide name="arrow-left" [size]="16"></i-lucide>
+        <span>Volver a Clientes</span>
       </button>
+    </div>
+  }
 
-      <div class="header-main">
-        <div class="header-left">
-          <div class="cliente-avatar-large">
-            {{ getIniciales() }}
-          </div>
-          <div class="cliente-info-header">
-            <h1>{{ cliente.nombreCompleto }}</h1>
-            <div class="badges-row">
-              <span class="badge-plataforma" [ngClass]="getPlataformaClass(cliente.plataforma)">
-                <span class="plataforma-icon">{{ getPlataformaIcon(cliente.plataforma) }}</span>
-                {{ getPlataformaTexto(cliente.plataforma) }}
-              </span>
-              <span class="badge-id">
-                <i-lucide name="hash" [size]="14"></i-lucide>
-                ID: {{ getClienteIdCorto() }}
-              </span>
+  @if (!loading && cliente) {
+    <div class="detalle-content">
+      
+      <!-- Header Superior -->
+      <header class="detalle-header card card-glass">
+        <div class="header-nav">
+          <button class="btn btn-secondary btn-sm" (click)="volver()">
+            <i-lucide name="arrow-left" [size]="16"></i-lucide>
+            <span>Volver a Clientes</span>
+          </button>
+        </div>
+
+        <div class="header-main">
+          <div class="header-left">
+            <div class="cliente-avatar-large">
+              {{ getIniciales() }}
+            </div>
+            <div class="header-info">
+              <h1>{{ cliente.nombreCompleto }}</h1>
+              <div class="badges-row">
+                <span class="badge badge-secondary">
+                  {{ getPlataformaTexto(cliente.plataforma) }}
+                </span>
+                <span class="badge badge-neutral">
+                  <i-lucide name="hash" [size]="12"></i-lucide>
+                  <span>ID: {{ getClienteIdCorto() }}</span>
+                </span>
+              </div>
             </div>
           </div>
+
+          <div class="header-actions">
+            <button class="btn btn-secondary" (click)="editarCliente()">
+              <i-lucide name="edit" [size]="16"></i-lucide>
+              <span>Editar Datos</span>
+            </button>
+            <button class="btn btn-danger" (click)="eliminarCliente()">
+              <i-lucide name="trash-2" [size]="16"></i-lucide>
+              <span>Eliminar</span>
+            </button>
+          </div>
         </div>
+      </header>
 
-        <div class="header-right">
-          <button class="btn-action btn-edit" (click)="editarCliente()">
-            <i-lucide name="edit" [size]="18"></i-lucide>
-            Editar
-          </button>
-          <button class="btn-action btn-delete" (click)="eliminarCliente()">
-            <i-lucide name="trash-2" [size]="18"></i-lucide>
-            Eliminar
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Content Grid -->
-    <div class="content-grid">
-
-      <!-- Fila con 2 cards arriba -->
-      <div class="info-cards-row">
+      <!-- Grid de Información -->
+      <div class="detalle-grid">
         
         <!-- Información de Contacto -->
-        <div class="info-card">
-          <h2>
-            <i-lucide name="phone" [size]="20"></i-lucide>
-            Información de Contacto
-          </h2>
+        <div class="card detail-card">
+          <div class="card-header card-header-gold">
+            <div class="card-title-group">
+              <i-lucide name="phone" [size]="18"></i-lucide>
+              <h2 class="card-title">Canales de Contacto Directo</h2>
+            </div>
+          </div>
 
-          <div class="info-grid">
+          <div class="contact-rows">
             <!-- Teléfono -->
-            <div class="info-item">
-              <div class="info-label">
-                <i-lucide name="smartphone" [size]="16"></i-lucide>
-                Teléfono
+            <div class="contact-row">
+              <div class="contact-meta">
+                <span class="meta-label">Teléfono Móvil</span>
+                <strong class="meta-value">{{ formatearTelefono(cliente.telefono) }}</strong>
               </div>
-              <div class="info-value">
-                <span class="info-text">{{ formatearTelefono(cliente.telefono) }}</span>
-                <div class="info-actions">
-                  <button 
-                    class="btn-icon" 
-                    (click)="enviarWhatsApp()"
-                    title="Enviar WhatsApp">
-                    <i-lucide name="phone" [size]="16"></i-lucide>
-                  </button>
-                  <button 
-                    class="btn-icon" 
-                    (click)="copiarAlPortapapeles(cliente.telefono, 'Teléfono')"
-                    title="Copiar teléfono">
-                    <i-lucide name="file" [size]="16"></i-lucide>
-                  </button>
-                </div>
+              <div class="contact-actions">
+                <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarWhatsApp()" title="Abrir WhatsApp">
+                  <i-lucide name="phone" [size]="15"></i-lucide>
+                </button>
+                <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(cliente.telefono, 'Teléfono')" title="Copiar Teléfono">
+                  <i-lucide name="file" [size]="15"></i-lucide>
+                </button>
               </div>
             </div>
 
             <!-- Email -->
-            <div class="info-item" *ngIf="cliente.email">
-              <div class="info-label">
-                <i-lucide name="mail" [size]="16"></i-lucide>
-                Email
+            <div class="contact-row">
+              <div class="contact-meta">
+                <span class="meta-label">Correo Electrónico</span>
+                @if (cliente.email) {
+                  <strong class="meta-value">{{ cliente.email }}</strong>
+                } @else {
+                  <span class="text-muted">No registrado</span>
+                }
               </div>
-              <div class="info-value">
-                <span class="info-text">{{ cliente.email }}</span>
-                <div class="info-actions">
-                  <button 
-                    class="btn-icon" 
-                    (click)="enviarEmail()"
-                    title="Enviar email">
-                    <i-lucide name="mail" [size]="16"></i-lucide>
+              @if (cliente.email) {
+                <div class="contact-actions">
+                  <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarEmail()" title="Enviar Correo">
+                    <i-lucide name="mail" [size]="15"></i-lucide>
                   </button>
-                  <button 
-                    class="btn-icon" 
-                    (click)="copiarAlPortapapeles(cliente.email, 'Email')"
-                    title="Copiar email">
-                    <i-lucide name="file" [size]="16"></i-lucide>
+                  <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(cliente.email, 'Email')" title="Copiar Email">
+                    <i-lucide name="file" [size]="15"></i-lucide>
                   </button>
                 </div>
-              </div>
-            </div>
-
-            <!-- Sin Email -->
-            <div class="info-item" *ngIf="!cliente.email">
-              <div class="info-label">
-                <i-lucide name="mail" [size]="16"></i-lucide>
-                Email
-              </div>
-              <div class="info-value">
-                <span class="sin-dato">No proporcionado</span>
-              </div>
+              }
             </div>
           </div>
         </div>
 
         <!-- Información de Plataforma -->
-        <div class="info-card">
-          <h2>
-            <i-lucide name="smartphone" [size]="20"></i-lucide>
-            Información de Plataforma
-          </h2>
+        <div class="card detail-card">
+          <div class="card-header card-header-gold">
+            <div class="card-title-group">
+              <i-lucide name="globe" [size]="18"></i-lucide>
+              <h2 class="card-title">Origen & Plataforma</h2>
+            </div>
+          </div>
 
-          <div class="info-grid">
-            <!-- Plataforma -->
-            <div class="info-item">
-              <div class="info-label">
-                <i-lucide name="globe" [size]="16"></i-lucide>
-                Plataforma de Contacto
-              </div>
-              <div class="info-value">
-                <span class="badge-plataforma" [ngClass]="getPlataformaClass(cliente.plataforma)">
-                  <span class="plataforma-icon">{{ getPlataformaIcon(cliente.plataforma) }}</span>
-                  {{ getPlataformaTexto(cliente.plataforma) }}
-                </span>
-              </div>
+          <div class="metadata-list">
+            <div class="meta-row">
+              <span class="label">Canal de Registro</span>
+              <span class="badge badge-secondary">{{ getPlataformaTexto(cliente.plataforma) }}</span>
             </div>
 
-            <!-- ID en Plataforma -->
-            <div class="info-item" *ngIf="cliente.userIdPlataforma">
-              <div class="info-label">
-                <i-lucide name="hash" [size]="16"></i-lucide>
-                ID en {{ getPlataformaTexto(cliente.plataforma) }}
-              </div>
-              <div class="info-value">
-                <span class="info-text">{{ cliente.userIdPlataforma }}</span>
-                <button 
-                  class="btn-icon" 
-                  (click)="copiarAlPortapapeles(cliente.userIdPlataforma, 'ID de plataforma')"
-                  title="Copiar ID">
-                  <i-lucide name="file" [size]="16"></i-lucide>
-                </button>
-              </div>
+            <div class="meta-row">
+              <span class="label">ID en Plataforma</span>
+              <span class="value">{{ cliente.userIdPlataforma || 'Sin ID externo' }}</span>
             </div>
 
-            <!-- Sin ID -->
-            <div class="info-item" *ngIf="!cliente.userIdPlataforma">
-              <div class="info-label">
-                <i-lucide name="hash" [size]="16"></i-lucide>
-                ID en Plataforma
-              </div>
-              <div class="info-value">
-                <span class="sin-dato">No proporcionado</span>
-              </div>
+            <div class="meta-row">
+              <span class="label">Fecha de Registro</span>
+              <span class="value">{{ formatearFechaCorta(cliente.createdAt) }}</span>
             </div>
+
+            @if (cliente.updatedAt) {
+              <div class="meta-row">
+                <span class="label">Última Modificación</span>
+                <span class="value">{{ formatearFechaCorta(cliente.updatedAt) }}</span>
+              </div>
+            }
           </div>
         </div>
 
-      </div>
-
-      <!-- Card completa abajo -->
-      <div class="info-card">
-        <h2>
-          <i-lucide name="info" [size]="20"></i-lucide>
-          Información del Sistema
-        </h2>
-
-        <div class="info-grid">
-          <!-- ID Completo -->
-          <div class="info-item full-width">
-            <div class="info-label">
-              <i-lucide name="hash" [size]="16"></i-lucide>
-              ID del Cliente
-            </div>
-            <div class="info-value">
-              <span class="info-text id-completo">{{ cliente.id }}</span>
-              <button 
-                class="btn-icon" 
-                (click)="copiarAlPortapapeles(cliente.id, 'ID del cliente')"
-                title="Copiar ID">
-                <i-lucide name="file" [size]="16"></i-lucide>
-              </button>
-            </div>
-          </div>
-
-          <!-- Fecha de Creación -->
-          <div class="info-item">
-            <div class="info-label">
-              <i-lucide name="calendar" [size]="16"></i-lucide>
-              Fecha de Registro
-            </div>
-            <div class="info-value">
-              <span class="info-text">{{ formatearFechaCorta(cliente.createdAt) }}</span>
-            </div>
-          </div>
-
-          <!-- Última Actualización -->
-          <div class="info-item" *ngIf="cliente.updatedAt">
-            <div class="info-label">
-              <i-lucide name="calendar" [size]="16"></i-lucide>
-              Última Actualización
-            </div>
-            <div class="info-value">
-              <span class="info-text">{{ formatearFechaCorta(cliente.updatedAt) }}</span>
-            </div>
-          </div>
-        </div>
       </div>
 
     </div>
-
-  </div>
+  }
 </div>
