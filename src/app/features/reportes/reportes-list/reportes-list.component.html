@@ -35,15 +35,15 @@
         </select>
       </div>
 
-      <button class="btn btn-primary btn-sm" (click)="cargarDatos()" [disabled]="loading">
-        <i-lucide name="refresh-cw" [size]="14" [class.spinning]="loading"></i-lucide>
+      <button class="btn btn-primary btn-sm" (click)="cargarDatos()" [disabled]="loading()">
+        <i-lucide name="refresh-cw" [size]="14" [class.spinning]="loading()"></i-lucide>
         <span>Actualizar</span>
       </button>
     </div>
   </header>
 
   <!-- Loading State -->
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Calculando analíticas y agregaciones del bufete...</p>

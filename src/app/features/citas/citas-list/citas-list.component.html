@@ -32,8 +32,8 @@
             id="busqueda-citas"
             type="text" 
             placeholder="Escriba para filtrar..." 
-            [(ngModel)]="filtroBusqueda"
-            (input)="onFiltroChange()"
+            [ngModel]="filtroBusqueda()"
+            (ngModelChange)="onFiltroBusquedaChange($event)"
             class="form-control"
           />
         </div>
@@ -45,7 +45,7 @@
           <i-lucide name="filter" [size]="14"></i-lucide>
           <span>Estado de Cita</span>
         </label>
-        <select id="estado-citas" class="form-control" [(ngModel)]="filtroEstado" (change)="onFiltroChange()">
+        <select id="estado-citas" class="form-control" [ngModel]="filtroEstado()" (ngModelChange)="onFiltroEstadoChange($event)">
           <option value="todos">Todos los estados</option>
           <option value="pendiente">Pendiente</option>
           <option value="confirmada">Confirmada</option>
@@ -60,7 +60,7 @@
           <i-lucide name="calendar" [size]="14"></i-lucide>
           <span>Fecha Programada</span>
         </label>
-        <input id="fecha-citas" type="date" class="form-control" [(ngModel)]="filtroFecha" (change)="onFiltroChange()">
+        <input id="fecha-citas" type="date" class="form-control" [ngModel]="filtroFecha()" (ngModelChange)="onFiltroFechaChange($event)">
       </div>
 
       <!-- Urgencia -->
@@ -69,7 +69,7 @@
           <i-lucide name="alert-triangle" [size]="14"></i-lucide>
           <span>Nivel de Urgencia</span>
         </label>
-        <select id="urgencia-citas" class="form-control" [(ngModel)]="filtroUrgencia" (change)="onFiltroChange()">
+        <select id="urgencia-citas" class="form-control" [ngModel]="filtroUrgencia()" (ngModelChange)="onFiltroUrgenciaChange($event)">
           <option value="todos">Todas las urgencias</option>
           <option value="alta">Alta</option>
           <option value="media">Media</option>
@@ -80,7 +80,7 @@
   </section>
 
   <!-- Estado de Carga -->
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando citas jurídicas...</p>
@@ -90,12 +90,12 @@
       <!-- Barra de Metadatos -->
       <div class="citas-toolbar">
         <div class="results-counter">
-          Mostrando <strong>{{ citasFiltradas.length }}</strong> de <strong>{{ citas.length }}</strong> citas registradas
+          Mostrando <strong>{{ citasFiltradas().length }}</strong> de <strong>{{ citas().length }}</strong> citas registradas
         </div>
       </div>
 
       <!-- Estado Vacío -->
-      @if (citasFiltradas.length === 0) {
+      @if (citasFiltradas().length === 0) {
         <div class="card empty-state-card">
           <div class="empty-icon-box">
             <i-lucide name="calendar" [size]="48"></i-lucide>
@@ -125,7 +125,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (cita of citasFiltradas; track cita.id) {
+                @for (cita of citasFiltradas(); track cita.id) {
                   <tr class="cita-row" 
                       [class.cita-hoy]="esCitaDeHoy(cita.fecha)"
                       [class.cita-proxima]="!esCitaDeHoy(cita.fecha) && esCitaProxima(cita.fecha, cita.hora)"

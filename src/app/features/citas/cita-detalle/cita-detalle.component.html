@@ -1,6 +1,6 @@
 <div class="detalle-container fade-in">
   <!-- Loading -->
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando expediente de la cita...</p>
@@ -8,18 +8,18 @@
   }
 
   <!-- Error -->
-  @if (!loading && errorMessage) {
+  @if (!loading() && errorMessage()) {
     <div class="card error-container">
       <div class="error-icon-box">
         <i-lucide name="alert-triangle" [size]="40"></i-lucide>
       </div>
-      <h2>{{ errorMessage }}</h2>
+      <h2>{{ errorMessage() }}</h2>
       <button class="btn btn-primary" (click)="volver()">Volver al Listado</button>
     </div>
   }
 
   <!-- Detalle de la Cita -->
-  @if (!loading && cita) {
+  @if (!loading() && cita(); as c) {
     <div class="detalle-content">
       
       <!-- Header Superior -->
@@ -37,16 +37,16 @@
               <i-lucide name="calendar" [size]="32"></i-lucide>
             </div>
             <div class="header-info">
-              <h1>{{ cita.descripcion || 'Cita de Consulta Jurídica' }}</h1>
+              <h1>{{ c.descripcion || 'Cita de Consulta Jurídica' }}</h1>
               <div class="badges-row">
                 <span class="badge badge-secondary">
-                  {{ cita.tipoCita ? cita.tipoCita.nombre : 'Consulta General' }}
+                  {{ c.tipoCita ? c.tipoCita.nombre : 'Consulta General' }}
                 </span>
-                <span class="badge" [ngClass]="getEstadoClass(cita.estado)">
+                <span class="badge" [ngClass]="getEstadoClass(c.estado)">
                   <span class="badge-dot"></span>
-                  {{ getEstadoTexto(cita.estado) }}
+                  {{ getEstadoTexto(c.estado) }}
                 </span>
-                @if (cita.urgencia === 'alta') {
+                @if (c.urgencia === 'alta') {
                   <span class="badge badge-danger">
                     <i-lucide name="alert-triangle" [size]="12"></i-lucide>
                     <span>URGENTE</span>
@@ -63,14 +63,14 @@
           </div>
 
           <div class="header-actions">
-            @if (cita.estado === 'pendiente') {
+            @if (c.estado === 'pendiente') {
               <button class="btn btn-success" (click)="confirmarCita()" title="Confirmar Cita">
                 <i-lucide name="check" [size]="16"></i-lucide>
                 <span>Confirmar</span>
               </button>
             }
 
-            @if (cita.estado !== 'completada' && cita.estado !== 'cancelada') {
+            @if (c.estado !== 'completada' && c.estado !== 'cancelada') {
               <button class="btn btn-primary" (click)="completarCita()" title="Marcar como Completada">
                 <i-lucide name="check-circle" [size]="16"></i-lucide>
                 <span>Completar</span>
@@ -112,7 +112,7 @@
                 </div>
                 <div class="pill-meta">
                   <span class="meta-label">Fecha Hábil</span>
-                  <strong class="meta-value">{{ formatearFecha(cita.fecha) }}</strong>
+                  <strong class="meta-value">{{ formatearFecha(c.fecha) }}</strong>
                 </div>
               </div>
 
@@ -122,12 +122,12 @@
                 </div>
                 <div class="pill-meta">
                   <span class="meta-label">Hora de Atención</span>
-                  <strong class="meta-value">{{ formatearHora(cita.hora) }}</strong>
+                  <strong class="meta-value">{{ formatearHora(c.hora) }}</strong>
                 </div>
               </div>
             </div>
 
-            @if (esPasada() && cita.estado !== 'completada' && cita.estado !== 'cancelada') {
+            @if (esPasada() && c.estado !== 'completada' && c.estado !== 'cancelada') {
               <div class="alert alert-warning" style="margin-top: 1rem;">
                 <i-lucide name="alert-triangle" [size]="16"></i-lucide>
                 <span>Esta cita ya venció en calendario. Por favor actualice o cierre el expediente.</span>
@@ -151,18 +151,18 @@
                 </div>
                 <div class="party-info">
                   <span class="party-role">Cliente / Representado</span>
-                  <strong class="party-name">{{ cita.cliente ? cita.cliente.nombreCompleto : 'Cliente no especificado' }}</strong>
+                  <strong class="party-name">{{ c.cliente ? c.cliente.nombreCompleto : 'Cliente no especificado' }}</strong>
                 </div>
               </div>
 
-              @if (cita.abogado) {
+              @if (c.abogado) {
                 <div class="party-box">
                   <div class="party-avatar party-avatar-lawyer">
                     <i-lucide name="briefcase" [size]="20"></i-lucide>
                   </div>
                   <div class="party-info">
                     <span class="party-role">Abogado Asignado</span>
-                    <strong class="party-name">{{ cita.abogado.nombreCompleto }}</strong>
+                    <strong class="party-name">{{ c.abogado.nombreCompleto }}</strong>
                   </div>
                 </div>
               }
@@ -178,7 +178,7 @@
                   <h2 class="card-title">Anotaciones del Expediente</h2>
                 </div>
               </div>
-              <p class="notes-body">{{ cita.notasAdicionales }}</p>
+              <p class="notes-body">{{ c.notasAdicionales }}</p>
             </div>
           }
 
@@ -194,18 +194,18 @@
             </div>
             
             <div class="status-big-badge">
-              <div class="status-icon-ring" [ngClass]="getEstadoClass(cita.estado)">
-                @if (cita.estado === 'pendiente') {
+              <div class="status-icon-ring" [ngClass]="getEstadoClass(c.estado)">
+                @if (c.estado === 'pendiente') {
                   <i-lucide name="clock" [size]="38"></i-lucide>
                 }
-                @if (cita.estado === 'confirmada' || cita.estado === 'completada') {
+                @if (c.estado === 'confirmada' || c.estado === 'completada') {
                   <i-lucide name="check" [size]="38"></i-lucide>
                 }
-                @if (cita.estado === 'cancelada') {
+                @if (c.estado === 'cancelada') {
                   <i-lucide name="x-circle" [size]="38"></i-lucide>
                 }
               </div>
-              <div class="status-text">{{ getEstadoTexto(cita.estado) }}</div>
+              <div class="status-text">{{ getEstadoTexto(c.estado) }}</div>
             </div>
           </div>
 
@@ -218,22 +218,22 @@
             <div class="metadata-list">
               <div class="meta-row">
                 <span class="label">Área de Derecho</span>
-                <span class="value">{{ cita.areaDerecho ? cita.areaDerecho.nombre : 'General' }}</span>
+                <span class="value">{{ c.areaDerecho ? c.areaDerecho.nombre : 'General' }}</span>
               </div>
 
-              @if (cita.tipoCaso) {
+              @if (c.tipoCaso) {
                 <div class="meta-row">
                   <span class="label">Tipo de Caso</span>
-                  <span class="value">{{ cita.tipoCaso.nombre }}</span>
+                  <span class="value">{{ c.tipoCaso.nombre }}</span>
                 </div>
               }
 
               <div class="meta-row">
                 <span class="label">Urgencia</span>
                 <span class="value">
-                  @if (cita.urgencia === 'alta') {
+                  @if (c.urgencia === 'alta') {
                     <span class="badge badge-danger">Alta</span>
-                  } @else if (cita.urgencia === 'media') {
+                  } @else if (c.urgencia === 'media') {
                     <span class="badge badge-warning">Media</span>
                   } @else {
                     <span class="badge badge-success">Baja</span>
@@ -243,7 +243,7 @@
 
               <div class="meta-row">
                 <span class="label">Canal de Registro</span>
-                <span class="value">{{ cita.origen === 'chatbot' ? 'Chatbot' : cita.origen === 'panel_web' ? 'Panel Web' : 'Presencial' }}</span>
+                <span class="value">{{ c.origen === 'chatbot' ? 'Chatbot' : c.origen === 'panel_web' ? 'Panel Web' : 'Presencial' }}</span>
               </div>
             </div>
           </div>

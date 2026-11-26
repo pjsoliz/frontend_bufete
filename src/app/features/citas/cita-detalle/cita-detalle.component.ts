@@ -1,243 +1,165 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { AppIconsModule } from '../../../shared/icons';
 
+const ESTADO_CLASES: Record<string, string> = {
+  pendiente: 'estado-pendiente',
+  confirmada: 'estado-confirmada',
+  completada: 'estado-completada',
+  cancelada: 'estado-cancelada'
+};
+
+const ESTADO_TEXTOS: Record<string, string> = {
+  pendiente: 'Pendiente',
+  confirmada: 'Confirmada',
+  completada: 'Completada',
+  cancelada: 'Cancelada'
+};
+
+const TIPO_CLASES: Record<string, string> = {
+  consulta: 'tipo-consulta',
+  audiencia: 'tipo-audiencia',
+  reunion: 'tipo-reunion',
+  firma: 'tipo-firma',
+  otro: 'tipo-otro'
+};
+
+const TIPO_TEXTOS: Record<string, string> = {
+  consulta: 'Consulta',
+  audiencia: 'Audiencia',
+  reunion: 'Reunión',
+  firma: 'Firma de Documentos',
+  otro: 'Otro'
+};
+
 @Component({
   standalone: true,
   selector: 'app-cita-detalle',
   imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './cita-detalle.component.html',
-  styleUrls: ['./cita-detalle.component.css']
+  styleUrls: ['./cita-detalle.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CitaDetalleComponent implements OnInit {
   private route = inject(ActivatedRoute);
-  public router = inject(Router);
+  readonly router = inject(Router);
   private citasService = inject(CitasService);
-  private cdr = inject(ChangeDetectorRef);
   private swal = inject(SwalService);
 
-  cita: Cita | null = null;
-  loading = true;
-  errorMessage = '';
+  readonly cita = signal<Cita | null>(null);
+  readonly loading = signal(true);
+  readonly errorMessage = signal('');
+
+  readonly esPasada = computed(() => {
+    const c = this.cita();
+    if (!c) return false;
+    const fechaCita = new Date(c.fecha);
+    const [horas, minutos] = c.hora.split(':');
+    fechaCita.setHours(parseInt(horas), parseInt(minutos), 0, 0);
+    return fechaCita < new Date();
+  });
+
+  readonly esHoy = computed(() => {
+    const c = this.cita();
+    if (!c) return false;
+    return new Date().toDateString() === new Date(c.fecha).toDateString();
+  });
+
+  readonly tieneNotas = computed(() => {
+    const notas = this.cita()?.notasAdicionales;
+    return !!(notas && notas.trim() !== '');
+  });
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.cargarCita(id);
-    }
+    if (id) this.cargarCita(id);
   }
 
   cargarCita(id: string): void {
-    this.loading = true;
-    this.errorMessage = '';
-    
+    this.loading.set(true);
+    this.errorMessage.set('');
     this.citasService.getCitaById(id).subscribe({
       next: (cita) => {
-        if (cita) {
-          this.cita = cita;
-        } else {
-          this.errorMessage = 'Cita no encontrada';
-        }
-        this.loading = false;
-        
-        setTimeout(() => {
-          this.cdr.detectChanges();
-        }, 0);
+        this.cita.set(cita ?? null);
+        if (!cita) this.errorMessage.set('Cita no encontrada');
+        this.loading.set(false);
       },
-      error: (error) => {
-        console.error('Error al cargar cita:', error);
-        this.errorMessage = 'Error al cargar la cita';
-        this.loading = false;
-        
-        setTimeout(() => {
-          this.cdr.detectChanges();
-        }, 0);
-      }
+      error: () => { this.errorMessage.set('Error al cargar la cita'); this.loading.set(false); }
     });
   }
 
-  volver(): void {
-    this.router.navigate(['/citas']);
-  }
+  volver(): void { this.router.navigate(['/citas']); }
 
   editarCita(): void {
-    if (this.cita) {
-      this.router.navigate(['/citas/editar', this.cita.id]);
-    }
+    const c = this.cita();
+    if (c) this.router.navigate(['/citas/editar', c.id]);
   }
 
   eliminarCita(): void {
-    if (!this.cita) return;
-    this.swal.confirmDelete(
-      '¿Cancelar cita?',
-      'Esta acción no se puede deshacer.'
-    ).then(confirmado => {
-      if (confirmado) {
-        this.citasService.deleteCita(this.cita!.id).subscribe({
-          next: () => {
-            this.swal.toast('Cita cancelada exitosamente');
-            this.router.navigate(['/citas']);
-          },
-          error: (error) => {
-            console.error('Error al cancelar cita:', error);
-            this.swal.error('Error', 'No se pudo cancelar la cita');
-          }
-        });
-      }
-    });
+    const c = this.cita();
+    if (!c) return;
+    this.swal.confirmDelete('¿Cancelar cita?', 'Esta acción no se puede deshacer.')
+      .then(confirmado => {
+        if (confirmado) {
+          this.citasService.deleteCita(c.id).subscribe({
+            next: () => { this.swal.toast('Cita cancelada exitosamente'); this.router.navigate(['/citas']); },
+            error: () => this.swal.error('Error', 'No se pudo cancelar la cita')
+          });
+        }
+      });
   }
 
   confirmarCita(): void {
-    if (!this.cita) return;
-    this.citasService.confirmarCita(this.cita.id).subscribe({
-      next: (citaActualizada) => {
-        this.cita = citaActualizada;
-        setTimeout(() => this.cdr.detectChanges(), 0);
-        this.swal.toast('Cita confirmada exitosamente');
-      },
-      error: (error) => {
-        console.error('Error al confirmar cita:', error);
-        this.swal.error('Error', 'No se pudo confirmar la cita');
-      }
+    const c = this.cita();
+    if (!c) return;
+    this.citasService.confirmarCita(c.id).subscribe({
+      next: (actualizada) => { this.cita.set(actualizada); this.swal.toast('Cita confirmada exitosamente'); },
+      error: () => this.swal.error('Error', 'No se pudo confirmar la cita')
     });
   }
 
   cancelarCita(): void {
-    if (!this.cita) return;
-    this.swal.confirm(
-      '¿Cancelar cita?',
-      '¿Está seguro de cancelar esta cita?'
-    ).then(confirmado => {
-      if (confirmado) {
-        this.citasService.cancelarCita(this.cita!.id).subscribe({
-          next: (citaActualizada) => {
-            this.cita = citaActualizada;
-            setTimeout(() => this.cdr.detectChanges(), 0);
-            this.swal.toast('Cita cancelada');
-          },
-          error: (error) => {
-            console.error('Error al cancelar cita:', error);
-            this.swal.error('Error', 'No se pudo cancelar la cita');
-          }
-        });
-      }
-    });
+    const c = this.cita();
+    if (!c) return;
+    this.swal.confirm('¿Cancelar cita?', '¿Está seguro de cancelar esta cita?')
+      .then(confirmado => {
+        if (confirmado) {
+          this.citasService.cancelarCita(c.id).subscribe({
+            next: (actualizada) => { this.cita.set(actualizada); this.swal.toast('Cita cancelada'); },
+            error: () => this.swal.error('Error', 'No se pudo cancelar la cita')
+          });
+        }
+      });
   }
 
   completarCita(): void {
-    if (!this.cita) return;
-    this.swal.confirm(
-      '¿Marcar como completada?',
-      'La cita se marcará como finalizada.'
-    ).then(confirmado => {
-      if (confirmado) {
-        this.citasService.completarCita(this.cita!.id).subscribe({
-          next: (citaActualizada) => {
-            this.cita = citaActualizada;
-            setTimeout(() => this.cdr.detectChanges(), 0);
-            this.swal.toast('Cita completada');
-          },
-          error: (error) => {
-            console.error('Error al completar cita:', error);
-            this.swal.error('Error', 'No se pudo completar la cita');
-          }
-        });
-      }
-    });
+    const c = this.cita();
+    if (!c) return;
+    this.swal.confirm('¿Marcar como completada?', 'La cita se marcará como finalizada.')
+      .then(confirmado => {
+        if (confirmado) {
+          this.citasService.completarCita(c.id).subscribe({
+            next: (actualizada) => { this.cita.set(actualizada); this.swal.toast('Cita completada'); },
+            error: () => this.swal.error('Error', 'No se pudo completar la cita')
+          });
+        }
+      });
   }
 
-  tieneUbicacion(): boolean {
-    return false;
-  }
-
-  tieneDescripcion(): boolean {
-    return false;
-  }
-
-  tieneNotas(): boolean {
-    return !!(this.cita?.notasAdicionales && this.cita.notasAdicionales.trim() !== '');
-  }
-
-  getEstadoClass(estado: string): string {
-    const classes: any = {
-      'pendiente': 'estado-pendiente',
-      'confirmada': 'estado-confirmada',
-      'completada': 'estado-completada',
-      'cancelada': 'estado-cancelada'
-    };
-    return classes[estado] || '';
-  }
-
-  getEstadoTexto(estado: string): string {
-    const textos: any = {
-      'pendiente': 'Pendiente',
-      'confirmada': 'Confirmada',
-      'completada': 'Completada',
-      'cancelada': 'Cancelada'
-    };
-    return textos[estado] || estado;
-  }
-
-  getTipoClass(tipo: string): string {
-    const classes: any = {
-      'consulta': 'tipo-consulta',
-      'audiencia': 'tipo-audiencia',
-      'reunion': 'tipo-reunion',
-      'firma': 'tipo-firma',
-      'otro': 'tipo-otro'
-    };
-    return classes[tipo] || '';
-  }
-
-  getTipoTexto(tipo: string): string {
-    const textos: any = {
-      'consulta': 'Consulta',
-      'audiencia': 'Audiencia',
-      'reunion': 'Reunión',
-      'firma': 'Firma de Documentos',
-      'otro': 'Otro'
-    };
-    return textos[tipo] || tipo;
-  }
+  getEstadoClass(estado: string): string { return ESTADO_CLASES[estado] ?? ''; }
+  getEstadoTexto(estado: string): string { return ESTADO_TEXTOS[estado] ?? estado; }
+  getTipoClass(tipo: string): string { return TIPO_CLASES[tipo] ?? ''; }
+  getTipoTexto(tipo: string): string { return TIPO_TEXTOS[tipo] ?? tipo; }
 
   formatearFecha(fecha: Date | string): string {
-    let fechaObj: Date;
-    
-    if (typeof fecha === 'string') {
-      const [year, month, day] = fecha.split('-').map(Number);
-      fechaObj = new Date(year, month - 1, day);
-    } else {
-      fechaObj = new Date(fecha);
-    }
-    
-    return fechaObj.toLocaleDateString('es-ES', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    const fechaObj = typeof fecha === 'string'
+      ? (() => { const [y, m, d] = fecha.split('-').map(Number); return new Date(y, m - 1, d); })()
+      : new Date(fecha);
+    return fechaObj.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   }
 
-  formatearHora(hora: string): string {
-    return hora;
-  }
-
-  esPasada(): boolean {
-    if (!this.cita) return false;
-    const ahora = new Date();
-    const fechaCita = new Date(this.cita.fecha);
-    const [horas, minutos] = this.cita.hora.split(':');
-    fechaCita.setHours(parseInt(horas), parseInt(minutos), 0, 0);
-    return fechaCita < ahora;
-  }
-
-  esHoy(): boolean {
-    if (!this.cita) return false;
-    const hoy = new Date();
-    const fechaCita = new Date(this.cita.fecha);
-    return hoy.toDateString() === fechaCita.toDateString();
-  }
+  formatearHora(hora: string): string { return hora; }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -6,158 +6,130 @@ import { AuthService } from '../../core/services/auth.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
 import { AppIconsModule } from '../../shared/icons';
 
+interface PerfilForm { nombreCompleto: string; email: string; }
+interface SeguridadForm { passwordActual: string; passwordNuevo: string; passwordConfirmar: string; }
+interface CurrentUser { id?: string; nombreCompleto?: string; email?: string; rol?: string; [key: string]: unknown; }
+
 @Component({
   standalone: true,
   selector: 'app-configuracion',
   imports: [CommonModule, FormsModule, RouterModule, AppIconsModule],
   templateUrl: './configuracion.component.html',
-  styleUrls: ['./configuracion.component.css']
+  styleUrls: ['./configuracion.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ConfiguracionComponent implements OnInit {
   private authService = inject(AuthService);
   private usuariosService = inject(UsuariosService);
 
-  currentUser: any = null;
-  
-  // Modales
-  mostrarModalPerfil = false;
-  mostrarModalSeguridad = false;
-  
-  // Formulario de Perfil
-  perfilForm = {
-    nombreCompleto: '',
-    email: ''
-  };
-  
-  // Formulario de Seguridad
-  seguridadForm = {
-    passwordActual: '',
-    passwordNuevo: '',
-    passwordConfirmar: ''
-  };
-  
-  loading = false;
-  errorMessage = '';
-  successMessage = '';
+  readonly currentUser = signal<CurrentUser | null>(null);
+  readonly mostrarModalPerfil = signal(false);
+  readonly mostrarModalSeguridad = signal(false);
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
-  ngOnInit(): void {
-    this.cargarUsuarioActual();
-  }
+  readonly perfilForm = signal<PerfilForm>({ nombreCompleto: '', email: '' });
+  readonly seguridadForm = signal<SeguridadForm>({ passwordActual: '', passwordNuevo: '', passwordConfirmar: '' });
+
+  ngOnInit(): void { this.cargarUsuarioActual(); }
 
   cargarUsuarioActual(): void {
-    this.currentUser = this.authService.getUser();
-    if (this.currentUser) {
-      this.perfilForm.nombreCompleto = this.currentUser.nombreCompleto || '';
-      this.perfilForm.email = this.currentUser.email || '';
+    const user = this.authService.getUser() as CurrentUser | null;
+    this.currentUser.set(user);
+    if (user) {
+      this.perfilForm.set({ nombreCompleto: user.nombreCompleto ?? '', email: user.email ?? '' });
     }
   }
 
-  // ===== PERFIL DE USUARIO =====
   editarPerfil(): void {
-    this.mostrarModalPerfil = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.mostrarModalPerfil.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
   }
 
   cerrarModalPerfil(): void {
-    this.mostrarModalPerfil = false;
-    this.cargarUsuarioActual(); // Recargar datos originales
+    this.mostrarModalPerfil.set(false);
+    this.cargarUsuarioActual();
   }
 
   guardarPerfil(): void {
-    if (!this.perfilForm.nombreCompleto || !this.perfilForm.email) {
-      this.errorMessage = 'Todos los campos son obligatorios';
+    const form = this.perfilForm();
+    if (!form.nombreCompleto || !form.email) {
+      this.errorMessage.set('Todos los campos son obligatorios');
       return;
     }
-
-    this.loading = true;
-    this.errorMessage = '';
-
+    this.loading.set(true);
+    this.errorMessage.set('');
     const userId = this.authService.getUserId();
-    
+
     this.usuariosService.updateUsuario(userId!, {
-      nombreCompleto: this.perfilForm.nombreCompleto,
-      email: this.perfilForm.email
+      nombreCompleto: form.nombreCompleto,
+      email: form.email
     }).subscribe({
       next: (response) => {
-        // Actualizar usuario en localStorage
-        const updatedUser = { ...this.currentUser, ...response };
+        const updatedUser = { ...this.currentUser(), ...(response as object) };
         localStorage.setItem('user', JSON.stringify(updatedUser));
-        
-        this.currentUser = updatedUser;
-        this.successMessage = 'Perfil actualizado exitosamente';
-        this.loading = false;
-        
-        setTimeout(() => {
-          this.cerrarModalPerfil();
-        }, 1500);
+        this.currentUser.set(updatedUser as CurrentUser);
+        this.successMessage.set('Perfil actualizado exitosamente');
+        this.loading.set(false);
+        setTimeout(() => this.cerrarModalPerfil(), 1500);
       },
-      error: (error) => {
-        console.error('Error al actualizar perfil:', error);
-        this.errorMessage = 'Error al actualizar el perfil. Intenta de nuevo.';
-        this.loading = false;
+      error: () => {
+        this.errorMessage.set('Error al actualizar el perfil. Intenta de nuevo.');
+        this.loading.set(false);
       }
     });
   }
 
-  // ===== SEGURIDAD =====
   cambiarContrasena(): void {
-    this.mostrarModalSeguridad = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-    this.seguridadForm = {
-      passwordActual: '',
-      passwordNuevo: '',
-      passwordConfirmar: ''
-    };
+    this.mostrarModalSeguridad.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.seguridadForm.set({ passwordActual: '', passwordNuevo: '', passwordConfirmar: '' });
   }
 
   cerrarModalSeguridad(): void {
-    this.mostrarModalSeguridad = false;
-    this.seguridadForm = {
-      passwordActual: '',
-      passwordNuevo: '',
-      passwordConfirmar: ''
-    };
+    this.mostrarModalSeguridad.set(false);
+    this.seguridadForm.set({ passwordActual: '', passwordNuevo: '', passwordConfirmar: '' });
   }
 
   guardarContrasena(): void {
-    if (!this.seguridadForm.passwordActual || !this.seguridadForm.passwordNuevo || !this.seguridadForm.passwordConfirmar) {
-      this.errorMessage = 'Todos los campos son obligatorios';
+    const form = this.seguridadForm();
+    if (!form.passwordActual || !form.passwordNuevo || !form.passwordConfirmar) {
+      this.errorMessage.set('Todos los campos son obligatorios');
       return;
     }
-
-    if (this.seguridadForm.passwordNuevo.length < 6) {
-      this.errorMessage = 'La nueva contraseña debe tener al menos 6 caracteres';
+    if (form.passwordNuevo.length < 6) {
+      this.errorMessage.set('La nueva contraseña debe tener al menos 6 caracteres');
       return;
     }
-
-    if (this.seguridadForm.passwordNuevo !== this.seguridadForm.passwordConfirmar) {
-      this.errorMessage = 'Las contraseñas nuevas no coinciden';
+    if (form.passwordNuevo !== form.passwordConfirmar) {
+      this.errorMessage.set('Las contraseñas nuevas no coinciden');
       return;
     }
-
-    this.loading = true;
-    this.errorMessage = '';
-
+    this.loading.set(true);
+    this.errorMessage.set('');
     const userId = this.authService.getUserId();
-    
-    this.usuariosService.updateUsuario(userId!, {
-      password: this.seguridadForm.passwordNuevo
-    }).subscribe({
+
+    this.usuariosService.updateUsuario(userId!, { password: form.passwordNuevo }).subscribe({
       next: () => {
-        this.successMessage = 'Contraseña actualizada exitosamente';
-        this.loading = false;
-        
-        setTimeout(() => {
-          this.cerrarModalSeguridad();
-        }, 1500);
+        this.successMessage.set('Contraseña actualizada exitosamente');
+        this.loading.set(false);
+        setTimeout(() => this.cerrarModalSeguridad(), 1500);
       },
-      error: (error) => {
-        console.error('Error al cambiar contraseña:', error);
-        this.errorMessage = 'Error al cambiar la contraseña. Verifica que la contraseña actual sea correcta.';
-        this.loading = false;
+      error: () => {
+        this.errorMessage.set('Error al cambiar la contraseña. Verifica que la contraseña actual sea correcta.');
+        this.loading.set(false);
       }
     });
+  }
+
+  onPerfilFieldChange(field: keyof PerfilForm, value: string): void {
+    this.perfilForm.update(f => ({ ...f, [field]: value }));
+  }
+
+  onSeguridadFieldChange(field: keyof SeguridadForm, value: string): void {
+    this.seguridadForm.update(f => ({ ...f, [field]: value }));
   }
 }

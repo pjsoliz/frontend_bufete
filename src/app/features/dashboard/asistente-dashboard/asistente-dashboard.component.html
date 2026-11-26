@@ -8,12 +8,12 @@
     <p>Gestión de expedientes, registro de citas y atención a clientes</p>
   </header>
 
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando datos del despacho...</p>
     </div>
-  } @else if (stats) {
+  } @else if (stats(); as s) {
     <div class="dashboard-content">
       <div class="stats-grid">
         <div class="stat-card blue card-interactive">
@@ -21,7 +21,7 @@
             <i-lucide name="folder-open" [size]="26"></i-lucide>
           </div>
           <div class="stat-info">
-            <h3>{{ stats.total_casos || 0 }}</h3>
+            <h3>{{ s.total_casos || 0 }}</h3>
             <p>Casos Totales</p>
           </div>
         </div>
@@ -31,7 +31,7 @@
             <i-lucide name="calendar" [size]="26"></i-lucide>
           </div>
           <div class="stat-info">
-            <h3>{{ stats.citas_hoy || 0 }}</h3>
+            <h3>{{ s.citas_hoy || 0 }}</h3>
             <p>Citas Hoy</p>
           </div>
         </div>
@@ -41,7 +41,7 @@
             <i-lucide name="users" [size]="26"></i-lucide>
           </div>
           <div class="stat-info">
-            <h3>{{ stats.total_clientes || 0 }}</h3>
+            <h3>{{ s.total_clientes || 0 }}</h3>
             <p>Clientes Registrados</p>
           </div>
         </div>

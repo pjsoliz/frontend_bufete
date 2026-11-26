@@ -7,16 +7,16 @@
     </button>
     <div class="header-titles">
       <div class="header-badge">
-        <i-lucide [name]="isEditMode ? 'edit-2' : 'plus'" [size]="14"></i-lucide>
+        <i-lucide [name]="isEditMode() ? 'edit-2' : 'plus'" [size]="14"></i-lucide>
         <span>Expediente de Citas</span>
       </div>
-      <h1>{{ isEditMode ? 'Editar Cita Judicial' : 'Agendar Nueva Cita' }}</h1>
-      <p>{{ isEditMode ? 'Actualice la información y términos de la cita programada' : 'Complete los campos obligatorios para registrar una nueva audiencia o consulta legal' }}</p>
+      <h1>{{ isEditMode() ? 'Editar Cita Judicial' : 'Agendar Nueva Cita' }}</h1>
+      <p>{{ isEditMode() ? 'Actualice la información y términos de la cita programada' : 'Complete los campos obligatorios para registrar una nueva audiencia o consulta legal' }}</p>
     </div>
   </header>
 
   <!-- Estado de Carga -->
-  @if (loading && !citaForm.value.clienteId) {
+  @if (loading() && !citaForm.value.clienteId) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando datos del formulario...</p>
@@ -26,10 +26,10 @@
   <!-- Formulario -->
   <form [formGroup]="citaForm" (ngSubmit)="onSubmit()" class="cita-form">
     
-    @if (errorMessage) {
+    @if (errorMessage()) {
       <div class="alert alert-danger">
         <i-lucide name="alert-triangle" [size]="18"></i-lucide>
-        <span>{{ errorMessage }}</span>
+        <span>{{ errorMessage() }}</span>
       </div>
     }
 
@@ -52,7 +52,7 @@
           <select id="clienteId" formControlName="clienteId" class="form-control"
             [class.is-invalid]="citaForm.get('clienteId')?.invalid && citaForm.get('clienteId')?.touched">
             <option value="">Seleccione un cliente registrado</option>
-            @for (cliente of clientes; track cliente.id) {
+            @for (cliente of clientes(); track cliente.id) {
               <option [value]="cliente.id">{{ cliente.nombreCompleto }}</option>
             }
           </select>
@@ -73,7 +73,7 @@
           <select id="abogadoId" formControlName="abogadoId" class="form-control"
             [class.is-invalid]="citaForm.get('abogadoId')?.invalid && citaForm.get('abogadoId')?.touched">
             <option value="">Seleccione un abogado</option>
-            @for (abogado of abogados; track abogado.id) {
+            @for (abogado of abogados(); track abogado.id) {
               <option [value]="abogado.id">{{ abogado.nombre }}</option>
             }
           </select>
@@ -106,7 +106,7 @@
           <select id="areaDerechoId" formControlName="areaDerechoId" class="form-control"
             [class.is-invalid]="citaForm.get('areaDerechoId')?.invalid && citaForm.get('areaDerechoId')?.touched">
             <option value="">Seleccione el área</option>
-            @for (area of areasderecho; track area.id) {
+            @for (area of areasderecho(); track area.id) {
               <option [value]="area.id">{{ area.nombre }}</option>
             }
           </select>
@@ -127,7 +127,7 @@
           <select id="tipoCasoId" formControlName="tipoCasoId" class="form-control"
             [class.is-invalid]="citaForm.get('tipoCasoId')?.invalid && citaForm.get('tipoCasoId')?.touched">
             <option value="">Seleccione el tipo de caso</option>
-            @for (tipoCaso of tiposCaso; track tipoCaso.id) {
+            @for (tipoCaso of tiposCaso(); track tipoCaso.id) {
               <option [value]="tipoCaso.id">{{ tipoCaso.nombre }}</option>
             }
           </select>
@@ -265,16 +265,16 @@
 
     <!-- Acciones Finales -->
     <div class="form-actions-bar">
-      <button type="button" class="btn btn-secondary btn-lg" (click)="cancelar()" [disabled]="loading">
+      <button type="button" class="btn btn-secondary btn-lg" (click)="cancelar()" [disabled]="loading()">
         <span>Cancelar</span>
       </button>
-      <button type="submit" class="btn btn-primary btn-lg" [disabled]="citaForm.invalid || loading">
-        @if (loading) {
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="citaForm.invalid || loading()">
+        @if (loading()) {
           <div class="spinner spinner-sm"></div>
           <span>Guardando cita...</span>
         } @else {
           <i-lucide name="check" [size]="18"></i-lucide>
-          <span>{{ isEditMode ? 'Guardar Cambios' : 'Confirmar & Agendar Cita' }}</span>
+          <span>{{ isEditMode() ? 'Guardar Cambios' : 'Confirmar & Agendar Cita' }}</span>
         }
       </button>
     </div>

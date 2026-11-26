@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -6,79 +6,92 @@ import { ClientesService, Cliente } from '../../../core/services/clientes.servic
 import { SwalService } from '../../../core/services/swal.service';
 import { AppIconsModule } from '../../../shared/icons';
 
+type Plataforma = 'whatsapp' | 'telegram' | 'panel_web';
+
+interface ClienteStats {
+  total: number;
+  whatsapp: number;
+  telegram: number;
+  panel_web: number;
+}
+
+const PLATAFORMA_TEXTOS: Record<string, string> = {
+  whatsapp: 'WhatsApp',
+  telegram: 'Telegram',
+  panel_web: 'Panel Web'
+};
+
+const PLATAFORMA_CLASES: Record<string, string> = {
+  whatsapp: 'badge-whatsapp',
+  telegram: 'badge-telegram',
+  panel_web: 'badge-panel'
+};
+
 @Component({
   standalone: true,
   selector: 'app-clientes-list',
   imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
   templateUrl: './clientes-list.component.html',
-  styleUrls: ['./clientes-list.component.css']
+  styleUrls: ['./clientes-list.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ClientesListComponent implements OnInit {
   private clientesService = inject(ClientesService);
   private router = inject(Router);
   private swal = inject(SwalService);
 
-  clientes: Cliente[] = [];
-  clientesFiltrados: Cliente[] = [];
-  loading = true;
+  readonly clientes = signal<Cliente[]>([]);
+  readonly loading = signal(true);
+  readonly filtroBusqueda = signal('');
+  readonly filtroPlatforma = signal('todos');
 
-  // Filtros
-  filtroBusqueda: string = '';
-  filtroPlatforma: string = 'todos';
+  readonly stats = computed<ClienteStats>(() => {
+    const list = this.clientes();
+    return {
+      total: list.length,
+      whatsapp: list.filter(c => c.plataforma === 'whatsapp').length,
+      telegram: list.filter(c => c.plataforma === 'telegram').length,
+      panel_web: list.filter(c => c.plataforma === 'panel_web').length
+    };
+  });
 
-  // Estadísticas
-  stats = {
-    total: 0,
-    whatsapp: 0,
-    telegram: 0,
-    panel_web: 0
-  };
+  readonly clientesFiltrados = computed(() => {
+    const busqueda = this.filtroBusqueda().toLowerCase().trim();
+    const plataforma = this.filtroPlatforma();
+    return this.clientes().filter(c => {
+      const cumplePlataforma = plataforma === 'todos' || c.plataforma === plataforma;
+      const cumpleBusqueda = !busqueda ||
+        c.nombreCompleto.toLowerCase().includes(busqueda) ||
+        c.telefono.includes(busqueda) ||
+        (c.email?.toLowerCase().includes(busqueda) ?? false);
+      return cumplePlataforma && cumpleBusqueda;
+    });
+  });
 
   ngOnInit(): void {
     this.cargarClientes();
   }
 
   cargarClientes(): void {
-    this.loading = true;
+    this.loading.set(true);
     this.clientesService.getClientes().subscribe({
       next: (data) => {
-        this.clientes = data;
-        this.clientesFiltrados = data;
-        this.calcularEstadisticas();
-        this.aplicarFiltros();
-        this.loading = false;
+        this.clientes.set(data);
+        this.loading.set(false);
       },
-      error: (error) => {
-        console.error('Error al cargar clientes:', error);
-        this.loading = false;
+      error: () => {
+        this.loading.set(false);
         this.swal.error('Error de carga', 'Verifica la conexión con el servidor.');
       }
     });
   }
 
-  calcularEstadisticas(): void {
-    this.stats.total = this.clientes.length;
-    this.stats.whatsapp = this.clientes.filter(c => c.plataforma === 'whatsapp').length;
-    this.stats.telegram = this.clientes.filter(c => c.plataforma === 'telegram').length;
-    this.stats.panel_web = this.clientes.filter(c => c.plataforma === 'panel_web').length;
+  onFiltroBusquedaChange(value: string): void {
+    this.filtroBusqueda.set(value);
   }
 
-  aplicarFiltros(): void {
-    this.clientesFiltrados = this.clientes.filter(cliente => {
-      const cumplePlataforma = this.filtroPlatforma === 'todos' || 
-                               cliente.plataforma === this.filtroPlatforma;
-
-      const cumpleBusqueda = !this.filtroBusqueda ||
-        cliente.nombreCompleto.toLowerCase().includes(this.filtroBusqueda.toLowerCase()) ||
-        cliente.telefono.includes(this.filtroBusqueda) ||
-        (cliente.email && cliente.email.toLowerCase().includes(this.filtroBusqueda.toLowerCase()));
-
-      return cumplePlataforma && cumpleBusqueda;
-    });
-  }
-
-  onFiltroChange(): void {
-    this.aplicarFiltros();
+  onFiltroPlatformaChange(value: string): void {
+    this.filtroPlatforma.set(value);
   }
 
   nuevoCliente(): void {
@@ -96,7 +109,7 @@ export class ClientesListComponent implements OnInit {
 
   eliminarCliente(id: string, event: Event): void {
     event.stopPropagation();
-    const cliente = this.clientes.find(c => c.id === id);
+    const cliente = this.clientes().find(c => c.id === id);
     this.swal.confirmDelete(
       '¿Eliminar cliente?',
       `Se eliminará a "${cliente?.nombreCompleto}" permanentemente.`
@@ -107,8 +120,7 @@ export class ClientesListComponent implements OnInit {
             this.swal.toast('Cliente eliminado exitosamente');
             this.cargarClientes();
           },
-          error: (error) => {
-            console.error('Error al eliminar cliente:', error);
+          error: () => {
             this.swal.error('Error', 'No se pudo eliminar. Puede que tenga citas asociadas.');
           }
         });
@@ -116,48 +128,22 @@ export class ClientesListComponent implements OnInit {
     });
   }
 
-  getPlataformaIcon(plataforma?: string): string {
-    const iconos: any = {
-      'whatsapp': '📱',
-      'telegram': '✈️',
-      'panel_web': '💻'
-    };
-    return iconos[plataforma || ''] || '👤';
-  }
-
   getPlataformaTexto(plataforma?: string): string {
-    const textos: any = {
-      'whatsapp': 'WhatsApp',
-      'telegram': 'Telegram',
-      'panel_web': 'Panel Web'
-    };
-    return textos[plataforma || ''] || 'Desconocido';
+    return PLATAFORMA_TEXTOS[plataforma ?? ''] ?? 'Desconocido';
   }
 
   getPlataformaClass(plataforma?: string): string {
-    const clases: any = {
-      'whatsapp': 'badge-whatsapp',
-      'telegram': 'badge-telegram',
-      'panel_web': 'badge-panel'
-    };
-    return clases[plataforma || ''] || 'badge-default';
+    return PLATAFORMA_CLASES[plataforma ?? ''] ?? 'badge-default';
   }
 
   formatearFecha(fecha?: Date): string {
     if (!fecha) return '-';
-    
-    const fechaObj = new Date(fecha);
-    return fechaObj.toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+    return new Date(fecha).toLocaleDateString('es-ES', {
+      year: 'numeric', month: 'short', day: 'numeric'
     });
   }
 
   formatearTelefono(telefono: string): string {
-    if (telefono.length === 8) {
-      return `${telefono.slice(0, 4)}-${telefono.slice(4)}`;
-    }
-    return telefono;
+    return telefono.length === 8 ? `${telefono.slice(0, 4)}-${telefono.slice(4)}` : telefono;
   }
 }

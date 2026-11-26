@@ -1,22 +1,22 @@
 <div class="detalle-container fade-in">
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando perfil del usuario...</p>
     </div>
   }
 
-  @if (!loading && errorMessage) {
+  @if (!loading() && errorMessage()) {
     <div class="card error-container">
       <div class="error-icon-box">
         <i-lucide name="alert-triangle" [size]="40"></i-lucide>
       </div>
-      <h2>{{ errorMessage }}</h2>
+      <h2>{{ errorMessage() }}</h2>
       <button class="btn btn-primary" (click)="volver()">Volver a Usuarios</button>
     </div>
   }
 
-  @if (!loading && usuario) {
+  @if (!loading() && usuario(); as u) {
     <div class="detalle-content">
       
       <!-- Header Superior -->
@@ -31,15 +31,15 @@
         <div class="header-main">
           <div class="header-left">
             <div class="usuario-avatar-large">
-              <i-lucide [name]="getRolIconName(usuario.rol)" [size]="34"></i-lucide>
+              <i-lucide [name]="getRolIconName(u.rol)" [size]="34"></i-lucide>
             </div>
             <div class="header-info">
-              <h1>{{ usuario.nombreCompleto }}</h1>
+              <h1>{{ u.nombreCompleto }}</h1>
               <div class="badges-row">
                 <span class="badge badge-primary">
-                  {{ getRolTexto(usuario.rol) }}
+                  {{ getRolTexto(u.rol) }}
                 </span>
-                @if (usuario.activo) {
+                @if (u.activo) {
                   <span class="badge badge-success">
                     <span class="badge-dot"></span>
                     <span>Activo</span>
@@ -56,8 +56,8 @@
 
           <div class="header-actions">
             <button class="btn btn-secondary" (click)="cambiarEstado()">
-              <i-lucide [name]="usuario.activo ? 'pause-circle' : 'play-circle'" [size]="16"></i-lucide>
-              <span>{{ usuario.activo ? 'Suspender Cuenta' : 'Activar Cuenta' }}</span>
+              <i-lucide [name]="u.activo ? 'pause-circle' : 'play-circle'" [size]="16"></i-lucide>
+              <span>{{ u.activo ? 'Suspender Cuenta' : 'Activar Cuenta' }}</span>
             </button>
             <button class="btn btn-secondary" (click)="editarUsuario()">
               <i-lucide name="pencil" [size]="16"></i-lucide>
@@ -88,17 +88,17 @@
             <div class="metadata-list">
               <div class="meta-row">
                 <span class="label">Correo Electrónico</span>
-                <strong class="value">{{ usuario.email }}</strong>
+                <strong class="value">{{ u.email }}</strong>
               </div>
 
               <div class="meta-row">
                 <span class="label">Fecha de Alta</span>
-                <span class="value">{{ usuario.createdAt ? formatearFecha(usuario.createdAt) : 'No registrada' }}</span>
+                <span class="value">{{ u.createdAt ? formatearFecha(u.createdAt) : 'No registrada' }}</span>
               </div>
 
               <div class="meta-row">
                 <span class="label">Último Inicio de Sesión</span>
-                <span class="value">{{ usuario.ultimoAcceso ? formatearFecha(usuario.ultimoAcceso) : 'Sin accesos registrados' }}</span>
+                <span class="value">{{ u.ultimoAcceso ? formatearFecha(u.ultimoAcceso) : 'Sin accesos registrados' }}</span>
               </div>
             </div>
           </div>
@@ -113,7 +113,7 @@
             </div>
 
             <div class="permisos-list">
-              @if (usuario.rol === 'admin') {
+              @if (u.rol === 'admin') {
                 <div class="permiso-item">
                   <div class="check-icon">
                     <i-lucide name="check-circle" [size]="16"></i-lucide>
@@ -157,11 +157,11 @@
 
             <div class="role-showcase">
               <div class="role-icon-box">
-                <i-lucide [name]="getRolIconName(usuario.rol)" [size]="40"></i-lucide>
+                <i-lucide [name]="getRolIconName(u.rol)" [size]="40"></i-lucide>
               </div>
-              <h3>{{ getRolTexto(usuario.rol) }}</h3>
+              <h3>{{ getRolTexto(u.rol) }}</h3>
               <p class="role-desc">
-                @if (usuario.rol === 'admin') {
+                @if (u.rol === 'admin') {
                   Cuenta de administración con nivel de acceso directivo sobre la plataforma Genesis Integrales.
                 } @else {
                   Cuenta operativa para la asistencia legal y la fluidez del flujo de citas con clientes.

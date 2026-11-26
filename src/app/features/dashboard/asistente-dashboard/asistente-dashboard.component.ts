@@ -1,21 +1,25 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { ApiService } from '../../../core/services/api.services';
 import { AppIconsModule } from '../../../shared/icons';
+
+interface DashboardStats {
+  total_casos: number;
+  citas_hoy: number;
+  total_clientes: number;
+}
 
 @Component({
   standalone: true,
   selector: 'app-asistente-dashboard',
   imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './asistente-dashboard.component.html',
-  styleUrls: ['./asistente-dashboard.component.css']
+  styleUrls: ['./asistente-dashboard.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AsistenteDashboardComponent implements OnInit {
-  private apiService = inject(ApiService);
-
-  stats: any = null;
-  loading = true;
+  readonly stats = signal<DashboardStats | null>(null);
+  readonly loading = signal(true);
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -23,12 +27,12 @@ export class AsistenteDashboardComponent implements OnInit {
 
   cargarDatos(): void {
     setTimeout(() => {
-      this.stats = {
+      this.stats.set({
         total_casos: 128,
         citas_hoy: 8,
         total_clientes: 95
-      };
-      this.loading = false;
+      });
+      this.loading.set(false);
     }, 1000);
   }
 }

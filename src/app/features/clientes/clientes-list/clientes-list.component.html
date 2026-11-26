@@ -31,8 +31,8 @@
             id="busqueda-clientes"
             type="text"
             placeholder="Escriba para filtrar clientes..."
-            [(ngModel)]="filtroBusqueda"
-            (input)="onFiltroChange()"
+            [ngModel]="filtroBusqueda()"
+            (ngModelChange)="onFiltroBusquedaChange($event)"
             class="form-control"
           />
         </div>
@@ -43,7 +43,7 @@
           <i-lucide name="filter" [size]="14"></i-lucide>
           <span>Canal de Ingreso</span>
         </label>
-        <select id="plataforma-clientes" class="form-control" [(ngModel)]="filtroPlatforma" (change)="onFiltroChange()">
+        <select id="plataforma-clientes" class="form-control" [ngModel]="filtroPlatforma()" (ngModelChange)="onFiltroPlatformaChange($event)">
           <option value="todos">Todos los canales</option>
           <option value="telegram">Telegram</option>
           <option value="panel_web">Panel Web</option>
@@ -53,7 +53,7 @@
   </section>
 
   <!-- Loading State -->
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando directorio de clientes...</p>
@@ -63,12 +63,12 @@
       <!-- Toolbar -->
       <div class="clientes-toolbar">
         <span class="results-counter">
-          Mostrando <strong>{{ clientesFiltrados.length }}</strong> de <strong>{{ clientes.length }}</strong> clientes
+          Mostrando <strong>{{ clientesFiltrados().length }}</strong> de <strong>{{ clientes().length }}</strong> clientes
         </span>
       </div>
 
       <!-- Estado Vacío -->
-      @if (clientesFiltrados.length === 0) {
+      @if (clientesFiltrados().length === 0) {
         <div class="card empty-state-card">
           <div class="empty-icon-box">
             <i-lucide name="users" [size]="48"></i-lucide>
@@ -96,7 +96,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (cliente of clientesFiltrados; track cliente.id) {
+                @for (cliente of clientesFiltrados(); track cliente.id) {
                   <tr class="cliente-row" (click)="verDetalle(cliente.id)">
                     
                     <!-- Cliente con Avatar Apple -->

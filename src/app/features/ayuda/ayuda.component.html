@@ -19,7 +19,7 @@
       </div>
       
       <div class="faq-list">
-        @for (faq of faqs; track faq.pregunta) {
+        @for (faq of faqs(); track faq.pregunta) {
           <div class="faq-item">
             <div class="faq-question">
               <i-lucide name="help-circle" [size]="16" class="faq-icon"></i-lucide>

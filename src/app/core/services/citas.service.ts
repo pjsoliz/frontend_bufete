@@ -66,13 +66,13 @@ export interface CitaCreate {
   clienteId: string;
   abogadoId: string;
   areaDerechoId: string;
-  tipoCitaId: string;
+  tipoCitaId?: string;
   tipoCasoId: string;
-  oficinaId: string;
+  oficinaId?: string;
   descripcion?: string;
   notasAdicionales?: string;
   urgencia: 'alta' | 'media' | 'baja';
-  origen: 'chatbot' | 'panel_web' | 'presencial';
+  origen?: 'chatbot' | 'panel_web' | 'presencial';
   telefonoContacto?: string;
 }
 

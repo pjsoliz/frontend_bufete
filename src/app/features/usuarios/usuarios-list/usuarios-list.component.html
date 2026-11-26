@@ -65,7 +65,7 @@
   </section>
 
   <!-- Loading State -->
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando personal del sistema...</p>
@@ -75,12 +75,12 @@
       <!-- Toolbar -->
       <div class="usuarios-toolbar">
         <span class="results-counter">
-          Mostrando <strong>{{ usuariosFiltrados.length }}</strong> de <strong>{{ usuarios.length }}</strong> usuarios
+          Mostrando <strong>{{ usuariosFiltrados().length }}</strong> de <strong>{{ usuarios.length }}</strong> usuarios
         </span>
       </div>
 
       <!-- Estado Vacío -->
-      @if (usuariosFiltrados.length === 0) {
+      @if (usuariosFiltrados().length === 0) {
         <div class="card empty-state-card">
           <div class="empty-icon-box">
             <i-lucide name="users" [size]="48"></i-lucide>
@@ -108,7 +108,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (usuario of usuariosFiltrados; track usuario.id) {
+                @for (usuario of usuariosFiltrados(); track usuario.id) {
                   <tr class="usuario-row" (click)="verDetalle(usuario.id)">
                     
                     <!-- Usuario con Avatar -->

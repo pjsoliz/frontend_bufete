@@ -2,12 +2,12 @@
   <app-navbar (sidebarToggle)="toggleSidebar()"></app-navbar>
   
   <div class="layout-container">
-    <app-sidebar [isCollapsed]="sidebarCollapsed"></app-sidebar>
+    <app-sidebar [isCollapsed]="sidebarCollapsed()"></app-sidebar>
     
     <!-- Overlay para móviles -->
     <div 
       class="sidebar-overlay" 
-      [class.active]="!sidebarCollapsed" 
+      [class.active]="!sidebarCollapsed()" 
       (click)="toggleSidebar()">
     </div>
     

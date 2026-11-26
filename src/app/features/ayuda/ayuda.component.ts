@@ -1,17 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AppIconsModule } from '../../shared/icons';
+
+interface Faq {
+  pregunta: string;
+  respuesta: string;
+}
 
 @Component({
   standalone: true,
   selector: 'app-ayuda',
   imports: [CommonModule, RouterModule, AppIconsModule],
   templateUrl: './ayuda.component.html',
-  styleUrls: ['./ayuda.component.css']
+  styleUrls: ['./ayuda.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AyudaComponent {
-  faqs = [
+  readonly faqs = signal<Faq[]>([
     {
       pregunta: '¿Cómo crear una nueva cita?',
       respuesta: 'Ve a la sección "Citas" en el menú lateral y haz clic en el botón "Nueva Cita". Completa el formulario con la información del cliente, selecciona el abogado, área de derecho y confirma la cita.'
@@ -36,7 +42,7 @@ export class AyudaComponent {
       pregunta: '¿Qué hacer si olvido mi contraseña?',
       respuesta: 'En la pantalla de login, haz clic en "¿Olvidaste tu contraseña?". Ingresa tu email y recibirás instrucciones para restablecerla.'
     }
-  ];
+  ]);
 
   contactarSoporte(): void {
     window.location.href = 'mailto:soporte@genesis.com';

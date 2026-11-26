@@ -1,7 +1,7 @@
 <div class="dashboard-admin fade-in">
 
   <!-- Estado de Carga -->
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando panel jurídico y métricas operativas...</p>
@@ -31,7 +31,7 @@
 
     <!-- Métricas Operativas Clave (Apple Tactile Stat Cards) -->
     <section class="estadisticas-grid">
-      @for (stat of estadisticas; track stat.titulo) {
+      @for (stat of estadisticas(); track stat.titulo) {
         <div class="stat-card card-interactive" [attr.data-color]="stat.color">
           <div class="stat-top">
             <div class="stat-icon-wrapper">
@@ -71,14 +71,14 @@
           </div>
 
           <div class="chart-container">
-            @if (citasPorMes.length > 0) {
+            @if (citasPorMes().length > 0) {
               <div class="apple-bar-chart">
-                @for (item of citasPorMes; track item.mes) {
+                @for (item of citasPorMes(); track item.mes) {
                   <div class="bar-slot">
                     <div class="bar-value-bubble">{{ item.citas }}</div>
                     <div class="bar-track">
                       <div class="bar-pillar" 
-                           [style.height.%]="(item.citas / getMaxCitas()) * 100">
+                           [style.height.%]="(item.citas / maxCitas()) * 100">
                       </div>
                     </div>
                     <div class="bar-caption">{{ item.mes }}</div>
@@ -106,12 +106,12 @@
                 <span class="card-subtitle">Desglose de estados de atención</span>
               </div>
             </div>
-            <span class="badge badge-primary">Total: {{ getCitasTotal() }}</span>
+            <span class="badge badge-primary">Total: {{ citasTotal() }}</span>
           </div>
 
-          @if (getCitasTotal() > 0) {
+          @if (citasTotal() > 0) {
             <div class="estado-progress-list">
-              @for (estado of citasPorEstado; track estado.tipo) {
+              @for (estado of citasPorEstado(); track estado.tipo) {
                 <div class="estado-row">
                   <div class="estado-info">
                     <span class="estado-dot" [style.background]="estado.color"></span>
@@ -157,9 +157,9 @@
             </button>
           </div>
 
-          @if (actividadesRecientes.length > 0) {
+          @if (actividadesRecientes().length > 0) {
             <div class="activity-timeline">
-              @for (actividad of actividadesRecientes; track actividad.id) {
+              @for (actividad of actividadesRecientes(); track actividad.id) {
                 <div class="timeline-entry">
                   <div class="entry-icon-badge" [attr.data-color]="actividad.color">
                     <i-lucide [name]="getActivityIcon(actividad.tipo)" [size]="16"></i-lucide>
@@ -203,9 +203,9 @@
             </button>
           </div>
 
-          @if (citasProximas.length > 0) {
+          @if (citasProximas().length > 0) {
             <div class="agenda-items">
-              @for (cita of citasProximas; track cita.id) {
+              @for (cita of citasProximas(); track cita.id) {
                 <div class="agenda-item card-interactive" 
                      (click)="verCita(cita.id)"
                      [class.is-today]="esHoy(cita.fecha)">
@@ -298,7 +298,7 @@
                 <span class="role-name">Cuerpo de Abogados</span>
                 <span class="role-detail">Titulares y asociados</span>
               </div>
-              <span class="badge badge-primary">{{ totalAbogados }} activos</span>
+              <span class="badge badge-primary">{{ totalAbogados() }} activos</span>
             </div>
 
             <div class="team-row">
@@ -309,7 +309,7 @@
                 <span class="role-name">Asistentes Legales</span>
                 <span class="role-detail">Gestión documental</span>
               </div>
-              <span class="badge badge-secondary">{{ totalAsistentes }} activos</span>
+              <span class="badge badge-secondary">{{ totalAsistentes() }} activos</span>
             </div>
 
             <div class="team-row">
@@ -320,7 +320,7 @@
                 <span class="role-name">Administradores</span>
                 <span class="role-detail">Control del sistema</span>
               </div>
-              <span class="badge badge-neutral">{{ totalAdmins }} activos</span>
+              <span class="badge badge-neutral">{{ totalAdmins() }} activos</span>
             </div>
           </div>
         </div>

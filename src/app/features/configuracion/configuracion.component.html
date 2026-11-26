@@ -42,7 +42,7 @@
 </div>
 
 <!-- MODAL: Editar Perfil -->
-@if (mostrarModalPerfil) {
+@if (mostrarModalPerfil()) {
   <div class="modal-backdrop fade-in" (click)="cerrarModalPerfil()">
     <div class="modal-card scale-in" (click)="$event.stopPropagation()">
       <div class="modal-head">
@@ -56,16 +56,16 @@
       </div>
 
       <div class="modal-body">
-        @if (errorMessage) {
+        @if (errorMessage()) {
           <div class="alert alert-danger">
             <i-lucide name="alert-circle" [size]="16"></i-lucide>
-            <span>{{ errorMessage }}</span>
+            <span>{{ errorMessage() }}</span>
           </div>
         }
-        @if (successMessage) {
+        @if (successMessage()) {
           <div class="alert alert-success">
             <i-lucide name="check-circle" [size]="16"></i-lucide>
-            <span>{{ successMessage }}</span>
+            <span>{{ successMessage() }}</span>
           </div>
         }
 
@@ -77,10 +77,11 @@
           <input 
             id="perfil-nombre"
             type="text" 
-            [(ngModel)]="perfilForm.nombreCompleto"
+            [ngModel]="perfilForm().nombreCompleto"
+            (ngModelChange)="onPerfilFieldChange('nombreCompleto', $event)"
             placeholder="Ej: Lic. Juan Pérez García"
             class="form-control"
-            [disabled]="loading"
+            [disabled]="loading()"
           />
         </div>
 
@@ -92,20 +93,21 @@
           <input 
             id="perfil-email"
             type="email" 
-            [(ngModel)]="perfilForm.email"
+            [ngModel]="perfilForm().email"
+            (ngModelChange)="onPerfilFieldChange('email', $event)"
             placeholder="juan.perez@genesis.com"
             class="form-control"
-            [disabled]="loading"
+            [disabled]="loading()"
           />
         </div>
       </div>
 
       <div class="modal-actions">
-        <button class="btn btn-secondary" (click)="cerrarModalPerfil()" [disabled]="loading">
+        <button class="btn btn-secondary" (click)="cerrarModalPerfil()" [disabled]="loading()">
           Cancelar
         </button>
-        <button class="btn btn-primary" (click)="guardarPerfil()" [disabled]="loading">
-          @if (loading) {
+        <button class="btn btn-primary" (click)="guardarPerfil()" [disabled]="loading()">
+          @if (loading()) {
             <div class="spinner spinner-sm"></div>
             <span>Guardando...</span>
           } @else {
@@ -118,7 +120,7 @@
 }
 
 <!-- MODAL: Cambiar Contraseña -->
-@if (mostrarModalSeguridad) {
+@if (mostrarModalSeguridad()) {
   <div class="modal-backdrop fade-in" (click)="cerrarModalSeguridad()">
     <div class="modal-card scale-in" (click)="$event.stopPropagation()">
       <div class="modal-head">
@@ -132,16 +134,16 @@
       </div>
 
       <div class="modal-body">
-        @if (errorMessage) {
+        @if (errorMessage()) {
           <div class="alert alert-danger">
             <i-lucide name="alert-circle" [size]="16"></i-lucide>
-            <span>{{ errorMessage }}</span>
+            <span>{{ errorMessage() }}</span>
           </div>
         }
-        @if (successMessage) {
+        @if (successMessage()) {
           <div class="alert alert-success">
             <i-lucide name="check-circle" [size]="16"></i-lucide>
-            <span>{{ successMessage }}</span>
+            <span>{{ successMessage() }}</span>
           </div>
         }
 
@@ -153,10 +155,11 @@
           <input 
             id="pwd-actual"
             type="password" 
-            [(ngModel)]="seguridadForm.passwordActual"
+            [ngModel]="seguridadForm().passwordActual"
+            (ngModelChange)="onSeguridadFieldChange('passwordActual', $event)"
             placeholder="Ingrese su clave actual"
             class="form-control"
-            [disabled]="loading"
+            [disabled]="loading()"
           />
         </div>
 
@@ -168,10 +171,11 @@
           <input 
             id="pwd-nuevo"
             type="password" 
-            [(ngModel)]="seguridadForm.passwordNuevo"
+            [ngModel]="seguridadForm().passwordNuevo"
+            (ngModelChange)="onSeguridadFieldChange('passwordNuevo', $event)"
             placeholder="Mínimo 6 caracteres"
             class="form-control"
-            [disabled]="loading"
+            [disabled]="loading()"
           />
         </div>
 
@@ -183,31 +187,32 @@
           <input 
             id="pwd-confirm"
             type="password" 
-            [(ngModel)]="seguridadForm.passwordConfirmar"
+            [ngModel]="seguridadForm().passwordConfirmar"
+            (ngModelChange)="onSeguridadFieldChange('passwordConfirmar', $event)"
             placeholder="Repita la nueva contraseña"
             class="form-control"
-            [disabled]="loading"
+            [disabled]="loading()"
           />
         </div>
 
         <div class="password-checks">
-          <div class="check-item" [class.is-valid]="seguridadForm.passwordNuevo.length >= 6">
-            <i-lucide [name]="seguridadForm.passwordNuevo.length >= 6 ? 'check' : 'x'" [size]="14"></i-lucide>
+          <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo.length >= 6">
+            <i-lucide [name]="seguridadForm().passwordNuevo.length >= 6 ? 'check' : 'x'" [size]="14"></i-lucide>
             <span>Mínimo 6 caracteres</span>
           </div>
-          <div class="check-item" [class.is-valid]="seguridadForm.passwordNuevo === seguridadForm.passwordConfirmar && seguridadForm.passwordNuevo.length > 0">
-            <i-lucide [name]="seguridadForm.passwordNuevo === seguridadForm.passwordConfirmar && seguridadForm.passwordNuevo.length > 0 ? 'check' : 'x'" [size]="14"></i-lucide>
+          <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo === seguridadForm().passwordConfirmar && seguridadForm().passwordNuevo.length > 0">
+            <i-lucide [name]="seguridadForm().passwordNuevo === seguridadForm().passwordConfirmar && seguridadForm().passwordNuevo.length > 0 ? 'check' : 'x'" [size]="14"></i-lucide>
             <span>Las contraseñas coinciden</span>
           </div>
         </div>
       </div>
 
       <div class="modal-actions">
-        <button class="btn btn-secondary" (click)="cerrarModalSeguridad()" [disabled]="loading">
+        <button class="btn btn-secondary" (click)="cerrarModalSeguridad()" [disabled]="loading()">
           Cancelar
         </button>
-        <button class="btn btn-primary" (click)="guardarContrasena()" [disabled]="loading">
-          @if (loading) {
+        <button class="btn btn-primary" (click)="guardarContrasena()" [disabled]="loading()">
+          @if (loading()) {
             <div class="spinner spinner-sm"></div>
             <span>Actualizando...</span>
           } @else {

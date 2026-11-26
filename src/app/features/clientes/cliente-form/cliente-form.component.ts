@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
@@ -6,12 +6,18 @@ import { ClientesService, ClienteCreate } from '../../../core/services/clientes.
 import { SwalService } from '../../../core/services/swal.service';
 import { AppIconsModule } from '../../../shared/icons';
 
+interface HttpErrorResponse {
+  status: number;
+  error?: { message?: string | string[] };
+}
+
 @Component({
   standalone: true,
   selector: 'app-cliente-form',
   imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, AppIconsModule],
   templateUrl: './cliente-form.component.html',
-  styleUrls: ['./cliente-form.component.css']
+  styleUrls: ['./cliente-form.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ClienteFormComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -19,6 +25,18 @@ export class ClienteFormComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private swal = inject(SwalService);
+
+  readonly loading = signal(false);
+  readonly isEditMode = signal(false);
+  readonly errorMessage = signal('');
+
+  private clienteId: string | null = null;
+
+  readonly plataformas = [
+    { value: 'whatsapp', label: 'WhatsApp' },
+    { value: 'telegram', label: 'Telegram' },
+    { value: 'panel_web', label: 'Panel Web' }
+  ];
 
   clienteForm: FormGroup = this.fb.group({
     nombreCompleto: ['', [Validators.required, Validators.minLength(3)]],
@@ -28,53 +46,41 @@ export class ClienteFormComponent implements OnInit {
     userIdPlataforma: ['']
   });
 
-  loading = false;
-  isEditMode = false;
-  clienteId: string | null = null;
-  errorMessage = '';
-
-  plataformas = [
-    { value: 'whatsapp', label: 'WhatsApp' },
-    { value: 'telegram', label: 'Telegram' },
-    { value: 'panel_web', label: 'Panel Web' }
-  ];
-
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
-      this.isEditMode = true;
+      this.isEditMode.set(true);
       this.clienteId = id;
       this.cargarCliente(id);
     }
   }
 
   cargarCliente(id: string): void {
-    this.loading = true;
+    this.loading.set(true);
     this.clientesService.getClienteById(id).subscribe({
       next: (cliente) => {
         if (cliente) {
           this.clienteForm.patchValue({
             nombreCompleto: cliente.nombreCompleto,
             telefono: cliente.telefono,
-            email: cliente.email || '',
-            plataforma: cliente.plataforma || 'panel_web',
-            userIdPlataforma: cliente.userIdPlataforma || ''
+            email: cliente.email ?? '',
+            plataforma: cliente.plataforma ?? 'panel_web',
+            userIdPlataforma: cliente.userIdPlataforma ?? ''
           });
         }
-        this.loading = false;
+        this.loading.set(false);
       },
-      error: (error) => {
-        console.error('Error al cargar cliente:', error);
-        this.errorMessage = 'Error al cargar el cliente';
-        this.loading = false;
+      error: () => {
+        this.errorMessage.set('Error al cargar el cliente');
+        this.loading.set(false);
       }
     });
   }
 
   onSubmit(): void {
     if (this.clienteForm.valid) {
-      this.loading = true;
-      this.errorMessage = '';
+      this.loading.set(true);
+      this.errorMessage.set('');
 
       const formValue = this.clienteForm.value;
       const clienteData: ClienteCreate = {
@@ -83,78 +89,44 @@ export class ClienteFormComponent implements OnInit {
         plataforma: formValue.plataforma
       };
 
-      if (formValue.email && formValue.email.trim()) {
-        clienteData.email = formValue.email.trim();
-      }
+      if (formValue.email?.trim()) clienteData.email = formValue.email.trim();
+      if (formValue.userIdPlataforma?.trim()) clienteData.userIdPlataforma = formValue.userIdPlataforma.trim();
 
-      if (formValue.userIdPlataforma && formValue.userIdPlataforma.trim()) {
-        clienteData.userIdPlataforma = formValue.userIdPlataforma.trim();
-      }
-
-      if (this.isEditMode && this.clienteId) {
+      if (this.isEditMode() && this.clienteId) {
         this.clientesService.updateCliente(this.clienteId, clienteData).subscribe({
-          next: (response) => {
-            this.loading = false;
+          next: () => {
+            this.loading.set(false);
             this.swal.toast('Cliente actualizado exitosamente');
             this.router.navigate(['/clientes']);
           },
-          error: (error) => {
-            console.error('Error al actualizar cliente:', error);
-            this.errorMessage = this.getErrorMessageFromResponse(error);
-            this.loading = false;
+          error: (error: HttpErrorResponse) => {
+            this.errorMessage.set(this.getErrorMessageFromResponse(error));
+            this.loading.set(false);
           }
         });
       } else {
         this.clientesService.createCliente(clienteData).subscribe({
-          next: (response) => {
-            this.loading = false;
+          next: () => {
+            this.loading.set(false);
             this.swal.toast('Cliente creado exitosamente');
             this.router.navigate(['/clientes']);
           },
-          error: (error) => {
-            console.error('Error al crear cliente:', error);
-            this.errorMessage = this.getErrorMessageFromResponse(error);
-            this.loading = false;
+          error: (error: HttpErrorResponse) => {
+            this.errorMessage.set(this.getErrorMessageFromResponse(error));
+            this.loading.set(false);
           }
         });
       }
     } else {
-      this.errorMessage = 'Por favor complete todos los campos requeridos correctamente';
-      this.marcarCamposComoTocados();
+      this.errorMessage.set('Por favor complete todos los campos requeridos correctamente');
+      Object.keys(this.clienteForm.controls).forEach(key => this.clienteForm.get(key)?.markAsTouched());
     }
-  }
-
-  getErrorMessageFromResponse(error: any): string {
-    if (error.status === 400) {
-      if (error.error?.message) {
-        if (Array.isArray(error.error.message)) {
-          return error.error.message.join(', ');
-        }
-        return error.error.message;
-      }
-      return 'Datos inválidos. Verifica los campos del formulario.';
-    } else if (error.status === 409) {
-      return 'Ya existe un cliente con ese teléfono o email.';
-    } else if (error.status === 0) {
-      return 'No se pudo conectar con el servidor. Verifica tu conexión.';
-    }
-    return 'Error al guardar el cliente. Intenta de nuevo.';
-  }
-
-  marcarCamposComoTocados(): void {
-    Object.keys(this.clienteForm.controls).forEach(key => {
-      this.clienteForm.get(key)?.markAsTouched();
-    });
   }
 
   cancelar(): void {
     if (this.clienteForm.dirty) {
-      this.swal.confirm(
-        '¿Cancelar cambios?',
-        'Se perderán los cambios no guardados.'
-      ).then(confirmado => {
-        if (confirmado) this.router.navigate(['/clientes']);
-      });
+      this.swal.confirm('¿Cancelar cambios?', 'Se perderán los cambios no guardados.')
+        .then(confirmado => { if (confirmado) this.router.navigate(['/clientes']); });
     } else {
       this.router.navigate(['/clientes']);
     }
@@ -162,39 +134,29 @@ export class ClienteFormComponent implements OnInit {
 
   getErrorMessage(fieldName: string): string {
     const control = this.clienteForm.get(fieldName);
-    
-    if (control?.hasError('required')) {
-      return 'Este campo es requerido';
-    }
-    
-    if (control?.hasError('minlength')) {
-      const minLength = control.errors?.['minlength'].requiredLength;
-      return `Mínimo ${minLength} caracteres`;
-    }
-    
-    if (control?.hasError('email')) {
-      return 'Email inválido';
-    }
-    
-    if (control?.hasError('pattern')) {
-      if (fieldName === 'telefono') {
-        return 'El teléfono debe tener 8 dígitos';
-      }
-      return 'Formato inválido';
-    }
-    
+    if (control?.hasError('required')) return 'Este campo es requerido';
+    if (control?.hasError('minlength')) return `Mínimo ${control.errors?.['minlength'].requiredLength} caracteres`;
+    if (control?.hasError('email')) return 'Email inválido';
+    if (control?.hasError('pattern') && fieldName === 'telefono') return 'El teléfono debe tener 8 dígitos';
     return '';
   }
 
   getMensajeAyudaPlataforma(): string {
-    const plataforma = this.clienteForm.get('plataforma')?.value;
-    
-    if (plataforma === 'whatsapp') {
-      return 'Número de WhatsApp con código de país (ej: 59171234567)';
-    } else if (plataforma === 'telegram') {
-      return 'ID de usuario de Telegram (opcional)';
-    } else {
-      return 'No requerido para Panel Web';
+    const p = this.clienteForm.get('plataforma')?.value;
+    if (p === 'whatsapp') return 'Número de WhatsApp con código de país (ej: 59171234567)';
+    if (p === 'telegram') return 'ID de usuario de Telegram (opcional)';
+    return 'No requerido para Panel Web';
+  }
+
+  private getErrorMessageFromResponse(error: HttpErrorResponse): string {
+    if (error.status === 400) {
+      if (error.error?.message) {
+        return Array.isArray(error.error.message) ? error.error.message.join(', ') : error.error.message;
+      }
+      return 'Datos inválidos. Verifica los campos del formulario.';
     }
+    if (error.status === 409) return 'Ya existe un cliente con ese teléfono o email.';
+    if (error.status === 0) return 'No se pudo conectar con el servidor.';
+    return 'Error al guardar el cliente. Intenta de nuevo.';
   }
 }

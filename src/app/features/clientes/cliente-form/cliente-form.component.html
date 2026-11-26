@@ -7,28 +7,28 @@
     </button>
     <div class="header-titles">
       <div class="header-badge">
-        <i-lucide [name]="isEditMode ? 'edit-2' : 'user-plus'" [size]="14"></i-lucide>
+        <i-lucide [name]="isEditMode() ? 'edit-2' : 'user-plus'" [size]="14"></i-lucide>
         <span>Expediente de Clientes</span>
       </div>
-      <h1>{{ isEditMode ? 'Editar Ficha de Cliente' : 'Registrar Nuevo Cliente' }}</h1>
-      <p>{{ isEditMode ? 'Actualice los datos personales y de contacto del cliente' : 'Complete el formulario para abrir un nuevo expediente de cliente' }}</p>
+      <h1>{{ isEditMode() ? 'Editar Ficha de Cliente' : 'Registrar Nuevo Cliente' }}</h1>
+      <p>{{ isEditMode() ? 'Actualice los datos personales y de contacto del cliente' : 'Complete el formulario para abrir un nuevo expediente de cliente' }}</p>
     </div>
   </header>
 
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
-      <p class="loading-text">{{ isEditMode ? 'Cargando información del cliente...' : 'Guardando expediente...' }}</p>
+      <p class="loading-text">{{ isEditMode() ? 'Cargando información del cliente...' : 'Guardando expediente...' }}</p>
     </div>
   }
 
   <!-- Formulario -->
   <form [formGroup]="clienteForm" (ngSubmit)="onSubmit()" class="cliente-form">
 
-    @if (errorMessage) {
+    @if (errorMessage()) {
       <div class="alert alert-danger">
         <i-lucide name="alert-triangle" [size]="18"></i-lucide>
-        <span>{{ errorMessage }}</span>
+        <span>{{ errorMessage() }}</span>
       </div>
     }
 
@@ -155,16 +155,16 @@
 
     <!-- Acciones -->
     <div class="form-actions-bar">
-      <button type="button" class="btn btn-secondary btn-lg" (click)="cancelar()" [disabled]="loading">
+      <button type="button" class="btn btn-secondary btn-lg" (click)="cancelar()" [disabled]="loading()">
         <span>Cancelar</span>
       </button>
-      <button type="submit" class="btn btn-primary btn-lg" [disabled]="clienteForm.invalid || loading">
-        @if (loading) {
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="clienteForm.invalid || loading()">
+        @if (loading()) {
           <div class="spinner spinner-sm"></div>
           <span>Guardando...</span>
         } @else {
           <i-lucide name="check" [size]="18"></i-lucide>
-          <span>{{ isEditMode ? 'Guardar Cambios' : 'Registrar Cliente' }}</span>
+          <span>{{ isEditMode() ? 'Guardar Cambios' : 'Registrar Cliente' }}</span>
         }
       </button>
     </div>

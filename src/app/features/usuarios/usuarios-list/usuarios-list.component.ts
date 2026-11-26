@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -6,133 +6,115 @@ import { UsuariosService, Usuario } from '../../../core/services/usuarios.servic
 import { SwalService } from '../../../core/services/swal.service';
 import { AppIconsModule } from '../../../shared/icons';
 
+interface UsuarioStats {
+  total: number;
+  administradores: number;
+  asistentes: number;
+  activos: number;
+}
+
+const ROL_TEXTOS: Record<string, string> = {
+  admin: 'Administrador',
+  asistente_legal: 'Asistente Legal'
+};
+
+const ROL_ICONS: Record<string, string> = {
+  admin: 'shield',
+  asistente_legal: 'clipboard-list'
+};
+
 @Component({
   standalone: true,
   selector: 'app-usuarios-list',
   imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
   templateUrl: './usuarios-list.component.html',
-  styleUrls: ['./usuarios-list.component.css']
+  styleUrls: ['./usuarios-list.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UsuariosListComponent implements OnInit {
   private usuariosService = inject(UsuariosService);
   private router = inject(Router);
   private swal = inject(SwalService);
 
-  usuarios: Usuario[] = [];
-  usuariosFiltrados: Usuario[] = [];
-  loading = true;
+  readonly loading = signal(true);
 
-  filtroRol: string = 'todos';
-  filtroEstado: string = 'todos';
-  filtroBusqueda: string = '';
+  // Reactive data
+  private readonly _usuarios = signal<Usuario[]>([]);
 
-  stats = {
-    total: 0,
-    administradores: 0,
-    asistentes: 0,
-    activos: 0
-  };
+  // Filtros como propiedades planas (compatibles con ngModel)
+  filtroRol = 'todos';
+  filtroEstado = 'todos';
+  filtroBusqueda = '';
 
-  ngOnInit(): void {
-    this.cargarUsuarios();
-  }
+  readonly stats = computed<UsuarioStats>(() => {
+    const list = this._usuarios();
+    return {
+      total: list.length,
+      administradores: list.filter(u => u.rol === 'admin').length,
+      asistentes: list.filter(u => u.rol === 'asistente_legal').length,
+      activos: list.filter(u => u.activo).length
+    };
+  });
+
+  readonly usuariosFiltrados = computed(() => {
+    const busqueda = this.filtroBusqueda.toLowerCase();
+    return this._usuarios().filter(u => {
+      const cumpleRol = this.filtroRol === 'todos' || u.rol === this.filtroRol;
+      const cumpleEstado = this.filtroEstado === 'todos' ||
+        (this.filtroEstado === 'activo' && u.activo) ||
+        (this.filtroEstado === 'inactivo' && !u.activo);
+      const cumpleBusqueda = !busqueda ||
+        u.nombreCompleto.toLowerCase().includes(busqueda) ||
+        u.email.toLowerCase().includes(busqueda);
+      return cumpleRol && cumpleEstado && cumpleBusqueda;
+    });
+  });
+
+  // Exponer para template
+  get usuarios() { return this._usuarios(); }
+
+  ngOnInit(): void { this.cargarUsuarios(); }
 
   cargarUsuarios(): void {
-    this.loading = true;
+    this.loading.set(true);
     this.usuariosService.getUsuarios().subscribe({
-      next: (data) => {
-        this.usuarios = data;
-        this.usuariosFiltrados = data;
-        this.calcularEstadisticas();
-        this.aplicarFiltros();
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error al cargar usuarios:', error);
-        this.loading = false;
-        this.swal.error('Error de carga', 'Verifica la conexión con el servidor.');
-      }
-    });
-  }
-
-  calcularEstadisticas(): void {
-    this.stats.total = this.usuarios.length;
-    this.stats.administradores = this.usuarios.filter(u => u.rol === 'admin').length;
-    this.stats.asistentes = this.usuarios.filter(u => u.rol === 'asistente_legal').length;
-    this.stats.activos = this.usuarios.filter(u => u.activo).length;
-  }
-
-  aplicarFiltros(): void {
-    this.usuariosFiltrados = this.usuarios.filter(usuario => {
-      const cumpleRol = this.filtroRol === 'todos' || usuario.rol === this.filtroRol;
-
-      let cumpleEstado = true;
-      if (this.filtroEstado === 'activo') {
-        cumpleEstado = usuario.activo === true;
-      } else if (this.filtroEstado === 'inactivo') {
-        cumpleEstado = usuario.activo === false;
-      }
-
-      const cumpleBusqueda = !this.filtroBusqueda ||
-        usuario.nombreCompleto.toLowerCase().includes(this.filtroBusqueda.toLowerCase()) ||
-        usuario.email.toLowerCase().includes(this.filtroBusqueda.toLowerCase());
-
-      return cumpleRol && cumpleEstado && cumpleBusqueda;
+      next: (data) => { this._usuarios.set(data); this.loading.set(false); },
+      error: () => { this.loading.set(false); this.swal.error('Error de carga', 'Verifica la conexión con el servidor.'); }
     });
   }
 
   onFiltroChange(): void {
-    this.aplicarFiltros();
+    // Signal computed re-evaluates automatically; just trigger change detection
+    this._usuarios.update(list => [...list]);
   }
 
-  nuevoUsuario(): void {
-    this.router.navigate(['/usuarios/nuevo']);
-  }
-
-  verDetalle(id: string): void {
-    this.router.navigate(['/usuarios', id]);
-  }
-
-  editarUsuario(id: string, event: Event): void {
-    event.stopPropagation();
-    this.router.navigate(['/usuarios/editar', id]);
-  }
+  nuevoUsuario(): void { this.router.navigate(['/usuarios/nuevo']); }
+  verDetalle(id: string): void { this.router.navigate(['/usuarios', id]); }
+  editarUsuario(id: string, event: Event): void { event.stopPropagation(); this.router.navigate(['/usuarios/editar', id]); }
 
   eliminarUsuario(usuario: Usuario, event: Event): void {
     event.stopPropagation();
-
     if (usuario.rol === 'admin') {
       this.swal.warning('Acción no permitida', 'No se puede eliminar un usuario Administrador.');
       return;
     }
-
-    this.swal.confirmDelete(
-      '¿Eliminar usuario?',
-      `Esta acción eliminará a "${usuario.nombreCompleto}" de forma permanente.`
-    ).then(confirmado => {
-      if (confirmado) {
-        this.usuariosService.deleteUsuario(usuario.id).subscribe({
-          next: () => {
-            this.swal.toast('Usuario eliminado exitosamente');
-            this.cargarUsuarios();
-          },
-          error: (error) => {
-            console.error('Error al eliminar usuario:', error);
-            this.swal.error('Error', 'No se pudo eliminar el usuario.');
-          }
-        });
-      }
-    });
+    this.swal.confirmDelete('¿Eliminar usuario?', `Esta acción eliminará a "${usuario.nombreCompleto}" de forma permanente.`)
+      .then(confirmado => {
+        if (confirmado) {
+          this.usuariosService.deleteUsuario(usuario.id).subscribe({
+            next: () => { this.swal.toast('Usuario eliminado exitosamente'); this.cargarUsuarios(); },
+            error: () => this.swal.error('Error', 'No se pudo eliminar el usuario.')
+          });
+        }
+      });
   }
 
   cambiarEstado(usuario: Usuario, activar: boolean, event: Event): void {
     event.stopPropagation();
-
     if (usuario.rol === 'admin') {
       this.swal.warning('Acción no permitida', 'No se puede cambiar el estado de un Administrador.');
       return;
     }
-
     const accion = activar ? 'activar' : 'desactivar';
     this.swal.confirm(
       `¿${accion.charAt(0).toUpperCase() + accion.slice(1)} usuario?`,
@@ -141,61 +123,20 @@ export class UsuariosListComponent implements OnInit {
     ).then(confirmado => {
       if (confirmado) {
         this.usuariosService.cambiarEstadoUsuario(usuario.id, activar).subscribe({
-          next: () => {
-            this.swal.toast(`Usuario ${accion}do exitosamente`);
-            this.cargarUsuarios();
-          },
-          error: (error) => {
-            console.error('Error al cambiar estado:', error);
-            this.swal.error('Error', 'No se pudo cambiar el estado del usuario.');
-          }
+          next: () => { this.swal.toast(`Usuario ${accion}do exitosamente`); this.cargarUsuarios(); },
+          error: () => this.swal.error('Error', 'No se pudo cambiar el estado del usuario.')
         });
       }
     });
   }
 
-  esAdmin(usuario: Usuario): boolean {
-    return usuario.rol === 'admin';
-  }
-
-  getRolClass(rol: string): string {
-    const classes: any = {
-      'admin': 'rol-admin',
-      'asistente_legal': 'rol-asistente'
-    };
-    return classes[rol] || '';
-  }
-
-  getRolTexto(rol: string): string {
-    const textos: any = {
-      'admin': 'Administrador',
-      'asistente_legal': 'Asistente Legal'
-    };
-    return textos[rol] || rol;
-  }
-
-  getRolIconName(rol: string): string {
-    const icons: any = {
-      'admin': 'shield',
-      'asistente_legal': 'clipboard-list'
-    };
-    return icons[rol] || 'user';
-  }
-
-  getEstadoClass(activo: boolean): string {
-    return activo ? 'estado-activo' : 'estado-inactivo';
-  }
-
-  getEstadoTexto(activo: boolean): string {
-    return activo ? 'Activo' : 'Inactivo';
-  }
+  esAdmin(usuario: Usuario): boolean { return usuario.rol === 'admin'; }
+  getRolTexto(rol: string): string { return ROL_TEXTOS[rol] ?? rol; }
+  getRolIconName(rol: string): string { return ROL_ICONS[rol] ?? 'user'; }
+  getEstadoClass(activo: boolean): string { return activo ? 'estado-activo' : 'estado-inactivo'; }
+  getEstadoTexto(activo: boolean): string { return activo ? 'Activo' : 'Inactivo'; }
 
   formatearFecha(fecha: Date | string): string {
-    const fechaObj = new Date(fecha);
-    return fechaObj.toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
+    return new Date(fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 }

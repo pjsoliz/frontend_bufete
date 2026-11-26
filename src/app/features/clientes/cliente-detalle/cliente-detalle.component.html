@@ -1,17 +1,17 @@
 <div class="detalle-container fade-in">
-  @if (loading) {
+  @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">Cargando expediente del cliente...</p>
     </div>
   }
 
-  @if (!loading && errorMessage) {
+  @if (!loading() && errorMessage()) {
     <div class="card error-container">
       <div class="error-icon-box">
         <i-lucide name="alert-triangle" [size]="40"></i-lucide>
       </div>
-      <h2>{{ errorMessage }}</h2>
+      <h2>{{ errorMessage() }}</h2>
       <button class="btn btn-primary" (click)="volver()">
         <i-lucide name="arrow-left" [size]="16"></i-lucide>
         <span>Volver a Clientes</span>
@@ -19,7 +19,7 @@
     </div>
   }
 
-  @if (!loading && cliente) {
+  @if (!loading() && cliente(); as c) {
     <div class="detalle-content">
       
       <!-- Header Superior -->
@@ -34,17 +34,17 @@
         <div class="header-main">
           <div class="header-left">
             <div class="cliente-avatar-large">
-              {{ getIniciales() }}
+              {{ iniciales() }}
             </div>
             <div class="header-info">
-              <h1>{{ cliente.nombreCompleto }}</h1>
+              <h1>{{ c.nombreCompleto }}</h1>
               <div class="badges-row">
                 <span class="badge badge-secondary">
-                  {{ getPlataformaTexto(cliente.plataforma) }}
+                  {{ getPlataformaTexto(c.plataforma) }}
                 </span>
                 <span class="badge badge-neutral">
                   <i-lucide name="hash" [size]="12"></i-lucide>
-                  <span>ID: {{ getClienteIdCorto() }}</span>
+                  <span>ID: {{ clienteIdCorto() }}</span>
                 </span>
               </div>
             </div>
@@ -80,13 +80,13 @@
             <div class="contact-row">
               <div class="contact-meta">
                 <span class="meta-label">Teléfono Móvil</span>
-                <strong class="meta-value">{{ formatearTelefono(cliente.telefono) }}</strong>
+                <strong class="meta-value">{{ formatearTelefono(c.telefono) }}</strong>
               </div>
               <div class="contact-actions">
                 <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarWhatsApp()" title="Abrir WhatsApp">
                   <i-lucide name="phone" [size]="15"></i-lucide>
                 </button>
-                <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(cliente.telefono, 'Teléfono')" title="Copiar Teléfono">
+                <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(c.telefono, 'Teléfono')" title="Copiar Teléfono">
                   <i-lucide name="file" [size]="15"></i-lucide>
                 </button>
               </div>
@@ -96,18 +96,18 @@
             <div class="contact-row">
               <div class="contact-meta">
                 <span class="meta-label">Correo Electrónico</span>
-                @if (cliente.email) {
-                  <strong class="meta-value">{{ cliente.email }}</strong>
+                @if (c.email) {
+                  <strong class="meta-value">{{ c.email }}</strong>
                 } @else {
                   <span class="text-muted">No registrado</span>
                 }
               </div>
-              @if (cliente.email) {
+              @if (c.email) {
                 <div class="contact-actions">
                   <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarEmail()" title="Enviar Correo">
                     <i-lucide name="mail" [size]="15"></i-lucide>
                   </button>
-                  <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(cliente.email, 'Email')" title="Copiar Email">
+                  <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(c.email, 'Email')" title="Copiar Email">
                     <i-lucide name="file" [size]="15"></i-lucide>
                   </button>
                 </div>
@@ -128,23 +128,23 @@
           <div class="metadata-list">
             <div class="meta-row">
               <span class="label">Canal de Registro</span>
-              <span class="badge badge-secondary">{{ getPlataformaTexto(cliente.plataforma) }}</span>
+              <span class="badge badge-secondary">{{ getPlataformaTexto(c.plataforma) }}</span>
             </div>
 
             <div class="meta-row">
               <span class="label">ID en Plataforma</span>
-              <span class="value">{{ cliente.userIdPlataforma || 'Sin ID externo' }}</span>
+              <span class="value">{{ c.userIdPlataforma || 'Sin ID externo' }}</span>
             </div>
 
             <div class="meta-row">
               <span class="label">Fecha de Registro</span>
-              <span class="value">{{ formatearFechaCorta(cliente.createdAt) }}</span>
+              <span class="value">{{ formatearFechaCorta(c.createdAt) }}</span>
             </div>
 
-            @if (cliente.updatedAt) {
+            @if (c.updatedAt) {
               <div class="meta-row">
                 <span class="label">Última Modificación</span>
-                <span class="value">{{ formatearFechaCorta(cliente.updatedAt) }}</span>
+                <span class="value">{{ formatearFechaCorta(c.updatedAt) }}</span>
               </div>
             }
           </div>

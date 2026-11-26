@@ -14,17 +14,17 @@
     </div>
 
     <!-- Alertas Apple Style -->
-    @if (errorMessage) {
+    @if (errorMessage()) {
       <div class="alert alert-danger">
         <i-lucide name="alert-circle" [size]="18"></i-lucide>
-        <span>{{ errorMessage }}</span>
+        <span>{{ errorMessage() }}</span>
       </div>
     }
 
-    @if (successMessage) {
+    @if (successMessage()) {
       <div class="alert alert-success">
         <i-lucide name="check-circle" [size]="18"></i-lucide>
-        <span>{{ successMessage }}</span>
+        <span>{{ successMessage() }}</span>
       </div>
     }
 
@@ -68,7 +68,7 @@
           <i-lucide name="key" class="input-icon" [size]="17"></i-lucide>
           <input
             id="login-password"
-            [type]="showPassword ? 'text' : 'password'"
+            [type]="showPassword() ? 'text' : 'password'"
             formControlName="password"
             class="form-control"
             [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
@@ -82,7 +82,7 @@
             title="Mostrar / ocultar contraseña"
             aria-label="Mostrar contraseña"
           >
-            <i-lucide [name]="showPassword ? 'eye-off' : 'eye'" [size]="17"></i-lucide>
+            <i-lucide [name]="showPassword() ? 'eye-off' : 'eye'" [size]="17"></i-lucide>
           </button>
         </div>
         @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
@@ -119,9 +119,9 @@
       <button
         type="submit"
         class="btn btn-primary btn-block btn-lg"
-        [disabled]="loginForm.invalid || loading"
+        [disabled]="loginForm.invalid || loading()"
       >
-        @if (loading) {
+        @if (loading()) {
           <div class="spinner spinner-sm"></div>
           <span>Validando credenciales...</span>
         } @else {
@@ -192,7 +192,7 @@
 </div>
 
 <!-- Modal Apple Style para Recuperación de Contraseña -->
-@if (showRecuperarModal) {
+@if (showRecuperarModal()) {
   <div class="modal-backdrop fade-in" (click)="cerrarRecuperarModal()">
     <div class="modal-card scale-in" (click)="$event.stopPropagation()">
       <div class="modal-head">
@@ -206,17 +206,17 @@
       </div>
 
       <div class="modal-body">
-        @if (recuperarError) {
+        @if (recuperarError()) {
           <div class="alert alert-danger">
             <i-lucide name="alert-circle" [size]="18"></i-lucide>
-            <span>{{ recuperarError }}</span>
+            <span>{{ recuperarError() }}</span>
           </div>
         }
 
-        @if (recuperarSuccess) {
+        @if (recuperarSuccess()) {
           <div class="alert alert-success">
             <i-lucide name="check-circle" [size]="18"></i-lucide>
-            <span>{{ recuperarSuccess }}</span>
+            <span>{{ recuperarSuccess() }}</span>
           </div>
         }
 
@@ -230,10 +230,11 @@
             <input
               id="recuperar-email"
               type="email"
-              [(ngModel)]="recuperarEmail"
+              [ngModel]="recuperarEmail()"
+              (ngModelChange)="onRecuperarEmailChange($event)"
               class="form-control"
               placeholder="abogado@genesis.com"
-              [disabled]="recuperarLoading"
+              [disabled]="recuperarLoading()"
             />
           </div>
         </div>
@@ -243,14 +244,14 @@
         <button 
           class="btn btn-secondary" 
           (click)="cerrarRecuperarModal()"
-          [disabled]="recuperarLoading">
+          [disabled]="recuperarLoading()">
           Cancelar
         </button>
         <button 
           class="btn btn-primary" 
           (click)="enviarRecuperacion()"
-          [disabled]="recuperarLoading || !recuperarEmail">
-          @if (recuperarLoading) {
+          [disabled]="recuperarLoading() || !recuperarEmail()">
+          @if (recuperarLoading()) {
             <div class="spinner spinner-sm"></div>
             <span>Enviando...</span>
           } @else {
