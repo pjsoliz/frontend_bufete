@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
-// Interface que coincide con el backend
 export interface Cliente {
   id: string;
   nombreCompleto: string;
@@ -16,7 +15,6 @@ export interface Cliente {
   updatedAt?: Date;
 }
 
-// Interface para crear/actualizar (sin campos automáticos)
 export interface ClienteCreate {
   nombreCompleto: string;
   telefono: string;
@@ -25,23 +23,26 @@ export interface ClienteCreate {
   userIdPlataforma?: string;
 }
 
+type ClienteRaw = Omit<Cliente, 'nombreCompleto'> & {
+  nombreCompleto?: string;
+  nombre?: string;
+  apellido?: string;
+};
+
 @Injectable({
   providedIn: 'root'
 })
 export class ClientesService {
   private apiUrl = `${environment.apiUrl}/clientes`;
-
   private http = inject(HttpClient);
 
-  // Helper para construir nombreCompleto si viene separado
-  private construirNombreCompleto(cliente: any): string {
+  private construirNombreCompleto(cliente: ClienteRaw): string {
     if (cliente.nombreCompleto) return cliente.nombreCompleto;
     if (cliente.nombre && cliente.apellido) return `${cliente.nombre} ${cliente.apellido}`;
     return cliente.nombre || cliente.apellido || 'Sin nombre';
   }
 
-  // Transformar cliente
-  private transformarCliente(cliente: any): Cliente {
+  private transformarCliente(cliente: ClienteRaw): Cliente {
     return {
       ...cliente,
       nombreCompleto: this.construirNombreCompleto(cliente)
@@ -49,26 +50,26 @@ export class ClientesService {
   }
 
   getClientes(): Observable<Cliente[]> {
-    return this.http.get<any[]>(this.apiUrl).pipe(
+    return this.http.get<ClienteRaw[]>(this.apiUrl).pipe(
       map(clientes => clientes.map(cliente => this.transformarCliente(cliente)))
     );
   }
 
   getClienteById(id: string): Observable<Cliente> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`).pipe(
+    return this.http.get<ClienteRaw>(`${this.apiUrl}/${id}`).pipe(
       map(cliente => this.transformarCliente(cliente))
     );
   }
 
   createCliente(cliente: ClienteCreate): Observable<Cliente> {
-    return this.http.post<any>(this.apiUrl, cliente).pipe(
-      map(cliente => this.transformarCliente(cliente))
+    return this.http.post<ClienteRaw>(this.apiUrl, cliente).pipe(
+      map(c => this.transformarCliente(c))
     );
   }
 
   updateCliente(id: string, cliente: Partial<ClienteCreate>): Observable<Cliente> {
-    return this.http.put<any>(`${this.apiUrl}/${id}`, cliente).pipe(
-      map(cliente => this.transformarCliente(cliente))
+    return this.http.put<ClienteRaw>(`${this.apiUrl}/${id}`, cliente).pipe(
+      map(c => this.transformarCliente(c))
     );
   }
 

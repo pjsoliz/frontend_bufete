@@ -4,10 +4,11 @@ import { Observable, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { StorageService } from './storage.service';
 
-interface AuthCredentials { email: string; password: string; }
-interface AuthResponse { access_token: string; user: UserPayload; }
-interface UserPayload {
+export interface AuthCredentials { email: string; password: string; }
+export interface AuthResponse { access_token: string; user: UserPayload; }
+export interface UserPayload {
   id: string;
   nombreCompleto?: string;
   email: string;
@@ -22,12 +23,13 @@ export class AuthService {
   private apiUrl = environment.apiUrl;
   private http = inject(HttpClient);
   private router = inject(Router);
+  private storage = inject(StorageService);
 
   login(credentials: AuthCredentials): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, credentials).pipe(
       tap((response) => {
-        localStorage.setItem('token', response.access_token);
-        localStorage.setItem('user', JSON.stringify(response.user));
+        this.storage.setItem('token', response.access_token);
+        this.storage.setJson('user', response.user);
       }),
       catchError(error => throwError(() => error))
     );
@@ -52,22 +54,21 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    this.storage.removeItem('token');
+    this.storage.removeItem('user');
     this.router.navigate(['/login']);
   }
 
   isAuthenticated(): boolean {
-    return !!localStorage.getItem('token');
+    return !!this.storage.getItem('token');
   }
 
   getToken(): string | null {
-    return localStorage.getItem('token');
+    return this.storage.getItem('token');
   }
 
   getUser(): UserPayload | null {
-    const userData = localStorage.getItem('user');
-    return userData ? (JSON.parse(userData) as UserPayload) : null;
+    return this.storage.getJson<UserPayload>('user');
   }
 
   getCurrentUser(): UserPayload | null { return this.getUser(); }
@@ -97,7 +98,7 @@ export class AuthService {
       tap((response) => {
         const currentUser = this.getUser();
         if (currentUser) {
-          localStorage.setItem('user', JSON.stringify({ ...currentUser, ...response }));
+          this.storage.setJson('user', { ...currentUser, ...response });
         }
       }),
       catchError(error => throwError(() => error))

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { StorageService } from '../../../core/services/storage.service';
 import { AppIconsModule } from '../../../shared/icons';
 
 interface HttpErrorResponse {
@@ -21,6 +22,7 @@ interface HttpErrorResponse {
 export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private storage = inject(StorageService);
   private router = inject(Router);
 
   loginForm!: FormGroup;
@@ -49,7 +51,7 @@ export class LoginComponent implements OnInit {
   }
 
   private checkAutoLogin(): void {
-    const savedEmail = localStorage.getItem('rememberedEmail');
+    const savedEmail = this.storage.getItem('rememberedEmail');
     if (savedEmail) {
       this.loginForm.patchValue({ email: savedEmail, remember: true });
     }
@@ -110,9 +112,9 @@ export class LoginComponent implements OnInit {
       next: () => {
         this.successMessage.set('¡Inicio de sesión exitoso!');
         if (remember) {
-          localStorage.setItem('rememberedEmail', email);
+          this.storage.setItem('rememberedEmail', email);
         } else {
-          localStorage.removeItem('rememberedEmail');
+          this.storage.removeItem('rememberedEmail');
         }
         setTimeout(() => { this.loading.set(false); this.router.navigate(['/dashboard']); }, 500);
       },

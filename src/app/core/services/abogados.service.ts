@@ -15,6 +15,8 @@ export interface Abogado {
   activo: boolean;
 }
 
+type AbogadoRaw = Omit<Abogado, 'nombreCompleto'> & { nombreCompleto?: string };
+
 @Injectable({
   providedIn: 'root'
 })
@@ -23,7 +25,7 @@ export class AbogadosService {
   private apiUrl = `${environment.apiUrl}/abogados`;
 
   getAbogados(): Observable<Abogado[]> {
-    return this.http.get<any[]>(this.apiUrl).pipe(
+    return this.http.get<AbogadoRaw[]>(this.apiUrl).pipe(
       map(abogados => abogados.map(abogado => ({
         ...abogado,
         nombreCompleto: abogado.nombreCompleto || `${abogado.nombre} ${abogado.apellido}`
@@ -32,7 +34,7 @@ export class AbogadosService {
   }
 
   getAbogadoById(id: string): Observable<Abogado> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`).pipe(
+    return this.http.get<AbogadoRaw>(`${this.apiUrl}/${id}`).pipe(
       map(abogado => ({
         ...abogado,
         nombreCompleto: abogado.nombreCompleto || `${abogado.nombre} ${abogado.apellido}`

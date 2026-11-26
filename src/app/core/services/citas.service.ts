@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
-// Interfaces que coinciden con el backend
 export interface Cliente {
   id: string;
   nombreCompleto: string;
@@ -56,10 +55,9 @@ export interface Cita {
   recordatorioEnviado: boolean;
   createdAt: Date;
   updatedAt: Date;
-  motivoCancelacion?: string; //  Agregado
+  motivoCancelacion?: string;
 }
 
-// Interface para crear/actualizar citas
 export interface CitaCreate {
   fecha: string;
   hora: string;
@@ -76,53 +74,52 @@ export interface CitaCreate {
   telefonoContacto?: string;
 }
 
+interface PersonaRaw {
+  id: string;
+  nombreCompleto?: string;
+  nombre?: string;
+  apellido?: string;
+}
+
+type CitaRaw = Omit<Cita, 'abogado' | 'cliente'> & {
+  abogado?: PersonaRaw;
+  cliente?: PersonaRaw;
+};
+
 @Injectable({
   providedIn: 'root'
 })
 export class CitasService {
   private apiUrl = `${environment.apiUrl}/citas`;
-
   private http = inject(HttpClient);
 
-  // Helper para construir nombreCompleto
-  private construirNombreCompleto(obj: any): string {
+  private construirNombreCompleto(obj?: PersonaRaw): string {
     if (!obj) return 'Sin nombre';
     if (obj.nombreCompleto) return obj.nombreCompleto;
     if (obj.nombre && obj.apellido) return `${obj.nombre} ${obj.apellido}`;
     return obj.nombre || obj.apellido || 'Sin nombre';
   }
 
-  // Transformar cita para agregar nombreCompleto
-  private transformarCita(cita: any): Cita {
+  private transformarCita(cita: CitaRaw): Cita {
     return {
       ...cita,
-      abogado: cita.abogado ? {
-        ...cita.abogado,
-        nombreCompleto: this.construirNombreCompleto(cita.abogado)
-      } : { id: '', nombreCompleto: 'Sin abogado' },
-      cliente: cita.cliente ? {
-        ...cita.cliente,
-        nombreCompleto: this.construirNombreCompleto(cita.cliente)
-      } : { id: '', nombreCompleto: 'Sin cliente' }
+      abogado: cita.abogado
+        ? { ...cita.abogado, nombreCompleto: this.construirNombreCompleto(cita.abogado) }
+        : { id: '', nombreCompleto: 'Sin abogado' },
+      cliente: cita.cliente
+        ? { ...cita.cliente, nombreCompleto: this.construirNombreCompleto(cita.cliente) }
+        : { id: '', nombreCompleto: 'Sin cliente' }
     };
   }
 
-  // Helper para asegurar que fecha es string YYYY-MM-DD
   private normalizarFecha(fecha: string | Date): string {
     if (typeof fecha === 'string') {
-      // Si ya es string, verificar formato
-      if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
-        return fecha;
-      }
-      // Si es string pero no formato correcto, convertir
-      const d = new Date(fecha);
-      return this.dateToString(d);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return fecha;
+      return this.dateToString(new Date(fecha));
     }
-    // Si es Date, convertir
     return this.dateToString(fecha);
   }
 
-  // Convertir Date a string YYYY-MM-DD sin zona horaria
   private dateToString(date: Date): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -131,42 +128,34 @@ export class CitasService {
   }
 
   getCitas(): Observable<Cita[]> {
-    return this.http.get<any[]>(this.apiUrl).pipe(
+    return this.http.get<CitaRaw[]>(this.apiUrl).pipe(
       map(citas => citas.map(cita => this.transformarCita(cita)))
     );
   }
 
   getCitaById(id: string): Observable<Cita> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`).pipe(
+    return this.http.get<CitaRaw>(`${this.apiUrl}/${id}`).pipe(
       map(cita => this.transformarCita(cita))
     );
   }
 
   createCita(cita: CitaCreate): Observable<Cita> {
-    // ASEGURAR que fecha es string YYYY-MM-DD
     const citaNormalizada = {
       ...cita,
       fecha: this.normalizarFecha(cita.fecha)
     };
-    
-    console.log('📤 Enviando cita al backend:', citaNormalizada);
-    
-    return this.http.post<any>(this.apiUrl, citaNormalizada).pipe(
-      map(cita => this.transformarCita(cita))
+    return this.http.post<CitaRaw>(this.apiUrl, citaNormalizada).pipe(
+      map(c => this.transformarCita(c))
     );
   }
 
   updateCita(id: string, cita: Partial<CitaCreate>): Observable<Cita> {
-    // ASEGURAR que fecha es string si existe
     const citaNormalizada = {
       ...cita,
       ...(cita.fecha && { fecha: this.normalizarFecha(cita.fecha) })
     };
-    
-    console.log('📤 Actualizando cita en backend:', citaNormalizada);
-    
-    return this.http.put<any>(`${this.apiUrl}/${id}`, citaNormalizada).pipe(
-      map(cita => this.transformarCita(cita))
+    return this.http.put<CitaRaw>(`${this.apiUrl}/${id}`, citaNormalizada).pipe(
+      map(c => this.transformarCita(c))
     );
   }
 
@@ -175,19 +164,16 @@ export class CitasService {
   }
 
   cambiarEstado(
-    id: string, 
+    id: string,
     estado: 'pendiente' | 'confirmada' | 'completada' | 'cancelada' | 'no_asistio',
     motivoCancelacion?: string
   ): Observable<Cita> {
-    const body: any = { estado };
-    
-    // Solo agregar motivo si el estado es cancelada y se proporcionó
+    const body: { estado: string; motivoCancelacion?: string } = { estado };
     if (estado === 'cancelada' && motivoCancelacion) {
       body.motivoCancelacion = motivoCancelacion;
     }
-    
-    return this.http.patch<any>(`${this.apiUrl}/${id}/estado`, body).pipe(
-      map(cita => this.transformarCita(cita))
+    return this.http.patch<CitaRaw>(`${this.apiUrl}/${id}/estado`, body).pipe(
+      map(c => this.transformarCita(c))
     );
   }
 
@@ -204,29 +190,28 @@ export class CitasService {
   }
 
   getCitasPorCliente(clienteId: string): Observable<Cita[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/cliente/${clienteId}`).pipe(
+    return this.http.get<CitaRaw[]>(`${this.apiUrl}/cliente/${clienteId}`).pipe(
       map(citas => citas.map(cita => this.transformarCita(cita)))
     );
   }
 
   getCitasPorAbogado(abogadoId: string): Observable<Cita[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/abogado/${abogadoId}`).pipe(
+    return this.http.get<CitaRaw[]>(`${this.apiUrl}/abogado/${abogadoId}`).pipe(
       map(citas => citas.map(cita => this.transformarCita(cita)))
     );
   }
 
   getCitasPorFecha(fecha: string): Observable<Cita[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/fecha/${fecha}`).pipe(
+    return this.http.get<CitaRaw[]>(`${this.apiUrl}/fecha/${fecha}`).pipe(
       map(citas => citas.map(cita => this.transformarCita(cita)))
     );
   }
 
-  //  NUEVO: Notificar cambio de estado a n8n
-  notificarCambioEstado(citaId: string, estadoAnterior: string, usuarioNombre: string): Observable<any> {
+  notificarCambioEstado(citaId: string, estadoAnterior: string, usuarioNombre: string): Observable<unknown> {
     return this.http.post(`${this.apiUrl}/notificar-cambio-estado`, {
-      citaId: citaId,
-      estadoAnterior: estadoAnterior,
-      usuarioNombre: usuarioNombre
+      citaId,
+      estadoAnterior,
+      usuarioNombre
     });
   }
 }

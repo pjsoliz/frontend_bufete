@@ -4,85 +4,72 @@ import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 
+export interface CasoSolicitado { tipoCaso?: string; total: string; }
+export interface AbogadoSolicitado { abogado?: string; total: string; }
+export interface AreaDerechoReporte { areaDerecho?: string; total: string; }
+export interface EstadisticasMes {
+  totalCitas: number;
+  citasPorEstado: Array<{ estado: string; total: string }>;
+  citasPorOrigen: Array<{ origen: string; total: string }>;
+  citasPorUrgencia: Array<{ urgencia: string; total: string }>;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ReportesService {
   private apiUrl = `${environment.apiUrl}/reportes`;
-
   private http = inject(HttpClient);
 
-  // ==================== MÉTODOS REALES DEL BACKEND ====================
-  
-  getCasosMasSolicitados(mes?: number, anio?: number): Observable<any[]> {
+  getCasosMasSolicitados(mes?: number, anio?: number): Observable<CasoSolicitado[]> {
     let params = new HttpParams();
     if (mes) params = params.set('mes', mes.toString());
     if (anio) params = params.set('anio', anio.toString());
-    return this.http.get<any[]>(`${this.apiUrl}/casos-mas-solicitados`, { params });
+    return this.http.get<CasoSolicitado[]>(`${this.apiUrl}/casos-mas-solicitados`, { params });
   }
 
-  getAbogadosMasSolicitados(mes?: number, anio?: number): Observable<any[]> {
+  getAbogadosMasSolicitados(mes?: number, anio?: number): Observable<AbogadoSolicitado[]> {
     let params = new HttpParams();
     if (mes) params = params.set('mes', mes.toString());
     if (anio) params = params.set('anio', anio.toString());
-    return this.http.get<any[]>(`${this.apiUrl}/abogados-mas-solicitados`, { params });
+    return this.http.get<AbogadoSolicitado[]>(`${this.apiUrl}/abogados-mas-solicitados`, { params });
   }
 
-  getEstadisticasMes(mes: number, anio: number): Observable<any> {
+  getEstadisticasMes(mes: number, anio: number): Observable<EstadisticasMes> {
     const params = new HttpParams()
       .set('mes', mes.toString())
       .set('anio', anio.toString());
-    return this.http.get<any>(`${this.apiUrl}/estadisticas-mes`, { params });
+    return this.http.get<EstadisticasMes>(`${this.apiUrl}/estadisticas-mes`, { params });
   }
 
-  getAreasMasSolicitadas(mes?: number, anio?: number): Observable<any[]> {
+  getAreasMasSolicitadas(mes?: number, anio?: number): Observable<AreaDerechoReporte[]> {
     let params = new HttpParams();
     if (mes) params = params.set('mes', mes.toString());
     if (anio) params = params.set('anio', anio.toString());
-    return this.http.get<any[]>(`${this.apiUrl}/areas-mas-solicitadas`, { params });
+    return this.http.get<AreaDerechoReporte[]>(`${this.apiUrl}/areas-mas-solicitadas`, { params });
   }
 
-  // ==================== MÉTODOS MOCK (Temporal - hasta conectar con backend) ====================
-
-  getReporteClientes(): Observable<any> {
+  getReporteClientes(): Observable<Record<string, unknown>> {
     const data = {
       total: 95,
       activos: 78,
       inactivos: 17,
       nuevos_mes: 12,
       clientes_por_mes: [
-        { mes: 'Ene', cantidad: 5 },
-        { mes: 'Feb', cantidad: 8 },
-        { mes: 'Mar', cantidad: 10 },
-        { mes: 'Abr', cantidad: 12 },
-        { mes: 'May', cantidad: 15 },
-        { mes: 'Jun', cantidad: 18 },
-        { mes: 'Jul', cantidad: 14 },
-        { mes: 'Ago', cantidad: 10 },
-        { mes: 'Sep', cantidad: 12 },
+        { mes: 'Ene', cantidad: 5 }, { mes: 'Feb', cantidad: 8 }, { mes: 'Mar', cantidad: 10 },
+        { mes: 'Abr', cantidad: 12 }, { mes: 'May', cantidad: 15 }, { mes: 'Jun', cantidad: 18 },
+        { mes: 'Jul', cantidad: 14 }, { mes: 'Ago', cantidad: 10 }, { mes: 'Sep', cantidad: 12 },
         { mes: 'Oct', cantidad: 16 }
       ],
-      por_tipo_caso: {
-        laboral: 28,
-        civil: 22,
-        penal: 15,
-        familia: 20,
-        comercial: 10
-      },
+      por_tipo_caso: { laboral: 28, civil: 22, penal: 15, familia: 20, comercial: 10 },
       satisfaccion: 4.5
     };
-
     return of(data).pipe(delay(500));
   }
 
-  getReporteGeneral(): Observable<any> {
+  getReporteGeneral(): Observable<Record<string, unknown>> {
     const data = {
-      resumen: {
-        total_casos: 128,
-        total_citas: 245,
-        total_clientes: 95,
-        total_abogados: 12
-      },
+      resumen: { total_casos: 128, total_citas: 245, total_clientes: 95, total_abogados: 12 },
       ingresos_mes: 45000,
       gastos_mes: 28000,
       utilidad_mes: 17000,
@@ -90,7 +77,6 @@ export class ReportesService {
       casos_perdidos: 5,
       tasa_exito: 88.4
     };
-
     return of(data).pipe(delay(500));
   }
 }

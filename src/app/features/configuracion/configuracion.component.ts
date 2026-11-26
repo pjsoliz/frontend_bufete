@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { StorageService } from '../../core/services/storage.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
 import { AppIconsModule } from '../../shared/icons';
 
@@ -20,6 +21,7 @@ interface CurrentUser { id?: string; nombreCompleto?: string; email?: string; ro
 })
 export class ConfiguracionComponent implements OnInit {
   private authService = inject(AuthService);
+  private storage = inject(StorageService);
   private usuariosService = inject(UsuariosService);
 
   readonly currentUser = signal<CurrentUser | null>(null);
@@ -69,7 +71,7 @@ export class ConfiguracionComponent implements OnInit {
     }).subscribe({
       next: (response) => {
         const updatedUser = { ...this.currentUser(), ...(response as object) };
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+        this.storage.setJson('user', updatedUser);
         this.currentUser.set(updatedUser as CurrentUser);
         this.successMessage.set('Perfil actualizado exitosamente');
         this.loading.set(false);

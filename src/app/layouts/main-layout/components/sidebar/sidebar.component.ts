@@ -1,7 +1,7 @@
 import { Component, OnInit, input, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { AuthService } from '../../../../core/services/auth.service';
+import { AuthService, UserPayload } from '../../../../core/services/auth.service';
 import { AppIconsModule } from '../../../../shared/icons';
 
 @Component({
@@ -18,7 +18,7 @@ export class SidebarComponent implements OnInit {
 
   readonly isCollapsed = input<boolean>(false);
   
-  readonly currentUser = signal<any>(null);
+  readonly currentUser = signal<UserPayload | null>(null);
   readonly userRole = signal<string>('');
 
   readonly isAdmin = computed(() => 

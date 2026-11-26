@@ -10,19 +10,19 @@ export class ApiService {
   private http = inject(HttpClient);
   private apiUrl = environment.apiUrl;
 
-  get(endpoint: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}${endpoint}`);
+  get<T = unknown>(endpoint: string): Observable<T> {
+    return this.http.get<T>(`${this.apiUrl}${endpoint}`);
   }
 
-  post(endpoint: string, data: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}${endpoint}`, data);
+  post<T = unknown>(endpoint: string, data: unknown): Observable<T> {
+    return this.http.post<T>(`${this.apiUrl}${endpoint}`, data);
   }
 
-  put(endpoint: string, data: any): Observable<any> {
-    return this.http.put(`${this.apiUrl}${endpoint}`, data);
+  put<T = unknown>(endpoint: string, data: unknown): Observable<T> {
+    return this.http.put<T>(`${this.apiUrl}${endpoint}`, data);
   }
 
-  delete(endpoint: string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}${endpoint}`);
+  delete<T = unknown>(endpoint: string): Observable<T> {
+    return this.http.delete<T>(`${this.apiUrl}${endpoint}`);
   }
 }
