@@ -43,6 +43,7 @@ export class SidebarComponent implements OnInit {
     const icons: { [key: string]: string } = {
       'admin': 'shield',
       'administrador': 'shield',
+      'abogado': 'scale',
       'asistente_legal': 'clipboard-list',
       'asistente': 'clipboard-list'
     };
@@ -54,6 +55,7 @@ export class SidebarComponent implements OnInit {
     const textos: { [key: string]: string } = {
       'admin': 'Administrador',
       'administrador': 'Administrador',
+      'abogado': 'Abogado',
       'asistente_legal': 'Asistente Legal',
       'asistente': 'Asistente Legal'
     };

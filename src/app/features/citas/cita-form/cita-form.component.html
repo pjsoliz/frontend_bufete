@@ -151,6 +151,36 @@
             }
           </select>
         </div>
+
+        <!-- Tipo de Cita -->
+        <div class="form-group">
+          <label class="form-label" for="tipoCitaId">
+            <i-lucide name="clipboard-list" [size]="14"></i-lucide>
+            <span>Tipo de Cita *</span>
+          </label>
+          <select id="tipoCitaId" formControlName="tipoCitaId" class="form-control"
+            [class.is-invalid]="citaForm.get('tipoCitaId')?.invalid && citaForm.get('tipoCitaId')?.touched">
+            <option value="">Seleccione el tipo de cita</option>
+            @for (tc of tiposCita(); track tc.id) {
+              <option [value]="tc.id">{{ tc.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Oficina -->
+        <div class="form-group">
+          <label class="form-label" for="oficinaId">
+            <i-lucide name="map-pin" [size]="14"></i-lucide>
+            <span>Oficina / Sede *</span>
+          </label>
+          <select id="oficinaId" formControlName="oficinaId" class="form-control"
+            [class.is-invalid]="citaForm.get('oficinaId')?.invalid && citaForm.get('oficinaId')?.touched">
+            <option value="">Seleccione la oficina</option>
+            @for (of of oficinas(); track of.id) {
+              <option [value]="of.id">{{ of.nombre }}</option>
+            }
+          </select>
+        </div>
       </div>
     </div>
 

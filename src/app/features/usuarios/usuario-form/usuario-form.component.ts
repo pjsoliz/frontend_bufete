@@ -32,13 +32,13 @@ export class UsuarioFormComponent implements OnInit {
 
   private usuarioId: string | null = null;
 
-  readonly roles = [{ value: 'asistente_legal', label: 'Asistente Legal' }];
+  readonly roles = [{ value: 'abogado', label: 'Abogado' }];
 
   usuarioForm: FormGroup = this.fb.group({
     nombreCompleto: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
-    rol: ['asistente_legal', Validators.required]
+    rol: ['abogado', Validators.required]
   });
 
   ngOnInit(): void {

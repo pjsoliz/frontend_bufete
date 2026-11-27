@@ -15,6 +15,8 @@ import { AppIconsModule } from '../../../shared/icons';
 interface Abogado { id: string; nombre: string; }
 interface AreaDerecho { id: string; nombre: string; }
 interface TipoCaso { id: string; nombre: string; }
+interface TipoCita { id: string; nombre: string; }
+interface Oficina { id: string; nombre: string; }
 
 interface HttpErrorResponse {
   status: number;
@@ -65,6 +67,8 @@ export class CitaFormComponent implements OnInit {
   readonly abogados = signal<Abogado[]>([]);
   readonly areasderecho = signal<AreaDerecho[]>([]);
   readonly tiposCaso = signal<TipoCaso[]>([]);
+  readonly tiposCita = signal<TipoCita[]>([]);
+  readonly oficinas = signal<Oficina[]>([]);
 
   readonly urgencias = [
     { value: 'baja', label: 'Baja' },
@@ -79,6 +83,8 @@ export class CitaFormComponent implements OnInit {
     abogadoId: ['', Validators.required],
     areaDerechoId: ['', Validators.required],
     tipoCasoId: ['', Validators.required],
+    tipoCitaId: ['', Validators.required],
+    oficinaId: ['', Validators.required],
     descripcion: [''],
     urgencia: ['media', Validators.required],
     telefonoContacto: ['']
@@ -100,13 +106,26 @@ export class CitaFormComponent implements OnInit {
       clientes: this.clientesService.getClientes(),
       abogados: this.abogadosService.getAbogados(),
       areas: this.http.get<AreaDerecho[]>(`${environment.apiUrl}/areas-derecho`),
-      tiposCaso: this.http.get<TipoCaso[]>(`${environment.apiUrl}/tipos-caso`)
+      tiposCaso: this.http.get<TipoCaso[]>(`${environment.apiUrl}/tipos-caso`),
+      tiposCita: this.http.get<TipoCita[]>(`${environment.apiUrl}/tipos-cita`),
+      oficinas: this.oficinasService.getOficinas()
     }).subscribe({
       next: (data) => {
         this.clientes.set(data.clientes);
         this.abogados.set(data.abogados);
         this.areasderecho.set(data.areas);
         this.tiposCaso.set(data.tiposCaso);
+        this.tiposCita.set(data.tiposCita);
+        this.oficinas.set(data.oficinas);
+
+        if (!this.isEditMode()) {
+          if (data.tiposCita.length > 0 && !this.citaForm.get('tipoCitaId')?.value) {
+            this.citaForm.patchValue({ tipoCitaId: data.tiposCita[0].id });
+          }
+          if (data.oficinas.length > 0 && !this.citaForm.get('oficinaId')?.value) {
+            this.citaForm.patchValue({ oficinaId: data.oficinas[0].id });
+          }
+        }
         this.loading.set(false);
       },
       error: () => { this.errorMessage.set('Error al cargar los datos necesarios'); this.loading.set(false); }
@@ -125,6 +144,8 @@ export class CitaFormComponent implements OnInit {
             abogadoId: cita.abogado.id,
             areaDerechoId: cita.areaDerecho.id,
             tipoCasoId: cita.tipoCaso?.id ?? '',
+            tipoCitaId: cita.tipoCita?.id ?? '',
+            oficinaId: cita.oficina?.id ?? '',
             descripcion: cita.descripcion ?? '',
             urgencia: cita.urgencia,
             telefonoContacto: cita.telefonoContacto ?? ''
@@ -149,6 +170,8 @@ export class CitaFormComponent implements OnInit {
           abogadoId: formValue.abogadoId,
           areaDerechoId: formValue.areaDerechoId,
           tipoCasoId: formValue.tipoCasoId,
+          tipoCitaId: formValue.tipoCitaId,
+          oficinaId: formValue.oficinaId,
           urgencia: formValue.urgencia
         };
         if (formValue.descripcion?.trim()) updateData['descripcion'] = formValue.descripcion.trim();
@@ -166,6 +189,9 @@ export class CitaFormComponent implements OnInit {
           abogadoId: formValue.abogadoId,
           areaDerechoId: formValue.areaDerechoId,
           tipoCasoId: formValue.tipoCasoId,
+          tipoCitaId: formValue.tipoCitaId,
+          oficinaId: formValue.oficinaId,
+          origen: 'panel_web',
           urgencia: formValue.urgencia
         };
         if (formValue.descripcion?.trim()) citaData.descripcion = formValue.descripcion.trim();

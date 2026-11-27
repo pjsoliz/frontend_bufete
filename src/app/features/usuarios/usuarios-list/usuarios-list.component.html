@@ -46,7 +46,7 @@
         <select id="rol-usuarios" class="form-control" [(ngModel)]="filtroRol" (change)="onFiltroChange()">
           <option value="todos">Todos los roles</option>
           <option value="admin">Administrador</option>
-          <option value="asistente_legal">Asistente Legal</option>
+          <option value="abogado">Abogado</option>
         </select>
       </div>
 
@@ -138,8 +138,8 @@
                         </span>
                       } @else {
                         <span class="badge badge-secondary">
-                          <i-lucide name="clipboard-list" [size]="12"></i-lucide>
-                          <span>Asistente Legal</span>
+                          <i-lucide [name]="getRolIconName(usuario.rol)" [size]="12"></i-lucide>
+                          <span>{{ getRolTexto(usuario.rol) }}</span>
                         </span>
                       }
                     </td>

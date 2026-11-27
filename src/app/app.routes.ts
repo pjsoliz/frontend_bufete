@@ -29,7 +29,7 @@ export const routes: Routes = [
       {
         path: 'clientes',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'asistente_legal'] },
+        data: { roles: ['admin', 'abogado'] },
         children: [
           {
             path: '',
@@ -57,25 +57,25 @@ export const routes: Routes = [
             path: '',
             loadComponent: () => import('./features/citas/citas-list/citas-list.component').then(m => m.CitasListComponent),
             canActivate: [roleGuard],
-            data: { roles: ['admin', 'abogado', 'asistente_legal'] }
+            data: { roles: ['admin', 'abogado'] }
           },
           {
             path: 'nueva',
             loadComponent: () => import('./features/citas/cita-form/cita-form.component').then(m => m.CitaFormComponent),
             canActivate: [roleGuard],
-            data: { roles: ['admin', 'abogado', 'asistente_legal'] }
+            data: { roles: ['admin', 'abogado'] }
           },
           {
             path: 'editar/:id',
             loadComponent: () => import('./features/citas/cita-form/cita-form.component').then(m => m.CitaFormComponent),
             canActivate: [roleGuard],
-            data: { roles: ['admin', 'abogado', 'asistente_legal'] }
+            data: { roles: ['admin', 'abogado'] }
           },
           {
             path: ':id',
             loadComponent: () => import('./features/citas/cita-detalle/cita-detalle.component').then(m => m.CitaDetalleComponent),
             canActivate: [roleGuard],
-            data: { roles: ['admin', 'abogado', 'asistente_legal'] }
+            data: { roles: ['admin', 'abogado'] }
           }
         ]
       },

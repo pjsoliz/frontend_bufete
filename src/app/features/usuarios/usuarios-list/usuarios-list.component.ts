@@ -15,11 +15,13 @@ interface UsuarioStats {
 
 const ROL_TEXTOS: Record<string, string> = {
   admin: 'Administrador',
+  abogado: 'Abogado',
   asistente_legal: 'Asistente Legal'
 };
 
 const ROL_ICONS: Record<string, string> = {
   admin: 'shield',
+  abogado: 'scale',
   asistente_legal: 'clipboard-list'
 };
 
