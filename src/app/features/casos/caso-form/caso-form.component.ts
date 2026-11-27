@@ -1,0 +1,183 @@
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { forkJoin } from 'rxjs';
+import { CasosService, CasoCreate } from '../../../core/services/casos.service';
+import { ClientesService, Cliente } from '../../../core/services/clientes.service';
+import { AbogadosService } from '../../../core/services/abogados.service';
+import { SwalService } from '../../../core/services/swal.service';
+import { environment } from '../../../../environments/environment';
+import { AppIconsModule } from '../../../shared/icons';
+
+interface CatalogoItem { id: string; nombre: string; }
+
+@Component({
+  standalone: true,
+  selector: 'app-caso-form',
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, AppIconsModule],
+  templateUrl: './caso-form.component.html',
+  styleUrls: ['./caso-form.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class CasoFormComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private casosService = inject(CasosService);
+  private clientesService = inject(ClientesService);
+  private abogadosService = inject(AbogadosService);
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private swal = inject(SwalService);
+
+  readonly loading = signal(false);
+  readonly isEditMode = signal(false);
+  readonly errorMessage = signal('');
+
+  readonly clientes = signal<Cliente[]>([]);
+  readonly abogados = signal<CatalogoItem[]>([]);
+  readonly areasDerecho = signal<CatalogoItem[]>([]);
+  readonly tiposCaso = signal<CatalogoItem[]>([]);
+
+  private casoId: string | null = null;
+
+  casoForm: FormGroup = this.fb.group({
+    titulo: ['', [Validators.required, Validators.minLength(4)]],
+    descripcion: [''],
+    clienteId: ['', Validators.required],
+    abogadoId: ['', Validators.required],
+    areaDerechoId: [''],
+    tipoCasoId: [''],
+    estado: ['en_evaluacion', Validators.required],
+    etapaProcesal: ['inicio', Validators.required],
+    prioridad: ['media', Validators.required],
+    nurej: [''],
+    juzgado: [''],
+    fechaInicio: [new Date().toISOString().split('T')[0]],
+    fechaProximoVencimiento: ['']
+  });
+
+  ngOnInit(): void {
+    this.cargarCatalogos();
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.isEditMode.set(true);
+      this.casoId = id;
+      this.cargarCaso(id);
+    }
+  }
+
+  private cargarCatalogos(): void {
+    this.loading.set(true);
+    forkJoin({
+      clientes: this.clientesService.getClientes(),
+      abogados: this.abogadosService.getAbogados(),
+      areas: this.http.get<CatalogoItem[]>(`${environment.apiUrl}/areas-derecho`),
+      tiposCaso: this.http.get<CatalogoItem[]>(`${environment.apiUrl}/tipos-caso`)
+    }).subscribe({
+      next: (data) => {
+        this.clientes.set(data.clientes);
+        this.abogados.set(data.abogados);
+        this.areasDerecho.set(data.areas);
+        this.tiposCaso.set(data.tiposCaso);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.errorMessage.set('Error al cargar los catálogos del formulario.');
+        this.loading.set(false);
+      }
+    });
+  }
+
+  private cargarCaso(id: string): void {
+    this.loading.set(true);
+    this.casosService.getCasoById(id).subscribe({
+      next: (caso) => {
+        this.casoForm.patchValue({
+          titulo: caso.titulo,
+          descripcion: caso.descripcion ?? '',
+          clienteId: caso.clienteId,
+          abogadoId: caso.abogadoId,
+          areaDerechoId: caso.areaDerechoId ?? '',
+          tipoCasoId: caso.tipoCasoId ?? '',
+          estado: caso.estado,
+          etapaProcesal: caso.etapaProcesal,
+          prioridad: caso.prioridad,
+          nurej: caso.nurej ?? '',
+          juzgado: caso.juzgado ?? '',
+          fechaInicio: caso.fechaInicio,
+          fechaProximoVencimiento: caso.fechaProximoVencimiento ?? ''
+        });
+        this.loading.set(false);
+      },
+      error: () => {
+        this.errorMessage.set('No se pudo cargar el expediente del caso.');
+        this.loading.set(false);
+      }
+    });
+  }
+
+  onSubmit(): void {
+    if (this.casoForm.invalid) {
+      Object.keys(this.casoForm.controls).forEach(k => this.casoForm.get(k)?.markAsTouched());
+      this.errorMessage.set('Complete los campos obligatorios.');
+      return;
+    }
+
+    this.loading.set(true);
+    this.errorMessage.set('');
+    const v = this.casoForm.value;
+
+    const payload: CasoCreate = {
+      titulo: v.titulo.trim(),
+      clienteId: v.clienteId,
+      abogadoId: v.abogadoId,
+      estado: v.estado,
+      etapaProcesal: v.etapaProcesal,
+      prioridad: v.prioridad,
+      ...(v.descripcion?.trim() && { descripcion: v.descripcion.trim() }),
+      ...(v.areaDerechoId && { areaDerechoId: v.areaDerechoId }),
+      ...(v.tipoCasoId && { tipoCasoId: v.tipoCasoId }),
+      ...(v.nurej?.trim() && { nurej: v.nurej.trim() }),
+      ...(v.juzgado?.trim() && { juzgado: v.juzgado.trim() }),
+      ...(v.fechaInicio && { fechaInicio: v.fechaInicio }),
+      ...(v.fechaProximoVencimiento && { fechaProximoVencimiento: v.fechaProximoVencimiento })
+    };
+
+    if (this.isEditMode() && this.casoId) {
+      this.casosService.updateCaso(this.casoId, payload).subscribe({
+        next: () => {
+          this.loading.set(false);
+          this.swal.toast('Caso actualizado exitosamente');
+          this.router.navigate(['/casos', this.casoId]);
+        },
+        error: () => {
+          this.loading.set(false);
+          this.errorMessage.set('Error al actualizar el caso.');
+        }
+      });
+    } else {
+      this.casosService.createCaso(payload).subscribe({
+        next: (creado) => {
+          this.loading.set(false);
+          this.swal.toast('Caso registrado exitosamente');
+          this.router.navigate(['/casos', creado.id]);
+        },
+        error: () => {
+          this.loading.set(false);
+          this.errorMessage.set('Error al crear el caso.');
+        }
+      });
+    }
+  }
+
+  cancelar(): void {
+    if (this.casoForm.dirty) {
+      this.swal.confirm('¿Cancelar cambios?', 'Se perderán los cambios no guardados.')
+        .then(ok => { if (ok) this.router.navigate(['/casos']); });
+    } else {
+      this.router.navigate(['/casos']);
+    }
+  }
+}

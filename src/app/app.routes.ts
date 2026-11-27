@@ -80,6 +80,29 @@ export const routes: Routes = [
         ]
       },
       {
+        path: 'casos',
+        canActivate: [roleGuard],
+        data: { roles: ['admin', 'abogado'] },
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/casos/casos-list/casos-list.component').then(m => m.CasosListComponent)
+          },
+          {
+            path: 'nuevo',
+            loadComponent: () => import('./features/casos/caso-form/caso-form.component').then(m => m.CasoFormComponent)
+          },
+          {
+            path: 'editar/:id',
+            loadComponent: () => import('./features/casos/caso-form/caso-form.component').then(m => m.CasoFormComponent)
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./features/casos/caso-detalle/caso-detalle.component').then(m => m.CasoDetalleComponent)
+          }
+        ]
+      },
+      {
         path: 'reportes',
         canActivate: [roleGuard],
         data: { roles: ['admin', 'administrador'] },

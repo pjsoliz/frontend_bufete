@@ -38,6 +38,22 @@
         <div class="active-indicator"></div>
       </a>
 
+      <!-- Casos Jurídicos -->
+      <a 
+        routerLink="/casos" 
+        routerLinkActive="active"
+        class="nav-item"
+        [title]="isCollapsed() ? 'Gestión de Casos' : ''"
+      >
+        <div class="nav-icon-wrapper">
+          <i-lucide name="briefcase" [size]="20"></i-lucide>
+        </div>
+        @if (!isCollapsed()) {
+          <span class="nav-text">Casos</span>
+        }
+        <div class="active-indicator"></div>
+      </a>
+
       <!-- Clientes -->
       <a 
         routerLink="/clientes" 

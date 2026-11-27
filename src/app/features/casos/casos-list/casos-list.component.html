@@ -1,0 +1,165 @@
+<div class="casos-container fade-in">
+  <header class="casos-header">
+    <div class="header-left">
+      <div class="header-badge">
+        <i-lucide name="briefcase" [size]="14"></i-lucide>
+        <span>Expedientes Judiciales</span>
+      </div>
+      <h1>Gestión de Casos & Procesos</h1>
+      <p>Control integral de causas, etapas procesales, NUREJ y actuaciones del bufete.</p>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary btn-lg" (click)="nuevoCaso()">
+        <i-lucide name="plus" [size]="18"></i-lucide>
+        <span>Nuevo Caso</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Filtros -->
+  <section class="card card-glass filtros-section">
+    <div class="filtros-grid">
+      <div class="form-group filtro-item">
+        <label class="form-label" for="busqueda-casos">
+          <i-lucide name="search" [size]="14"></i-lucide>
+          <span>Buscar por código, título, NUREJ o cliente</span>
+        </label>
+        <div class="input-group">
+          <i-lucide name="search" class="input-icon" [size]="16"></i-lucide>
+          <input
+            id="busqueda-casos"
+            type="text"
+            placeholder="Ej: CASO-2026, Asistencia Familiar, NUREJ..."
+            [ngModel]="filtroBusqueda()"
+            (ngModelChange)="filtroBusqueda.set($event)"
+            class="form-control"
+          />
+        </div>
+      </div>
+
+      <div class="form-group filtro-item">
+        <label class="form-label" for="estado-casos">
+          <i-lucide name="filter" [size]="14"></i-lucide>
+          <span>Estado del Caso</span>
+        </label>
+        <select id="estado-casos" class="form-control" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
+          <option value="todos">Todos los estados</option>
+          <option value="en_evaluacion">En Evaluación</option>
+          <option value="en_proceso">En Proceso</option>
+          <option value="audiencia">Audiencia</option>
+          <option value="sentencia">Sentencia</option>
+          <option value="cerrado">Cerrado</option>
+          <option value="archivado">Archivado</option>
+        </select>
+      </div>
+
+      <div class="form-group filtro-item">
+        <label class="form-label" for="prioridad-casos">
+          <i-lucide name="alert-triangle" [size]="14"></i-lucide>
+          <span>Prioridad</span>
+        </label>
+        <select id="prioridad-casos" class="form-control" [ngModel]="filtroPrioridad()" (ngModelChange)="filtroPrioridad.set($event)">
+          <option value="todos">Todas</option>
+          <option value="alta">Alta</option>
+          <option value="media">Media</option>
+          <option value="baja">Baja</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">Cargando expedientes de casos...</p>
+    </div>
+  } @else {
+    <div class="casos-content">
+      <div class="casos-toolbar">
+        <span class="results-counter">
+          Mostrando <strong>{{ casosFiltrados().length }}</strong> de <strong>{{ casos().length }}</strong> expedientes
+        </span>
+      </div>
+
+      @if (casosFiltrados().length === 0) {
+        <div class="card empty-state-card">
+          <div class="empty-icon-box">
+            <i-lucide name="folder-open" [size]="48"></i-lucide>
+          </div>
+          <h3>No se encontraron casos</h3>
+          <p>Registre el primer expediente o ajuste los filtros de búsqueda.</p>
+          <button class="btn btn-primary" (click)="nuevoCaso()">
+            <i-lucide name="plus" [size]="16"></i-lucide>
+            <span>Abrir Nuevo Caso</span>
+          </button>
+        </div>
+      } @else {
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Código / Título</th>
+                  <th>Cliente</th>
+                  <th>Abogado</th>
+                  <th>Área / Tipo</th>
+                  <th>Prioridad</th>
+                  <th>Estado</th>
+                  <th>Inicio</th>
+                  <th style="text-align: right;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (caso of casosFiltrados(); track caso.id) {
+                  <tr class="caso-row" (click)="verDetalle(caso.id)">
+                    <td>
+                      <div class="cell-case">
+                        <span class="case-code">{{ caso.codigoCaso }}</span>
+                        <span class="case-title">{{ caso.titulo }}</span>
+                        @if (caso.nurej) {
+                          <span class="case-nurej">NUREJ: {{ caso.nurej }}</span>
+                        }
+                      </div>
+                    </td>
+                    <td>{{ caso.cliente?.nombreCompleto || 'Sin cliente' }}</td>
+                    <td>{{ caso.abogado?.nombre || 'Sin asignar' }}</td>
+                    <td>
+                      <div class="cell-area">
+                        <span class="badge badge-secondary">{{ caso.areaDerecho?.nombre || 'General' }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge" [ngClass]="getPrioridadClass(caso.prioridad)">
+                        {{ caso.prioridad | titlecase }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge" [ngClass]="getEstadoClass(caso.estado)">
+                        <span class="badge-dot"></span>
+                        <span>{{ getEstadoTexto(caso.estado) }}</span>
+                      </span>
+                    </td>
+                    <td>{{ formatearFecha(caso.fechaInicio) }}</td>
+                    <td style="text-align: right;" (click)="$event.stopPropagation()">
+                      <div class="row-actions">
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="verDetalle(caso.id)" title="Ver Expediente">
+                          <i-lucide name="eye" [size]="15"></i-lucide>
+                        </button>
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarCaso(caso.id, $event)" title="Editar">
+                          <i-lucide name="edit-2" [size]="15"></i-lucide>
+                        </button>
+                        <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarCaso(caso, $event)" title="Eliminar">
+                          <i-lucide name="trash-2" [size]="15"></i-lucide>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

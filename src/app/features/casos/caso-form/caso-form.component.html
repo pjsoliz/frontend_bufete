@@ -1,0 +1,176 @@
+<div class="form-container fade-in">
+  <header class="form-header">
+    <button class="btn btn-secondary btn-sm" (click)="cancelar()">
+      <i-lucide name="arrow-left" [size]="16"></i-lucide>
+      <span>Volver</span>
+    </button>
+    <div class="header-titles">
+      <div class="header-badge">
+        <i-lucide [name]="isEditMode() ? 'edit-2' : 'plus'" [size]="14"></i-lucide>
+        <span>Expediente Legal</span>
+      </div>
+      <h1>{{ isEditMode() ? 'Editar Caso Jurídico' : 'Abrir Nuevo Caso' }}</h1>
+      <p>Registre los datos procesales, partes involucradas y seguimiento del expediente.</p>
+    </div>
+  </header>
+
+  @if (loading() && !casoForm.value.titulo) {
+    <div class="loading-state">
+      <div class="spinner spinner-gold"></div>
+      <p class="loading-text">Cargando formulario...</p>
+    </div>
+  }
+
+  <form [formGroup]="casoForm" (ngSubmit)="onSubmit()" class="caso-form">
+    @if (errorMessage()) {
+      <div class="alert alert-danger">
+        <i-lucide name="alert-triangle" [size]="18"></i-lucide>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <div class="card form-section-card">
+      <div class="card-header card-header-gold">
+        <div class="card-title-group">
+          <i-lucide name="briefcase" [size]="18"></i-lucide>
+          <h2 class="card-title">Identificación & Partes</h2>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label class="form-label" for="titulo">Título del Caso *</label>
+          <input id="titulo" type="text" formControlName="titulo" class="form-control"
+            placeholder="Ej: Demanda de Asistencia Familiar - Gómez" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="clienteId">Cliente *</label>
+          <select id="clienteId" formControlName="clienteId" class="form-control">
+            <option value="">Seleccione un cliente</option>
+            @for (c of clientes(); track c.id) {
+              <option [value]="c.id">{{ c.nombreCompleto }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="abogadoId">Abogado Responsable *</label>
+          <select id="abogadoId" formControlName="abogadoId" class="form-control">
+            <option value="">Seleccione un abogado</option>
+            @for (a of abogados(); track a.id) {
+              <option [value]="a.id">{{ a.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="areaDerechoId">Área de Derecho</label>
+          <select id="areaDerechoId" formControlName="areaDerechoId" class="form-control">
+            <option value="">Seleccione el área</option>
+            @for (area of areasDerecho(); track area.id) {
+              <option [value]="area.id">{{ area.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="tipoCasoId">Tipo de Proceso</label>
+          <select id="tipoCasoId" formControlName="tipoCasoId" class="form-control">
+            <option value="">Seleccione el tipo</option>
+            @for (tc of tiposCaso(); track tc.id) {
+              <option [value]="tc.id">{{ tc.nombre }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-section-card">
+      <div class="card-header card-header-gold">
+        <div class="card-title-group">
+          <i-lucide name="scale" [size]="18"></i-lucide>
+          <h2 class="card-title">Datos Procesales & Seguimiento</h2>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="estado">Estado *</label>
+          <select id="estado" formControlName="estado" class="form-control">
+            <option value="en_evaluacion">En Evaluación</option>
+            <option value="en_proceso">En Proceso</option>
+            <option value="audiencia">Audiencia</option>
+            <option value="sentencia">Sentencia</option>
+            <option value="cerrado">Cerrado</option>
+            <option value="archivado">Archivado</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="etapaProcesal">Etapa Procesal *</label>
+          <select id="etapaProcesal" formControlName="etapaProcesal" class="form-control">
+            <option value="inicio">Inicio / Recepción</option>
+            <option value="demanda">Demanda Inicial</option>
+            <option value="contestacion">Contestación</option>
+            <option value="audiencia_preliminar">Audiencia Preliminar</option>
+            <option value="prueba">Etapa Probatoria</option>
+            <option value="alegatos">Alegatos</option>
+            <option value="resolucion">Resolución / Sentencia</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prioridad">Prioridad *</label>
+          <select id="prioridad" formControlName="prioridad" class="form-control">
+            <option value="alta">Alta</option>
+            <option value="media">Media</option>
+            <option value="baja">Baja</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="nurej">NUREJ / Código Judicial</label>
+          <input id="nurej" type="text" formControlName="nurej" class="form-control" placeholder="Ej: 2026004512" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="juzgado">Juzgado</label>
+          <input id="juzgado" type="text" formControlName="juzgado" class="form-control"
+            placeholder="Ej: Juzgado Público de Familia 3ro" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fechaInicio">Fecha de Inicio</label>
+          <input id="fechaInicio" type="date" formControlName="fechaInicio" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fechaProximoVencimiento">Próximo Vencimiento / Audiencia</label>
+          <input id="fechaProximoVencimiento" type="date" formControlName="fechaProximoVencimiento" class="form-control" />
+        </div>
+
+        <div class="form-group full-width">
+          <label class="form-label" for="descripcion">Resumen / Hechos del Caso</label>
+          <textarea id="descripcion" formControlName="descripcion" rows="4" class="form-control"
+            placeholder="Describa los antecedentes relevantes, pretensiones y observaciones..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions-bar">
+      <button type="button" class="btn btn-secondary btn-lg" (click)="cancelar()" [disabled]="loading()">
+        <span>Cancelar</span>
+      </button>
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="casoForm.invalid || loading()">
+        @if (loading()) {
+          <div class="spinner spinner-sm"></div>
+          <span>Guardando...</span>
+        } @else {
+          <i-lucide name="check" [size]="18"></i-lucide>
+          <span>{{ isEditMode() ? 'Guardar Cambios' : 'Registrar Caso' }}</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>

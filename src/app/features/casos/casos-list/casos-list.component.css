@@ -1,0 +1,136 @@
+.casos-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.casos-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-acento-dorado);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.casos-header h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--color-primario);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.25rem;
+}
+
+.casos-header p {
+  font-size: 0.875rem;
+  color: var(--color-texto-secundario);
+}
+
+.filtros-section {
+  padding: 1.25rem 1.5rem;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.filtro-item {
+  margin-bottom: 0;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  gap: 1rem;
+}
+
+.casos-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.results-counter {
+  font-size: 0.8125rem;
+  color: var(--color-texto-secundario);
+}
+
+.caso-row {
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.cell-case {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.case-code {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-acento-dorado);
+  letter-spacing: 0.04em;
+}
+
+.case-title {
+  font-weight: 600;
+  color: var(--color-primario);
+}
+
+.case-nurej {
+  font-size: 0.75rem;
+  color: var(--color-texto-secundario);
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.empty-state-card {
+  text-align: center;
+  padding: 3.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.empty-icon-box {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primario-light);
+  color: var(--color-primario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .filtros-grid {
+    grid-template-columns: 1fr;
+  }
+}
