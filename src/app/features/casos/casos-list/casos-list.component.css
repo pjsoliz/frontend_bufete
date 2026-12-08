@@ -53,6 +53,23 @@
   margin-bottom: 0;
 }
 
+.input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-group .input-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--color-texto-secundario);
+  pointer-events: none;
+}
+
+.input-group .form-control {
+  padding-left: 2.5rem;
+}
+
 .loading-state {
   display: flex;
   flex-direction: column;

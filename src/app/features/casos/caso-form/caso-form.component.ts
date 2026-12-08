@@ -146,7 +146,20 @@ export class CasoFormComponent implements OnInit {
     };
 
     if (this.isEditMode() && this.casoId) {
-      this.casosService.updateCaso(this.casoId, payload).subscribe({
+      const updatePayload: Partial<CasoCreate> = {
+        titulo: v.titulo.trim(),
+        abogadoId: v.abogadoId,
+        estado: v.estado,
+        etapaProcesal: v.etapaProcesal,
+        prioridad: v.prioridad,
+        ...(v.descripcion?.trim() && { descripcion: v.descripcion.trim() }),
+        ...(v.areaDerechoId && { areaDerechoId: v.areaDerechoId }),
+        ...(v.tipoCasoId && { tipoCasoId: v.tipoCasoId }),
+        ...(v.nurej?.trim() && { nurej: v.nurej.trim() }),
+        ...(v.juzgado?.trim() && { juzgado: v.juzgado.trim() }),
+        ...(v.fechaProximoVencimiento && { fechaProximoVencimiento: v.fechaProximoVencimiento })
+      };
+      this.casosService.updateCaso(this.casoId, updatePayload).subscribe({
         next: () => {
           this.loading.set(false);
           this.swal.toast('Caso actualizado exitosamente');
