@@ -220,7 +220,7 @@
               </h3>
             </div>
             <div class="ranking-list">
-              @for (caso of casosSolicitados.slice(0, 5); track $index) {
+              @for (caso of casosSolicitados.slice(0, 5); track caso.tipoCaso ?? $index) {
                 <div class="ranking-row">
                   <span class="rank-index">{{ $index + 1 }}</span>
                   <span class="rank-name">{{ caso.tipoCaso || 'Sin especificar' }}</span>
@@ -239,7 +239,7 @@
               </h3>
             </div>
             <div class="ranking-list">
-              @for (abogado of abogadosSolicitados.slice(0, 5); track $index) {
+              @for (abogado of abogadosSolicitados.slice(0, 5); track abogado.abogado ?? $index) {
                 <div class="ranking-row">
                   <span class="rank-index">{{ $index + 1 }}</span>
                   <span class="rank-name">{{ abogado.abogado || 'Sin asignar' }}</span>

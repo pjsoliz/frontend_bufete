@@ -42,7 +42,7 @@
                 <span class="badge badge-secondary">
                   {{ c.tipoCita ? c.tipoCita.nombre : 'Consulta General' }}
                 </span>
-                <span class="badge" [ngClass]="getEstadoClass(c.estado)">
+                <span class="badge" [class]="getEstadoClass(c.estado)">
                   <span class="badge-dot"></span>
                   {{ getEstadoTexto(c.estado) }}
                 </span>
@@ -194,7 +194,7 @@
             </div>
             
             <div class="status-big-badge">
-              <div class="status-icon-ring" [ngClass]="getEstadoClass(c.estado)">
+              <div class="status-icon-ring" [class]="getEstadoClass(c.estado)">
                 @if (c.estado === 'pendiente') {
                   <i-lucide name="clock" [size]="38"></i-lucide>
                 }

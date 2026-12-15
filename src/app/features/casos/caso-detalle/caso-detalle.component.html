@@ -33,7 +33,7 @@
               <span class="case-code">{{ c.codigoCaso }}</span>
               <h1>{{ c.titulo }}</h1>
               <div class="badges-row">
-                <span class="badge" [ngClass]="getEstadoClass(c.estado)">
+                <span class="badge" [class]="getEstadoClass(c.estado)">
                   <span class="badge-dot"></span>
                   <span>{{ getEstadoTexto(c.estado) }}</span>
                 </span>

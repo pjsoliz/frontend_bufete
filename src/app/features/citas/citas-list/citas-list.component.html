@@ -170,14 +170,14 @@
 
                     <!-- Urgencia -->
                     <td>
-                      <span class="badge" [ngClass]="getUrgenciaClass(cita.urgencia)">
+                      <span class="badge" [class]="getUrgenciaClass(cita.urgencia)">
                         {{ getUrgenciaTexto(cita.urgencia) }}
                       </span>
                     </td>
 
                     <!-- Estado -->
                     <td>
-                      <span class="badge" [ngClass]="getEstadoClass(cita.estado)">
+                      <span class="badge" [class]="getEstadoClass(cita.estado)">
                         <span class="badge-dot"></span>
                         {{ getEstadoTexto(cita.estado) }}
                       </span>
