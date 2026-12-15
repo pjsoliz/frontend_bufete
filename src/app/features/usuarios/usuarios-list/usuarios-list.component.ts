@@ -4,7 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UsuariosService, Usuario } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface UsuarioStats {
   total: number;
@@ -28,7 +28,7 @@ const ROL_ICONS: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-usuarios-list',
-  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
   templateUrl: './usuarios-list.component.html',
   styleUrls: ['./usuarios-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

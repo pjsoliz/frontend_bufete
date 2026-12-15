@@ -4,7 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 type Plataforma = 'whatsapp' | 'telegram' | 'panel_web';
 
@@ -30,7 +30,7 @@ const PLATAFORMA_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-clientes-list',
-  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
   templateUrl: './clientes-list.component.html',
   styleUrls: ['./clientes-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

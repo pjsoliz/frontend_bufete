@@ -4,7 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface CitasStats {
   total: number;
@@ -43,7 +43,7 @@ const URGENCIA_TEXTOS: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-citas-list',
-  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
   templateUrl: './citas-list.component.html',
   styleUrls: ['./citas-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

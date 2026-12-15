@@ -1,7 +1,7 @@
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { AppIconsModule } from '../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface Faq {
   pregunta: string;
@@ -11,7 +11,7 @@ interface Faq {
 @Component({
   standalone: true,
   selector: 'app-ayuda',
-  imports: [CommonModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule],
   templateUrl: './ayuda.component.html',
   styleUrls: ['./ayuda.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

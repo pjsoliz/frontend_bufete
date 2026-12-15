@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CasosService, Caso, EstadoCaso, EtapaProcesal } from '../../../core/services/casos.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 const ESTADO_LABELS: Record<string, string> = {
   en_evaluacion: 'En Evaluación',
@@ -27,7 +27,7 @@ const ESTADO_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-caso-detalle',
-  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
   templateUrl: './caso-detalle.component.html',
   styleUrls: ['./caso-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, inject, signal, ChangeDetectionStrategy }
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 import { Chart, registerables, ChartConfiguration } from 'chart.js';
 import { ReportesService } from '../../../core/services/reportes.service';
 import { forkJoin } from 'rxjs';
@@ -46,7 +46,7 @@ const LEGEND_BOTTOM = {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
   selector: 'app-reportes-list',
   templateUrl: './reportes-list.component.html',
   styleUrls: ['./reportes-list.component.css'],

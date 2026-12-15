@@ -10,7 +10,7 @@ import { AbogadosService } from '../../../core/services/abogados.service';
 import { OficinasService } from '../../../core/services/oficinas.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface Abogado { id: string; nombre: string; }
 interface AreaDerecho { id: string; nombre: string; }
@@ -41,7 +41,7 @@ function validarDiaLaboral(control: AbstractControl): ValidationErrors | null {
 @Component({
   standalone: true,
   selector: 'app-cita-form',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
   templateUrl: './cita-form.component.html',
   styleUrls: ['./cita-form.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface DashboardStats {
   total_casos: number;
@@ -12,7 +12,7 @@ interface DashboardStats {
 @Component({
   standalone: true,
   selector: 'app-asistente-dashboard',
-  imports: [CommonModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule],
   templateUrl: './asistente-dashboard.component.html',
   styleUrls: ['./asistente-dashboard.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { StorageService } from '../../core/services/storage.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
-import { AppIconsModule } from '../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface PerfilForm { nombreCompleto: string; email: string; }
 interface SeguridadForm { passwordActual: string; passwordNuevo: string; passwordConfirmar: string; }
@@ -14,7 +14,7 @@ interface CurrentUser { id?: string; nombreCompleto?: string; email?: string; ro
 @Component({
   standalone: true,
   selector: 'app-configuracion',
-  imports: [CommonModule, FormsModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
   templateUrl: './configuracion.component.html',
   styleUrls: ['./configuracion.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

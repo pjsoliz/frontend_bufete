@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 const PLATAFORMA_TEXTOS: Record<string, string> = {
   whatsapp: 'WhatsApp',
@@ -20,7 +20,7 @@ const PLATAFORMA_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-cliente-detalle',
-  imports: [CommonModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule],
   templateUrl: './cliente-detalle.component.html',
   styleUrls: ['./cliente-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

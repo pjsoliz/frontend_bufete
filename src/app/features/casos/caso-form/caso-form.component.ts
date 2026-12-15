@@ -9,14 +9,14 @@ import { ClientesService, Cliente } from '../../../core/services/clientes.servic
 import { AbogadosService } from '../../../core/services/abogados.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface CatalogoItem { id: string; nombre: string; }
 
 @Component({
   standalone: true,
   selector: 'app-caso-form',
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
   templateUrl: './caso-form.component.html',
   styleUrls: ['./caso-form.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

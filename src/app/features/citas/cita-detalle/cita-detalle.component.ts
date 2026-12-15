@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 const ESTADO_CLASES: Record<string, string> = {
   pendiente: 'estado-pendiente',
@@ -38,7 +38,7 @@ const TIPO_TEXTOS: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-cita-detalle',
-  imports: [CommonModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule],
   templateUrl: './cita-detalle.component.html',
   styleUrls: ['./cita-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

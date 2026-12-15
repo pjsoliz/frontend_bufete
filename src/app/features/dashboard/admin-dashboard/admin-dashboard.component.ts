@@ -7,7 +7,7 @@ import { UsuariosService } from '../../../core/services/usuarios.service';
 import { ClientesService } from '../../../core/services/clientes.service';
 import { AbogadosService } from '../../../core/services/abogados.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface Estadistica {
   titulo: string;
@@ -72,7 +72,7 @@ type AbogadoRaw = { activo: boolean; };
 @Component({
   standalone: true,
   selector: 'app-dashboard-admin',
-  imports: [CommonModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

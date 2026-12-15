@@ -4,7 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CasosService, Caso } from '../../../core/services/casos.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 const ESTADO_LABELS: Record<string, string> = {
   en_evaluacion: 'En Evaluación',
@@ -33,7 +33,7 @@ const PRIORIDAD_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-casos-list',
-  imports: [CommonModule, RouterModule, FormsModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
   templateUrl: './casos-list.component.html',
   styleUrls: ['./casos-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UsuariosService, Usuario } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 const ROL_TEXTOS: Record<string, string> = {
   admin: 'Administrador',
@@ -16,7 +16,7 @@ const ROL_ICONS: Record<string, string> = { admin: 'shield', abogado: 'scale', a
 @Component({
   standalone: true,
   selector: 'app-usuario-detalle',
-  imports: [CommonModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule],
   templateUrl: './usuario-detalle.component.html',
   styleUrls: ['./usuario-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

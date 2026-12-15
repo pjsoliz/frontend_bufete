@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { EnvironmentProviders, importProvidersFrom } from '@angular/core';
 import {
   LucideAngularModule,
   Menu,
@@ -88,7 +88,7 @@ import {
   Inbox
 } from 'lucide-angular';
 
-const ICONS = {
+export const ICONS = {
   Menu,
   Search,
   Bell,
@@ -176,8 +176,6 @@ const ICONS = {
   Inbox
 };
 
-@NgModule({
-  imports: [LucideAngularModule.pick(ICONS)],
-  exports: [LucideAngularModule]
-})
-export class AppIconsModule {}
+/** Registra los iconos de Lucide para toda la aplicación (se llama desde app.config.ts). */
+export const provideAppIcons = (): EnvironmentProviders =>
+  importProvidersFrom(LucideAngularModule.pick(ICONS));

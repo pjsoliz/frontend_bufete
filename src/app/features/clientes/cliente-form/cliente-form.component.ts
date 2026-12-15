@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } 
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { ClientesService, ClienteCreate } from '../../../core/services/clientes.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { AppIconsModule } from '../../../shared/icons';
+import { LucideAngularModule } from 'lucide-angular';
 
 interface HttpErrorResponse {
   status: number;
@@ -14,7 +14,7 @@ interface HttpErrorResponse {
 @Component({
   standalone: true,
   selector: 'app-cliente-form',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, AppIconsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
   templateUrl: './cliente-form.component.html',
   styleUrls: ['./cliente-form.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
