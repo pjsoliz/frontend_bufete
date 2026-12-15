@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "genesis-frontend-v16": {
+    "genesis-frontend": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -14,7 +14,7 @@
           "builder": "@angular/build:application",
           "options": {
             "outputPath": {
-              "base": "dist/genesis-frontend-v16"
+              "base": "dist/genesis-frontend"
             },
             "index": "src/index.html",
             "polyfills": [
@@ -63,10 +63,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "genesis-frontend-v16:build:production"
+              "buildTarget": "genesis-frontend:build:production"
             },
             "development": {
-              "buildTarget": "genesis-frontend-v16:build:development"
+              "buildTarget": "genesis-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -74,7 +74,7 @@
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n",
           "options": {
-            "buildTarget": "genesis-frontend-v16:build"
+            "buildTarget": "genesis-frontend:build"
           }
         },
         "test": {
