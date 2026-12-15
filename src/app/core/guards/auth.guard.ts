@@ -1,5 +1,5 @@
-import { inject, Injectable } from '@angular/core';
-import { CanActivateFn, CanActivate, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 /**
@@ -16,19 +16,3 @@ export const authGuard: CanActivateFn = () => {
   router.navigate(['/auth/login']);
   return false;
 };
-
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthGuard implements CanActivate {
-  private authService = inject(AuthService);
-  private router = inject(Router);
-
-  canActivate(): boolean {
-    if (this.authService.isAuthenticated()) {
-      return true;
-    }
-    this.router.navigate(['/auth/login']);
-    return false;
-  }
-}
