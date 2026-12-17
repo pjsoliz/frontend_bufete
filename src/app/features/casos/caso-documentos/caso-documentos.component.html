@@ -105,6 +105,8 @@
               </div>
             </div>
 
+            <app-resumir-documento-ia [casoId]="casoId()" [doc]="doc" />
+
             @if (textoAbiertoId() === doc.id) {
               <div class="doc-texto">
                 @if (textoCargando()) {

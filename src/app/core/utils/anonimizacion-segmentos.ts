@@ -36,10 +36,10 @@ export function segmentarOriginal(texto: string, entidades: readonly EntidadAnon
   return segmentos;
 }
 
-/** Separa los seudónimos `[CATEGORIA_n]` del texto anonimizado. */
+/** Separa los seudónimos `[CATEGORIA_n]` (o `[FECHA_n (AAAA)]`) del texto anonimizado. */
 export function segmentarAnonimo(texto: string): SegmentoAnonimo[] {
   const segmentos: SegmentoAnonimo[] = [];
-  const patron = /\[([A-Z_]+)_\d+\]/g;
+  const patron = /\[([A-Z_]+)_\d+(?: \(\d{4}\))?\]/g;
   let cursor = 0;
   let m: RegExpExecArray | null;
   while ((m = patron.exec(texto)) !== null) {

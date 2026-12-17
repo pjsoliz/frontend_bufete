@@ -10,7 +10,12 @@ export type CategoriaAnonimizacion =
   | 'PLACA'
   | 'CAUSA'
   | 'MATRICULA'
-  | 'CUENTA';
+  | 'CUENTA'
+  | 'JUZGADO'
+  | 'LUGAR'
+  | 'INSTITUCION'
+  | 'FECHA'
+  | 'MONTO';
 
 export type EstadoAnonimizacion = 'sin_anonimizar' | 'borrador' | 'revisado';
 
@@ -65,7 +70,12 @@ export const CATEGORIAS_ANONIMIZACION: ReadonlyArray<{
   { valor: 'PLACA', etiqueta: 'Placa', matiz: 95 },
   { valor: 'CAUSA', etiqueta: 'Causa / NUREJ', matiz: 245 },
   { valor: 'MATRICULA', etiqueta: 'Matrícula DD.RR.', matiz: 15 },
-  { valor: 'CUENTA', etiqueta: 'Cuenta bancaria', matiz: 165 }
+  { valor: 'CUENTA', etiqueta: 'Cuenta bancaria', matiz: 165 },
+  { valor: 'JUZGADO', etiqueta: 'Juzgado o tribunal', matiz: 300 },
+  { valor: 'LUGAR', etiqueta: 'Lugar', matiz: 120 },
+  { valor: 'INSTITUCION', etiqueta: 'Institución', matiz: 70 },
+  { valor: 'FECHA', etiqueta: 'Fecha', matiz: 200 },
+  { valor: 'MONTO', etiqueta: 'Monto', matiz: 38 }
 ];
 
 export function infoCategoria(categoria: string): { etiqueta: string; matiz: number } {
