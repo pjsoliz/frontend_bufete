@@ -89,6 +89,7 @@ export class CasosListComponent implements OnInit {
   }
 
   nuevoCaso(): void { this.router.navigate(['/casos/nuevo']); }
+  nuevaAdmision(): void { this.router.navigate(['/casos/admision']); }
   verDetalle(id: string): void { this.router.navigate(['/casos', id]); }
   editarCaso(id: string, event: Event): void {
     event.stopPropagation();

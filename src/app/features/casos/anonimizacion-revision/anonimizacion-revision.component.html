@@ -3,7 +3,7 @@
     <div class="cabecera-fila">
       <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">
         <i-lucide name="arrow-left" [size]="16"></i-lucide>
-        <span>Volver al caso</span>
+        <span>{{ desdeAdmision() ? 'Volver a la admisión' : 'Volver al caso' }}</span>
       </button>
       <div class="cabecera-titulo">
         <h1 class="revision-titulo" [title]="nombreDocumento()">{{ nombreDocumento() }}</h1>
@@ -30,7 +30,7 @@
       <i-lucide name="alert-circle" [size]="28"></i-lucide>
       <p role="alert">{{ error() }}</p>
       <div class="acciones-fila">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">Volver al caso</button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">{{ desdeAdmision() ? 'Volver a la admisión' : 'Volver al caso' }}</button>
         <button type="button" class="btn btn-primary btn-sm" (click)="cargar()">Reintentar</button>
       </div>
     </div>

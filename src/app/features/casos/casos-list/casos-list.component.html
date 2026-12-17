@@ -8,7 +8,11 @@
       <h1>Gestión de Casos & Procesos</h1>
       <p>Control integral de causas, etapas procesales, NUREJ y actuaciones del bufete.</p>
     </div>
-    <div class="header-right">
+    <div class="header-right header-acciones">
+      <button type="button" class="btn btn-secondary btn-lg" (click)="nuevaAdmision()">
+        <i-lucide name="sparkles" [size]="18"></i-lucide>
+        <span>Nueva admisión</span>
+      </button>
       <button class="btn btn-primary btn-lg" (click)="nuevoCaso()">
         <i-lucide name="plus" [size]="18"></i-lucide>
         <span>Nuevo Caso</span>

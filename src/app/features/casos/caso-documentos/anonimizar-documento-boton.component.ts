@@ -38,6 +38,8 @@ export class AnonimizarDocumentoBotonComponent {
 
   readonly casoId = input.required<string>();
   readonly doc = input.required<DocumentoResumen>();
+  /** True si el «caso» es una admisión: la revisión debe volver al asistente. */
+  readonly desdeAdmision = input(false);
   readonly documentoInexistente = output<void>();
 
   readonly trabajando = signal(false);
@@ -69,6 +71,9 @@ export class AnonimizarDocumentoBotonComponent {
   }
 
   private abrir(): void {
-    this.router.navigate(['/casos', this.casoId(), 'documentos', this.doc().id, 'anonimizacion']);
+    this.router.navigate(
+      ['/casos', this.casoId(), 'documentos', this.doc().id, 'anonimizacion'],
+      this.desdeAdmision() ? { queryParams: { volver: 'admision' } } : {}
+    );
   }
 }

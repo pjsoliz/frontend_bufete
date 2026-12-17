@@ -1,0 +1,109 @@
+<form [formGroup]="form" (ngSubmit)="enviar()" novalidate class="panel-cuerpo">
+  @if (duplicados().length > 0 && !clienteExistente()) {
+    <section class="seccion" aria-label="Posibles clientes duplicados">
+      <h3>Este cliente podría ya existir</h3>
+      <div class="panel-cuerpo panel-cuerpo-plano">
+        @for (d of duplicados(); track d.id) {
+          <div class="dup-tarjeta">
+            <div>
+              <strong>{{ d.nombreCompleto }}</strong>
+              <div class="text-muted">
+                {{ d.telefono }} {{ d.email }}
+              </div>
+              <div class="text-muted">{{ etiquetaMotivo(d.motivo) }}</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="usarCliente(d)">
+              <i-lucide name="user-check" [size]="15"></i-lucide>
+              <span>Usar este cliente</span>
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="seccion">
+    <h3>Cliente</h3>
+    @if (clienteExistente(); as c) {
+      <div class="alert alert-info" role="status">
+        <i-lucide name="user-check" [size]="16"></i-lucide>
+        <span>Se vinculará el cliente existente: {{ c.nombreCompleto }}.</span>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="deshacerCliente()">Deshacer</button>
+      </div>
+    }
+    <div class="rejilla" formGroupName="cliente">
+      <div class="form-group rejilla-ancha">
+        <label class="form-label" for="pf-nombre">Nombre completo</label>
+        <input id="pf-nombre" class="form-control" formControlName="nombreCompleto" autocomplete="off" />
+        @if (form.controls.cliente.controls.nombreCompleto.touched && form.controls.cliente.controls.nombreCompleto.invalid) {
+          <small class="text-danger" role="alert">El nombre es obligatorio (mínimo 3 caracteres).</small>
+        }
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pf-tel">Teléfono</label>
+        <input id="pf-tel" class="form-control" formControlName="telefono" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pf-email">Correo</label>
+        <input id="pf-email" type="email" class="form-control" formControlName="email" autocomplete="off" />
+        @if (form.controls.cliente.controls.email.touched && form.controls.cliente.controls.email.invalid) {
+          <small class="text-danger" role="alert">El correo no es válido.</small>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h3>Caso</h3>
+    <div class="rejilla" formGroupName="caso">
+      <div class="form-group rejilla-ancha">
+        <label class="form-label" for="pf-titulo">Título</label>
+        <input id="pf-titulo" class="form-control" formControlName="titulo" autocomplete="off" />
+        @if (form.controls.caso.controls.titulo.touched && form.controls.caso.controls.titulo.invalid) {
+          <small class="text-danger" role="alert">El título es obligatorio (mínimo 4 caracteres).</small>
+        }
+      </div>
+      <div class="form-group rejilla-ancha">
+        <label class="form-label" for="pf-desc">Descripción</label>
+        <textarea id="pf-desc" rows="4" class="form-control" formControlName="descripcion"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pf-area">Área del derecho</label>
+        <select id="pf-area" class="form-control" formControlName="areaDerechoId">
+          <option value="">Sin definir</option>
+          @for (a of areas(); track a.id) { <option [value]="a.id">{{ a.nombre }}</option> }
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pf-tipo">Tipo de caso</label>
+        <select id="pf-tipo" class="form-control" formControlName="tipoCasoId">
+          <option value="">Sin definir</option>
+          @for (t of tiposFiltrados(); track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pf-prio">Prioridad</label>
+        <select id="pf-prio" class="form-control" formControlName="prioridad">
+          <option value="alta">Alta</option>
+          <option value="media">Media</option>
+          <option value="baja">Baja</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pf-juzgado">Juzgado</label>
+        <input id="pf-juzgado" class="form-control" formControlName="juzgado" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pf-nurej">NUREJ</label>
+        <input id="pf-nurej" class="form-control" formControlName="nurej" autocomplete="off" />
+      </div>
+    </div>
+  </section>
+
+  <div class="fila-acciones">
+    <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+      <i-lucide name="check" [size]="16"></i-lucide>
+      <span>Confirmar y crear caso</span>
+    </button>
+  </div>
+</form>

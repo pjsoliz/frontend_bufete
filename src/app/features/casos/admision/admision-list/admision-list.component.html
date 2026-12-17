@@ -1,0 +1,94 @@
+<div class="admision fade-in">
+  <header class="admision-cabecera">
+    <div>
+      <h1>Admisión de casos</h1>
+      <p>Sube el documento de un asunto nuevo y revisa la propuesta de cliente y caso. Nada se crea sin tu confirmación.</p>
+    </div>
+    <div class="fila-acciones">
+      <button type="button" class="btn btn-primary" (click)="nueva()" [disabled]="creando()">
+        <i-lucide name="plus" [size]="16"></i-lucide>
+        <span>Nueva admisión</span>
+      </button>
+    </div>
+  </header>
+
+  @if (eligiendoAbogado()) {
+    <section class="card">
+      <div class="panel-cuerpo">
+        <label class="form-label" for="adm-abogado">¿Para qué abogado es la admisión?</label>
+        @if (errorAbogados()) {
+          <div class="alert alert-danger" role="alert">No se pudieron cargar los abogados.</div>
+        }
+        <select id="adm-abogado" class="form-control" [ngModel]="abogadoElegido()" (ngModelChange)="abogadoElegido.set($event)">
+          <option value="">Selecciona un abogado</option>
+          @for (a of abogados(); track a.id) {
+            <option [value]="a.id">{{ a.nombreCompleto }}</option>
+          }
+        </select>
+        <div class="fila-acciones">
+          <button type="button" class="btn btn-primary btn-sm" (click)="crear()" [disabled]="!abogadoElegido() || creando()">Crear admisión</button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="cancelarEleccion()">Cancelar</button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <section class="card">
+    @if (cargando()) {
+      <div class="estado-centro" role="status">
+        <div class="spinner spinner-gold"></div>
+        <p class="text-muted">Cargando admisiones...</p>
+      </div>
+    } @else if (errorCarga()) {
+      <div class="estado-centro">
+        <i-lucide name="alert-triangle" [size]="28"></i-lucide>
+        <p class="text-muted">No se pudieron cargar las admisiones.</p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">
+          <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    } @else if (admisiones().length === 0) {
+      <div class="estado-centro">
+        <i-lucide name="inbox" [size]="28"></i-lucide>
+        <p class="text-muted">No tienes admisiones en curso.</p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Documentos</th>
+              <th>Anonimización</th>
+              <th>Análisis</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of admisiones(); track a.id) {
+              <tr>
+                <td>{{ fecha(a.createdAt) }}</td>
+                <td>{{ a.numeroDocumentos }}</td>
+                <td><span class="badge" [class]="anon(a.estadoAnonimizacion).clase">{{ anon(a.estadoAnonimizacion).etiqueta }}</span></td>
+                <td>{{ tarea(a.ultimaTarea?.estado) }}</td>
+                <td>
+                  <div class="fila-acciones">
+                    <button type="button" class="btn btn-primary btn-sm" (click)="continuar(a)">
+                      <i-lucide name="arrow-right" [size]="15"></i-lucide>
+                      <span>Continuar</span>
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="descartar(a)" [disabled]="descartando().has(a.id)">
+                      <i-lucide name="trash-2" [size]="15"></i-lucide>
+                      <span>Descartar</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

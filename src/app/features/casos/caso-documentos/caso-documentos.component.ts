@@ -42,6 +42,8 @@ export class CasoDocumentosComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   readonly casoId = input.required<string>();
+  /** True cuando `casoId` es el de una admisión en curso. */
+  readonly desdeAdmision = input(false);
   readonly documentosCambiaron = output<void>();
 
   private selectorArchivo = viewChild<ElementRef<HTMLInputElement>>('selectorArchivo');

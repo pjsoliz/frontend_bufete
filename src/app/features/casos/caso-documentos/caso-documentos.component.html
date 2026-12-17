@@ -88,7 +88,7 @@
                 </div>
               </div>
               <div class="doc-acciones">
-                <app-anonimizar-documento-boton [casoId]="casoId()" [doc]="doc" (documentoInexistente)="cargar()" />
+                <app-anonimizar-documento-boton [casoId]="casoId()" [doc]="doc" [desdeAdmision]="desdeAdmision()" (documentoInexistente)="cargar()" />
                 <button type="button" class="btn btn-secondary btn-icon-only" (click)="descargar(doc)"
                   [attr.aria-label]="'Descargar ' + doc.nombreArchivo" title="Descargar">
                   <i-lucide name="download" [size]="16"></i-lucide>
@@ -105,7 +105,7 @@
               </div>
             </div>
 
-            <app-resumir-documento-ia [casoId]="casoId()" [doc]="doc" />
+            <app-resumir-documento-ia [casoId]="casoId()" [doc]="doc" [desdeAdmision]="desdeAdmision()" />
 
             @if (textoAbiertoId() === doc.id) {
               <div class="doc-texto">

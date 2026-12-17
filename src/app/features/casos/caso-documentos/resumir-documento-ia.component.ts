@@ -79,6 +79,7 @@ export class ResumirDocumentoIaComponent {
 
   readonly casoId = input.required<string>();
   readonly doc = input.required<DocumentoResumen>();
+  readonly desdeAdmision = input(false);
 
   readonly estado = signal<TareaIa['estado'] | null>(null);
   readonly resumen = signal<ResultadoResumen | null>(null);
@@ -132,6 +133,9 @@ export class ResumirDocumentoIaComponent {
   }
 
   irARevision(): void {
-    this.router.navigate(['/casos', this.casoId(), 'documentos', this.doc().id, 'anonimizacion']);
+    this.router.navigate(
+      ['/casos', this.casoId(), 'documentos', this.doc().id, 'anonimizacion'],
+      this.desdeAdmision() ? { queryParams: { volver: 'admision' } } : {}
+    );
   }
 }

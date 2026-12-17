@@ -86,10 +86,18 @@ export class AnonimizacionRevisionComponent implements OnInit {
   ngOnInit(): void {
     this.casoId.set(this.route.snapshot.paramMap.get('id') ?? '');
     this.docId.set(this.route.snapshot.paramMap.get('docId') ?? '');
+    this.desdeAdmision.set(this.route.snapshot.queryParamMap.get('volver') === 'admision');
     this.cargar();
   }
 
+  /** Con `?volver=admision` el «caso» es una admisión en curso y se vuelve a su asistente. */
+  readonly desdeAdmision = signal(false);
+
   volver(): void {
+    if (this.desdeAdmision()) {
+      this.router.navigate(['/casos/admision', this.casoId()], { queryParams: { paso: 2 } });
+      return;
+    }
     this.router.navigate(['/casos', this.casoId()]);
   }
 
