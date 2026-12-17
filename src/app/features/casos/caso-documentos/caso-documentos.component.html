@@ -82,11 +82,13 @@
                 <div class="doc-meta">
                   <span class="badge badge-secondary">{{ etiquetaTipo(doc.tipoDocumento) }}</span>
                   <span class="badge" [class]="estado(doc.estadoTexto).clase">{{ estado(doc.estadoTexto).etiqueta }}</span>
+                  <span class="badge" [class]="estadoAnon[doc.estadoAnonimizacion].clase">{{ estadoAnon[doc.estadoAnonimizacion].etiqueta }}</span>
                   <span class="doc-dato">{{ tamano(doc.tamanoBytes) }}</span>
                   <span class="doc-dato">{{ fecha(doc.createdAt) }}</span>
                 </div>
               </div>
               <div class="doc-acciones">
+                <app-anonimizar-documento-boton [casoId]="casoId()" [doc]="doc" (documentoInexistente)="cargar()" />
                 <button type="button" class="btn btn-secondary btn-icon-only" (click)="descargar(doc)"
                   [attr.aria-label]="'Descargar ' + doc.nombreArchivo" title="Descargar">
                   <i-lucide name="download" [size]="16"></i-lucide>

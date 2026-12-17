@@ -1,3 +1,5 @@
+import { EstadoAnonimizacion } from './anonimizacion.model';
+
 export type TipoDocumento =
   | 'demanda'
   | 'contestacion'
@@ -21,6 +23,7 @@ export interface DocumentoResumen {
   caracteres: number | null;
   createdAt: string;
   creadoPorUsuarioId: string | null;
+  estadoAnonimizacion: EstadoAnonimizacion;
 }
 
 export interface DocumentoTexto {

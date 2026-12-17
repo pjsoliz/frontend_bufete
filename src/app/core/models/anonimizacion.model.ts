@@ -1,0 +1,74 @@
+export type CategoriaAnonimizacion =
+  | 'PERSONA'
+  | 'MENOR'
+  | 'CI'
+  | 'NIT'
+  | 'TELEFONO'
+  | 'CORREO'
+  | 'DIRECCION'
+  | 'FECHA_NAC'
+  | 'PLACA'
+  | 'CAUSA'
+  | 'MATRICULA'
+  | 'CUENTA';
+
+export type EstadoAnonimizacion = 'sin_anonimizar' | 'borrador' | 'revisado';
+
+/** Posiciones sobre el texto ORIGINAL (fin exclusivo). */
+export interface EntidadAnonimizada {
+  inicio: number;
+  fin: number;
+  categoria: string;
+  seudonimo: string;
+}
+
+export interface Anonimizacion {
+  estado: 'borrador' | 'revisado';
+  version: number;
+  textoAnonimo: string;
+  entidades: EntidadAnonimizada[];
+  cobertura: Record<string, number>;
+  revisadoPor: string | null;
+  revisadoEn: string | null;
+}
+
+export interface AjusteAgregar {
+  inicio: number;
+  fin: number;
+  categoria: CategoriaAnonimizacion;
+}
+
+export interface AjusteQuitar {
+  inicio: number;
+  fin: number;
+}
+
+export interface AjustesAnonimizacion {
+  agregar: AjusteAgregar[];
+  quitar: AjusteQuitar[];
+}
+
+/** `matiz` es el tono HSL (0-360) del resaltado; el color nunca es la única pista (hay etiqueta y aria-label). */
+export const CATEGORIAS_ANONIMIZACION: ReadonlyArray<{
+  valor: CategoriaAnonimizacion;
+  etiqueta: string;
+  matiz: number;
+}> = [
+  { valor: 'PERSONA', etiqueta: 'Persona', matiz: 215 },
+  { valor: 'MENOR', etiqueta: 'Menor', matiz: 330 },
+  { valor: 'CI', etiqueta: 'Cédula de identidad', matiz: 28 },
+  { valor: 'NIT', etiqueta: 'NIT', matiz: 50 },
+  { valor: 'TELEFONO', etiqueta: 'Teléfono', matiz: 145 },
+  { valor: 'CORREO', etiqueta: 'Correo', matiz: 185 },
+  { valor: 'DIRECCION', etiqueta: 'Dirección', matiz: 270 },
+  { valor: 'FECHA_NAC', etiqueta: 'Fecha de nacimiento', matiz: 350 },
+  { valor: 'PLACA', etiqueta: 'Placa', matiz: 95 },
+  { valor: 'CAUSA', etiqueta: 'Causa / NUREJ', matiz: 245 },
+  { valor: 'MATRICULA', etiqueta: 'Matrícula DD.RR.', matiz: 15 },
+  { valor: 'CUENTA', etiqueta: 'Cuenta bancaria', matiz: 165 }
+];
+
+export function infoCategoria(categoria: string): { etiqueta: string; matiz: number } {
+  const info = CATEGORIAS_ANONIMIZACION.find((c) => c.valor === categoria);
+  return info ?? { etiqueta: categoria, matiz: 220 };
+}

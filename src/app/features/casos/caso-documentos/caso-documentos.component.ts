@@ -15,6 +15,8 @@ import {
   TipoDocumento
 } from '../../../core/models/documento.model';
 
+import { AnonimizarDocumentoBotonComponent, ESTADO_ANON } from './anonimizar-documento-boton.component';
+
 const MAX_BYTES = 15 * 1024 * 1024;
 const EXTENSIONES = ['pdf', 'docx', 'txt'];
 
@@ -28,7 +30,7 @@ const ESTADO_TEXTO: Record<EstadoTexto, { etiqueta: string; clase: string }> = {
 @Component({
   standalone: true,
   selector: 'app-caso-documentos',
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, AnonimizarDocumentoBotonComponent],
   templateUrl: './caso-documentos.component.html',
   styleUrls: ['./caso-documentos.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -44,6 +46,7 @@ export class CasoDocumentosComponent implements OnInit {
   private selectorArchivo = viewChild<ElementRef<HTMLInputElement>>('selectorArchivo');
 
   readonly tipos = TIPOS_DOCUMENTO;
+  readonly estadoAnon = ESTADO_ANON;
   readonly extensionesAceptadas = '.pdf,.docx,.txt';
 
   readonly documentos = signal<DocumentoResumen[]>([]);

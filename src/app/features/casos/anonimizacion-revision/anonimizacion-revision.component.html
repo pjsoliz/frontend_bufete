@@ -1,0 +1,115 @@
+<div class="revision fade-in">
+  <header class="card revision-cabecera">
+    <div class="cabecera-fila">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">
+        <i-lucide name="arrow-left" [size]="16"></i-lucide>
+        <span>Volver al caso</span>
+      </button>
+      <div class="cabecera-titulo">
+        <h1 class="revision-titulo" [title]="nombreDocumento()">{{ nombreDocumento() }}</h1>
+        @if (anon(); as a) {
+          <span class="badge" [class]="a.estado === 'revisado' ? 'badge-success' : 'badge-warning'">
+            {{ a.estado === 'revisado' ? 'Revisado' : 'Borrador: falta revisar' }}
+          </span>
+        }
+      </div>
+    </div>
+    <div class="alert alert-warning" role="note">
+      <i-lucide name="alert-triangle" [size]="16"></i-lucide>
+      <span>La detección automática no es perfecta. Revisa todo el texto antes de marcarlo como revisado.</span>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <div class="estado-centro" role="status">
+      <div class="spinner spinner-gold"></div>
+      <p class="text-muted">Preparando la anonimización...</p>
+    </div>
+  } @else if (error()) {
+    <div class="card estado-centro">
+      <i-lucide name="alert-circle" [size]="28"></i-lucide>
+      <p role="alert">{{ error() }}</p>
+      <div class="acciones-fila">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">Volver al caso</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="cargar()">Reintentar</button>
+      </div>
+    </div>
+  } @else if (anon(); as a) {
+    <section class="card leyenda" aria-label="Datos detectados por categoría">
+      <strong class="leyenda-titulo">Datos anonimizados: {{ totalDatos() }}</strong>
+      <ul class="leyenda-lista">
+        @for (l of leyenda(); track l.categoria) {
+          <li class="resaltado leyenda-item" [style.--cat-h]="l.matiz">{{ l.etiqueta }}: {{ l.total }}</li>
+        } @empty {
+          <li class="text-muted">No se detectó ningún dato. Revisa el texto por si falta alguno.</li>
+        }
+      </ul>
+    </section>
+
+    @if (seleccion(); as s) {
+      <div class="card barra-accion" role="group" aria-label="Anonimizar el texto seleccionado">
+        <span class="barra-texto">Seleccionado: <q>{{ s.vista }}</q></span>
+        <label class="visually-hidden" for="cat-nueva">Categoría</label>
+        <select id="cat-nueva" class="form-control" [ngModel]="categoriaNueva()" (ngModelChange)="categoriaNueva.set($event)">
+          @for (c of categorias; track c.valor) {
+            <option [value]="c.valor">{{ c.etiqueta }}</option>
+          }
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" (click)="anonimizarTambien()" [disabled]="trabajando()">
+          <i-lucide name="shield-check" [size]="15"></i-lucide>
+          <span>Anonimizar también</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="cancelarSeleccion()">Cancelar</button>
+      </div>
+    }
+
+    @if (entidadActiva(); as e) {
+      @if (e.entidad; as ent) {
+        <div class="card barra-accion" role="group" aria-label="Quitar dato anonimizado">
+          <span class="barra-texto">{{ etiqueta(ent.categoria) }} ({{ ent.seudonimo }}): <q>{{ e.texto }}</q></span>
+          <button type="button" class="btn btn-danger btn-sm" (click)="noEsDatoPersonal()" [disabled]="trabajando()">
+            <i-lucide name="eye-off" [size]="15"></i-lucide>
+            <span>No es dato personal</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="segmentoActivo.set(null)">Cancelar</button>
+        </div>
+      }
+    }
+
+    <div class="columnas" [class.columnas-ocupadas]="trabajando()" [attr.aria-busy]="trabajando()">
+      <section class="card columna" aria-labelledby="titulo-original">
+        <h2 id="titulo-original" class="columna-titulo">Original</h2>
+        <p class="columna-ayuda">Selecciona un texto para anonimizarlo, o pulsa un resaltado para quitarlo.</p>
+        <div class="texto" tabindex="0" (mouseup)="alSoltarEnOriginal()" (keyup.shift.arrowright)="alSoltarEnOriginal()"
+          (keyup.shift.arrowleft)="alSoltarEnOriginal()" (keyup.shift.arrowdown)="alSoltarEnOriginal()"
+          (keyup.shift.arrowup)="alSoltarEnOriginal()">@for (s of segmentosOriginal(); track $index) {@if (s.entidad; as ent) {<span class="resaltado resaltado-boton" role="button" tabindex="0"
+          [class.resaltado-activo]="segmentoActivo() === $index" [style.--cat-h]="matiz(ent.categoria)"
+          [attr.data-inicio]="s.inicio" [attr.data-fin]="s.fin" [attr.aria-label]="etiquetaAria(ent.categoria, ent.seudonimo)"
+          [attr.aria-pressed]="segmentoActivo() === $index" [title]="etiquetaAria(ent.categoria, ent.seudonimo)"
+          (click)="elegirSegmento($index)" (keydown.enter)="elegirSegmento($index)"
+          (keydown.space)="$event.preventDefault(); elegirSegmento($index)">{{ s.texto }}</span>} @else {<span [attr.data-inicio]="s.inicio" [attr.data-fin]="s.fin">{{ s.texto }}</span>}}</div>
+      </section>
+
+      <section class="card columna" aria-labelledby="titulo-anonimo">
+        <h2 id="titulo-anonimo" class="columna-titulo">Anonimizado</h2>
+        <p class="columna-ayuda">Así verán el texto los agentes de IA cuando el documento esté revisado.</p>
+        <div class="texto">@for (s of segmentosAnonimo(); track $index) {@if (s.categoria; as cat) {<span class="resaltado" [style.--cat-h]="matiz(cat)"
+          [attr.aria-label]="etiquetaAria(cat, s.texto)">{{ s.texto }}</span>} @else {<span>{{ s.texto }}</span>}}</div>
+      </section>
+    </div>
+
+    <footer class="card pie-revision">
+      @if (a.estado === 'revisado') {
+        <p class="pie-info" role="status">
+          <i-lucide name="check-circle" [size]="16"></i-lucide>
+          <span>Revisado{{ a.revisadoPor ? ' por ' + a.revisadoPor : '' }}{{ a.revisadoEn ? ' el ' + fechaHora(a.revisadoEn) : '' }}.</span>
+        </p>
+      } @else {
+        <button type="button" class="btn btn-primary" (click)="marcarRevisado()" [disabled]="trabajando()">
+          <i-lucide name="check" [size]="16"></i-lucide>
+          <span>He revisado este documento</span>
+        </button>
+      }
+    </footer>
+  }
+</div>

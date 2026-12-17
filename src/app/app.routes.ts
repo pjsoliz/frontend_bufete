@@ -97,6 +97,10 @@ export const routes: Routes = [
             loadComponent: () => import('./features/casos/caso-form/caso-form.component').then(m => m.CasoFormComponent)
           },
           {
+            path: ':id/documentos/:docId/anonimizacion',
+            loadComponent: () => import('./features/casos/anonimizacion-revision/anonimizacion-revision.component').then(m => m.AnonimizacionRevisionComponent)
+          },
+          {
             path: ':id',
             loadComponent: () => import('./features/casos/caso-detalle/caso-detalle.component').then(m => m.CasoDetalleComponent)
           }
