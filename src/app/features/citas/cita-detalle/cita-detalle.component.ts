@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
 
 const ESTADO_CLASES: Record<string, string> = {
@@ -56,16 +57,13 @@ export class CitaDetalleComponent implements OnInit {
   readonly esPasada = computed(() => {
     const c = this.cita();
     if (!c) return false;
-    const fechaCita = new Date(c.fecha);
-    const [horas, minutos] = c.hora.split(':');
-    fechaCita.setHours(parseInt(horas), parseInt(minutos), 0, 0);
-    return fechaCita < new Date();
+    return parsearFecha(c.fecha, c.hora) < new Date();
   });
 
   readonly esHoy = computed(() => {
     const c = this.cita();
     if (!c) return false;
-    return new Date().toDateString() === new Date(c.fecha).toDateString();
+    return normalizarFecha(c.fecha) === hoyIso();
   });
 
   readonly tieneNotas = computed(() => {
@@ -155,10 +153,7 @@ export class CitaDetalleComponent implements OnInit {
   getTipoTexto(tipo: string): string { return TIPO_TEXTOS[tipo] ?? tipo; }
 
   formatearFecha(fecha: Date | string): string {
-    const fechaObj = typeof fecha === 'string'
-      ? (() => { const [y, m, d] = fecha.split('-').map(Number); return new Date(y, m - 1, d); })()
-      : new Date(fecha);
-    return fechaObj.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    return parsearFecha(fecha).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   }
 
   formatearHora(hora: string): string { return hora; }

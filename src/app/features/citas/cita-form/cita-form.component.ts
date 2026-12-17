@@ -11,6 +11,7 @@ import { OficinasService } from '../../../core/services/oficinas.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
+import { aFechaIso, hoyIso, normalizarFecha } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
 
 interface Abogado { id: string; nombre: string; }
@@ -221,16 +222,15 @@ export class CitaFormComponent implements OnInit {
     }
   }
 
-  getFechaMinima(): string { return new Date().toISOString().split('T')[0]; }
+  getFechaMinima(): string { return hoyIso(); }
 
   getFechaMaxima(): string {
     const hoy = new Date();
-    return new Date(hoy.getFullYear() + 1, hoy.getMonth(), hoy.getDate()).toISOString().split('T')[0];
+    return aFechaIso(new Date(hoy.getFullYear() + 1, hoy.getMonth(), hoy.getDate()));
   }
 
-  private formatearFechaParaInput(fecha: Date): string {
-    const f = new Date(fecha);
-    return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+  private formatearFechaParaInput(fecha: string | Date): string {
+    return normalizarFecha(fecha);
   }
 
   private getErrorMessage(error: HttpErrorResponse): string {

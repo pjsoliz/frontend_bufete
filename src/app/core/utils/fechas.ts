@@ -1,0 +1,47 @@
+/**
+ * Fechas de calendario (YYYY-MM-DD) en la hora local del navegador.
+ *
+ * La API envía las fechas como texto 'YYYY-MM-DD'. `new Date('YYYY-MM-DD')` las interpreta
+ * como medianoche UTC y en Bolivia (UTC-4) eso es el día anterior; por eso aquí nunca se
+ * construye una fecha a partir de ese texto con el constructor de Date.
+ */
+const FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+function dosDigitos(valor: number): string {
+  return String(valor).padStart(2, '0');
+}
+
+/** Fecha local de un Date como 'YYYY-MM-DD'. */
+export function aFechaIso(fecha: Date): string {
+  return `${fecha.getFullYear()}-${dosDigitos(fecha.getMonth() + 1)}-${dosDigitos(fecha.getDate())}`;
+}
+
+/** Hoy en hora local como 'YYYY-MM-DD'. */
+export function hoyIso(): string {
+  return aFechaIso(new Date());
+}
+
+/**
+ * Normaliza a 'YYYY-MM-DD'. Un texto de solo fecha se devuelve tal cual; un instante con hora
+ * (timestamp ISO o Date) se convierte al día local, no al día UTC.
+ */
+export function normalizarFecha(valor: string | Date): string {
+  if (typeof valor === 'string' && FECHA_ISO.test(valor)) return valor;
+  return aFechaIso(new Date(valor));
+}
+
+/**
+ * Date para mostrar un valor que puede ser solo fecha ('YYYY-MM-DD', se toma como día local)
+ * o un instante con hora (timestamp ISO, se respeta su zona).
+ */
+export function fechaParaMostrar(valor: string | Date): Date {
+  if (typeof valor === 'string' && FECHA_ISO.test(valor)) return parsearFecha(valor);
+  return new Date(valor);
+}
+
+/** Date local para una fecha de calendario y, opcionalmente, una hora 'HH:mm'. */
+export function parsearFecha(valor: string | Date, hora = '00:00'): Date {
+  const [anio, mes, dia] = normalizarFecha(valor).split('-').map(Number);
+  const [horas, minutos] = hora.split(':').map(Number);
+  return new Date(anio, mes - 1, dia, horas || 0, minutos || 0, 0, 0);
+}

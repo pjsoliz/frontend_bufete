@@ -4,6 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
 
 interface CitasStats {
@@ -84,10 +85,7 @@ export class CitasListComponent implements OnInit {
 
         let cumpleFecha = true;
         if (fecha) {
-          const fechaStr = typeof cita.fecha === 'string'
-            ? cita.fecha
-            : new Date(cita.fecha).toISOString().split('T')[0];
-          cumpleFecha = fechaStr === fecha;
+          cumpleFecha = normalizarFecha(cita.fecha) === fecha;
         }
 
         const cumpleBusqueda = !busqueda || [
@@ -197,10 +195,7 @@ export class CitasListComponent implements OnInit {
   getUrgenciaTexto(urgencia: string): string { return URGENCIA_TEXTOS[urgencia] ?? urgencia; }
 
   formatearFecha(fecha: Date | string): string {
-    const fechaObj = typeof fecha === 'string'
-      ? (() => { const [y, m, d] = fecha.split('-').map(Number); return new Date(y, m - 1, d); })()
-      : new Date(fecha);
-    return fechaObj.toLocaleDateString('es-ES', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    return parsearFecha(fecha).toLocaleDateString('es-ES', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   formatearHora(hora: string): string {
@@ -210,20 +205,11 @@ export class CitasListComponent implements OnInit {
   }
 
   esCitaDeHoy(fecha: string | Date): boolean {
-    const ahoraUTC = new Date();
-    const ahoraLocal = new Date(ahoraUTC.getTime() - 4 * 60 * 60 * 1000);
-    const hoy = ahoraLocal.toISOString().split('T')[0];
-    const fechaStr = typeof fecha === 'string' ? fecha : new Date(fecha).toISOString().split('T')[0];
-    return fechaStr === hoy;
+    return normalizarFecha(fecha) === hoyIso();
   }
 
   esCitaProxima(fecha: string | Date, hora: string): boolean {
-    const fechaStr = typeof fecha === 'string' ? fecha : new Date(fecha).toISOString().split('T')[0];
-    const [y, m, d] = fechaStr.split('-').map(Number);
-    const [h, min] = hora.split(':').map(Number);
-    const citaDateTime = new Date(y, m - 1, d, h, min, 0, 0);
-    const ahoraLocal = new Date(Date.now() - 4 * 60 * 60 * 1000);
-    const diffHours = (citaDateTime.getTime() - ahoraLocal.getTime()) / 3_600_000;
+    const diffHours = (parsearFecha(fecha, hora).getTime() - Date.now()) / 3_600_000;
     return diffHours > 0 && diffHours <= 24;
   }
 }

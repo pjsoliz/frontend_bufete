@@ -10,6 +10,7 @@ import { AbogadosService } from '../../../core/services/abogados.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
+import { hoyIso } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
 
 interface CatalogoItem { id: string; nombre: string; }
@@ -63,7 +64,7 @@ export class CasoFormComponent implements OnInit {
     prioridad: ['media', Validators.required],
     nurej: [''],
     juzgado: [''],
-    fechaInicio: [new Date().toISOString().split('T')[0]],
+    fechaInicio: [hoyIso()],
     fechaProximoVencimiento: ['']
   });
 

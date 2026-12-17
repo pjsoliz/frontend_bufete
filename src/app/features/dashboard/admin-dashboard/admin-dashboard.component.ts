@@ -8,6 +8,7 @@ import { ClientesService } from '../../../core/services/clientes.service';
 import { AbogadosService } from '../../../core/services/abogados.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
 
 interface Estadistica {
   titulo: string;
@@ -137,21 +138,21 @@ export class DashboardAdminComponent implements OnInit {
   }
 
   private calcularCitasHoy(citas: CitaRaw[]): CitaRaw[] {
-    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    return citas.filter(c => { const f = new Date(c.fecha); f.setHours(0,0,0,0); return f.getTime() === hoy.getTime(); });
+    const hoy = hoyIso();
+    return citas.filter(c => normalizarFecha(c.fecha) === hoy);
   }
 
   private buildProximas(citas: CitaRaw[]): CitaProxima[] {
     const ahora = new Date();
     return citas
-      .filter(c => new Date(c.fecha) >= ahora && c.estado !== 'cancelada')
-      .sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime())
+      .filter(c => parsearFecha(c.fecha, c.hora ?? '00:00') >= ahora && c.estado !== 'cancelada')
+      .sort((a, b) => parsearFecha(a.fecha, a.hora ?? '00:00').getTime() - parsearFecha(b.fecha, b.hora ?? '00:00').getTime())
       .slice(0, 4)
       .map(c => ({
         id: c.id,
         titulo: c.tipoCita?.nombre ?? 'Consulta',
         cliente: c.cliente?.nombreCompleto ?? 'Cliente no especificado',
-        fecha: new Date(c.fecha),
+        fecha: parsearFecha(c.fecha),
         hora: c.hora ?? '00:00',
         tipo: c.tipoCita?.nombre ?? 'Consulta',
         estado: c.estado
@@ -213,7 +214,7 @@ export class DashboardAdminComponent implements OnInit {
       map[`${f.getFullYear()}-${f.getMonth()}`] = 0;
     }
     citas.forEach(c => {
-      const f = new Date(c.fecha);
+      const f = parsearFecha(c.fecha);
       const key = `${f.getFullYear()}-${f.getMonth()}`;
       if (key in map) map[key]++;
     });

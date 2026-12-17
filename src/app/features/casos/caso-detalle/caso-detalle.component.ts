@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { CasosService, Caso, EstadoCaso, EtapaProcesal } from '../../../core/services/casos.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { fechaParaMostrar } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
 
 const ESTADO_LABELS: Record<string, string> = {
@@ -138,7 +139,7 @@ export class CasoDetalleComponent implements OnInit {
 
   formatearFecha(fecha?: string | null): string {
     if (!fecha) return '-';
-    return new Date(fecha).toLocaleDateString('es-ES', {
+    return fechaParaMostrar(fecha).toLocaleDateString('es-ES', {
       year: 'numeric', month: 'short', day: 'numeric'
     });
   }
