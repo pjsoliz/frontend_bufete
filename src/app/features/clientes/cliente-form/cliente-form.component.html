@@ -164,7 +164,7 @@
 
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="abogadoId">Solo él y el administrador verán a este cliente</label>
+            <label class="form-label" for="abogadoId">Solo él y el administrador verán a este cliente. Al cambiarlo, sus casos abiertos y citas pendientes pasan al nuevo abogado.</label>
             <select id="abogadoId" formControlName="abogadoId" class="form-control">
               <option value="">Sin asignar</option>
               @for (abogado of abogados(); track abogado.id) {

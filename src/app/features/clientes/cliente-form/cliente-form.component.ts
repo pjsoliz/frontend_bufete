@@ -172,7 +172,10 @@ export class ClienteFormComponent implements OnInit {
       }
       return 'Datos inválidos. Verifica los campos del formulario.';
     }
-    if (error.status === 409) return 'Ya existe un cliente con ese teléfono o email.';
+    if (error.status === 409) {
+      const motivo = error.error?.message;
+      return typeof motivo === 'string' ? motivo : 'Ya existe un cliente con ese teléfono o email.';
+    }
     if (error.status === 0) return 'No se pudo conectar con el servidor.';
     return 'Error al guardar el cliente. Intenta de nuevo.';
   }
