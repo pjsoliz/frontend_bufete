@@ -8,6 +8,7 @@ import { CitasService, CitaCreate } from '../../../core/services/citas.service';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { AbogadosService } from '../../../core/services/abogados.service';
 import { OficinasService } from '../../../core/services/oficinas.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
 import { LucideAngularModule } from 'lucide-angular';
@@ -56,6 +57,7 @@ export class CitaFormComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private swal = inject(SwalService);
+  readonly esAdmin = inject(AuthService).isAdmin();
 
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
@@ -91,6 +93,8 @@ export class CitaFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Un abogado no elige responsable: el backend lo toma de su sesión
+    if (!this.esAdmin) this.citaForm.get('abogadoId')?.disable();
     this.cargarDatos();
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {

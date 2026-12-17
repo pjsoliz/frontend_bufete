@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { ClientesService, ClienteCreate } from '../../../core/services/clientes.service';
+import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -25,6 +27,9 @@ export class ClienteFormComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private swal = inject(SwalService);
+  private abogadosService = inject(AbogadosService);
+  readonly esAdmin = inject(AuthService).isAdmin();
+  readonly abogados = signal<Abogado[]>([]);
 
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
@@ -43,10 +48,17 @@ export class ClienteFormComponent implements OnInit {
     telefono: ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
     email: ['', [Validators.email]],
     plataforma: ['panel_web', Validators.required],
-    userIdPlataforma: ['']
+    userIdPlataforma: [''],
+    abogadoId: ['']
   });
 
   ngOnInit(): void {
+    if (this.esAdmin) {
+      this.abogadosService.getAbogados().subscribe({
+        next: (abogados) => this.abogados.set(abogados),
+        error: () => this.errorMessage.set('No se pudo cargar la lista de abogados')
+      });
+    }
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.isEditMode.set(true);
@@ -65,7 +77,8 @@ export class ClienteFormComponent implements OnInit {
             telefono: cliente.telefono,
             email: cliente.email ?? '',
             plataforma: cliente.plataforma ?? 'panel_web',
-            userIdPlataforma: cliente.userIdPlataforma ?? ''
+            userIdPlataforma: cliente.userIdPlataforma ?? '',
+            abogadoId: cliente.abogadoId ?? ''
           });
         }
         this.loading.set(false);
@@ -89,6 +102,10 @@ export class ClienteFormComponent implements OnInit {
         plataforma: formValue.plataforma
       };
 
+      if (this.esAdmin) {
+        if (formValue.abogadoId) clienteData.abogadoId = formValue.abogadoId;
+        else if (this.isEditMode()) clienteData.abogadoId = null;
+      }
       if (formValue.email?.trim()) clienteData.email = formValue.email.trim();
       if (formValue.userIdPlataforma?.trim()) clienteData.userIdPlataforma = formValue.userIdPlataforma.trim();
 

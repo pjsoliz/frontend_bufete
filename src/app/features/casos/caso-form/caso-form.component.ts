@@ -7,11 +7,19 @@ import { forkJoin } from 'rxjs';
 import { CasosService, CasoCreate } from '../../../core/services/casos.service';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { AbogadosService } from '../../../core/services/abogados.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
 import { LucideAngularModule } from 'lucide-angular';
 
 interface CatalogoItem { id: string; nombre: string; }
+interface ErrorApi { error?: { message?: string | string[] }; }
+
+/** Muestra el motivo que da la API (p. ej. cliente de otro abogado). */
+function motivo(e: ErrorApi, porDefecto: string): string {
+  const m = e.error?.message;
+  return (Array.isArray(m) ? m.join(', ') : m) || porDefecto;
+}
 
 @Component({
   standalone: true,
@@ -30,6 +38,7 @@ export class CasoFormComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private swal = inject(SwalService);
+  readonly esAdmin = inject(AuthService).isAdmin();
 
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
@@ -59,6 +68,8 @@ export class CasoFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Un abogado no elige responsable: el backend lo toma de su sesión
+    if (!this.esAdmin) this.casoForm.get('abogadoId')?.disable();
     this.cargarCatalogos();
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
@@ -165,9 +176,9 @@ export class CasoFormComponent implements OnInit {
           this.swal.toast('Caso actualizado exitosamente');
           this.router.navigate(['/casos', this.casoId]);
         },
-        error: () => {
+        error: (e: ErrorApi) => {
           this.loading.set(false);
-          this.errorMessage.set('Error al actualizar el caso.');
+          this.errorMessage.set(motivo(e, 'Error al actualizar el caso.'));
         }
       });
     } else {
@@ -177,9 +188,9 @@ export class CasoFormComponent implements OnInit {
           this.swal.toast('Caso registrado exitosamente');
           this.router.navigate(['/casos', creado.id]);
         },
-        error: () => {
+        error: (e: ErrorApi) => {
           this.loading.set(false);
-          this.errorMessage.set('Error al crear el caso.');
+          this.errorMessage.set(motivo(e, 'Error al crear el caso.'));
         }
       });
     }

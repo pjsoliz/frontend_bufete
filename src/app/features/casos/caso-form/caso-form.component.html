@@ -54,15 +54,17 @@
           </select>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="abogadoId">Abogado Responsable *</label>
-          <select id="abogadoId" formControlName="abogadoId" class="form-control">
-            <option value="">Seleccione un abogado</option>
-            @for (a of abogados(); track a.id) {
-              <option [value]="a.id">{{ a.nombre }}</option>
-            }
-          </select>
-        </div>
+        @if (esAdmin) {
+          <div class="form-group">
+            <label class="form-label" for="abogadoId">Abogado Responsable *</label>
+            <select id="abogadoId" formControlName="abogadoId" class="form-control">
+              <option value="">Seleccione un abogado</option>
+              @for (a of abogados(); track a.id) {
+                <option [value]="a.id">{{ a.nombre }}</option>
+              }
+            </select>
+          </div>
+        }
 
         <div class="form-group">
           <label class="form-label" for="areaDerechoId">Área de Derecho</label>

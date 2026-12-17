@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CasosService, Caso } from '../../../core/services/casos.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -42,6 +43,7 @@ export class CasosListComponent implements OnInit {
   private casosService = inject(CasosService);
   private router = inject(Router);
   private swal = inject(SwalService);
+  readonly esAdmin = inject(AuthService).isAdmin();
 
   readonly casos = signal<Caso[]>([]);
   readonly loading = signal(true);

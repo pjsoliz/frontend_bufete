@@ -13,6 +13,13 @@ export interface Abogado {
   telefono?: string;
   especialidad?: string;
   activo: boolean;
+  usuarioId?: string | null;
+}
+
+export interface AbogadoCambios {
+  nombre?: string;
+  email?: string;
+  usuarioId?: string | null;
 }
 
 type AbogadoRaw = Omit<Abogado, 'nombreCompleto'> & { nombreCompleto?: string };
@@ -31,6 +38,14 @@ export class AbogadosService {
         nombreCompleto: abogado.nombreCompleto || `${abogado.nombre} ${abogado.apellido}`
       })))
     );
+  }
+
+  createAbogado(abogado: AbogadoCambios): Observable<unknown> {
+    return this.http.post(this.apiUrl, abogado);
+  }
+
+  updateAbogado(id: string, cambios: AbogadoCambios): Observable<unknown> {
+    return this.http.put(`${this.apiUrl}/${id}`, cambios);
   }
 
   getAbogadoById(id: string): Observable<Abogado> {

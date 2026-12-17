@@ -156,9 +156,11 @@
                         <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarCliente(cliente.id, $event)" title="Editar Información">
                           <i-lucide name="edit-2" [size]="15"></i-lucide>
                         </button>
-                        <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarCliente(cliente.id, $event)" title="Eliminar Cliente">
-                          <i-lucide name="trash-2" [size]="15"></i-lucide>
-                        </button>
+                        @if (esAdmin) {
+                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarCliente(cliente.id, $event)" title="Eliminar Cliente">
+                            <i-lucide name="trash-2" [size]="15"></i-lucide>
+                          </button>
+                        }
                       </div>
                     </td>
                   </tr>

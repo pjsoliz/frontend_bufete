@@ -64,26 +64,28 @@
           }
         </div>
 
-        <!-- Abogado -->
-        <div class="form-group">
-          <label class="form-label" for="abogadoId">
-            <i-lucide name="briefcase" [size]="14"></i-lucide>
-            <span>Abogado Titular *</span>
-          </label>
-          <select id="abogadoId" formControlName="abogadoId" class="form-control"
-            [class.is-invalid]="citaForm.get('abogadoId')?.invalid && citaForm.get('abogadoId')?.touched">
-            <option value="">Seleccione un abogado</option>
-            @for (abogado of abogados(); track abogado.id) {
-              <option [value]="abogado.id">{{ abogado.nombre }}</option>
+        @if (esAdmin) {
+          <!-- Abogado -->
+          <div class="form-group">
+            <label class="form-label" for="abogadoId">
+              <i-lucide name="briefcase" [size]="14"></i-lucide>
+              <span>Abogado Titular *</span>
+            </label>
+            <select id="abogadoId" formControlName="abogadoId" class="form-control"
+              [class.is-invalid]="citaForm.get('abogadoId')?.invalid && citaForm.get('abogadoId')?.touched">
+              <option value="">Seleccione un abogado</option>
+              @for (abogado of abogados(); track abogado.id) {
+                <option [value]="abogado.id">{{ abogado.nombre }}</option>
+              }
+            </select>
+            @if (citaForm.get('abogadoId')?.invalid && citaForm.get('abogadoId')?.touched) {
+              <div class="invalid-feedback">
+                <i-lucide name="alert-circle" [size]="13"></i-lucide>
+                <span>El abogado es obligatorio</span>
+              </div>
             }
-          </select>
-          @if (citaForm.get('abogadoId')?.invalid && citaForm.get('abogadoId')?.touched) {
-            <div class="invalid-feedback">
-              <i-lucide name="alert-circle" [size]="13"></i-lucide>
-              <span>El abogado es obligatorio</span>
-            </div>
-          }
-        </div>
+          </div>
+        }
       </div>
     </div>
 

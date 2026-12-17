@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -39,6 +40,7 @@ export class ClientesListComponent implements OnInit {
   private clientesService = inject(ClientesService);
   private router = inject(Router);
   private swal = inject(SwalService);
+  readonly esAdmin = inject(AuthService).isAdmin();
 
   readonly clientes = signal<Cliente[]>([]);
   readonly loading = signal(true);

@@ -54,7 +54,7 @@ export interface CasoCreate {
   titulo: string;
   descripcion?: string;
   clienteId: string;
-  abogadoId: string;
+  abogadoId?: string;
   areaDerechoId?: string;
   tipoCasoId?: string;
   estado?: EstadoCaso;

@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } 
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -30,6 +31,7 @@ export class ClienteDetalleComponent implements OnInit {
   private router = inject(Router);
   private clientesService = inject(ClientesService);
   private swal = inject(SwalService);
+  readonly esAdmin = inject(AuthService).isAdmin();
 
   readonly cliente = signal<Cliente | null>(null);
   readonly loading = signal(true);

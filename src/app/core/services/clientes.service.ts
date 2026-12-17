@@ -11,6 +11,7 @@ export interface Cliente {
   email?: string;
   plataforma?: string;
   userIdPlataforma?: string;
+  abogadoId?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -21,6 +22,7 @@ export interface ClienteCreate {
   email?: string;
   plataforma?: string;
   userIdPlataforma?: string;
+  abogadoId?: string | null;
 }
 
 type ClienteRaw = Omit<Cliente, 'nombreCompleto'> & {

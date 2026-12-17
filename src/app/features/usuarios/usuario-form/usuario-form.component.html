@@ -120,6 +120,22 @@
             }
           </select>
         </div>
+
+        @if (usuarioForm.get('rol')?.value === 'abogado') {
+          <div class="form-group">
+            <label class="form-label" for="perfilAbogado">
+              <i-lucide name="scale" [size]="14"></i-lucide>
+              <span>Perfil de Abogado</span>
+            </label>
+            <select id="perfilAbogado" formControlName="perfilAbogado" class="form-control">
+              <option value="">Sin vincular (no podrá ver datos)</option>
+              <option value="nuevo">Crear perfil nuevo con estos datos</option>
+              @for (perfil of perfiles(); track perfil.id) {
+                <option [value]="perfil.id">{{ perfil.nombre }}</option>
+              }
+            </select>
+          </div>
+        }
       </div>
     </div>
 

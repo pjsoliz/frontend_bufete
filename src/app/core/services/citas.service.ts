@@ -62,7 +62,7 @@ export interface CitaCreate {
   fecha: string;
   hora: string;
   clienteId: string;
-  abogadoId: string;
+  abogadoId?: string;
   areaDerechoId: string;
   tipoCitaId?: string;
   tipoCasoId: string;

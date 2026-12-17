@@ -1,7 +1,11 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
 import { UsuariosService } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
@@ -25,6 +29,12 @@ export class UsuarioFormComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private swal = inject(SwalService);
+  private destroyRef = inject(DestroyRef);
+  private abogadosService = inject(AbogadosService);
+
+  /** Abogados sin cuenta, más el ya vinculado a este usuario. */
+  readonly perfiles = signal<Abogado[]>([]);
+  private perfilActualId = '';
 
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
@@ -38,7 +48,8 @@ export class UsuarioFormComponent implements OnInit {
     nombreCompleto: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
-    rol: ['abogado', Validators.required]
+    rol: ['abogado', Validators.required],
+    perfilAbogado: ['nuevo']
   });
 
   ngOnInit(): void {
@@ -48,8 +59,61 @@ export class UsuarioFormComponent implements OnInit {
       this.usuarioId = id;
       this.usuarioForm.get('password')?.clearValidators();
       this.usuarioForm.get('password')?.updateValueAndValidity();
+      this.usuarioForm.patchValue({ perfilAbogado: '' });
       this.cargarUsuario(id);
     }
+    this.usuarioForm.get('email')?.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => { if (!this.isEditMode()) this.preseleccionarPorEmail(); });
+    this.cargarPerfiles();
+  }
+
+  /** Si ya hay una ficha sin cuenta con ese correo, se propone vincularla en vez de crear otra. */
+  private preseleccionarPorEmail(): void {
+    const control = this.usuarioForm.get('perfilAbogado');
+    if (!control || control.dirty || this.isEditMode()) return;
+    const email = String(this.usuarioForm.value.email ?? '').trim().toLowerCase();
+    const ficha = email ? this.perfiles().find(p => p.email?.toLowerCase() === email) : undefined;
+    control.setValue(ficha?.id ?? 'nuevo');
+  }
+
+  private cargarPerfiles(): void {
+    this.abogadosService.getAbogados().subscribe({
+      next: (abogados) => {
+        this.perfiles.set(abogados.filter(a => !a.usuarioId || a.usuarioId === this.usuarioId));
+        this.perfilActualId = this.usuarioId ? abogados.find(a => a.usuarioId === this.usuarioId)?.id ?? '' : '';
+        if (this.perfilActualId) this.usuarioForm.patchValue({ perfilAbogado: this.perfilActualId });
+        else this.preseleccionarPorEmail();
+      },
+      error: () => this.errorMessage.set('No se pudo cargar la lista de abogados')
+    });
+  }
+
+  private vincularPerfil(usuarioId: string, perfil: string): Observable<unknown> {
+    if (this.usuarioForm.value.rol !== 'abogado' || perfil === this.perfilActualId) return of(null);
+    const desvincular = this.perfilActualId
+      ? this.abogadosService.updateAbogado(this.perfilActualId, { usuarioId: null })
+      : of(null);
+    return desvincular.pipe(
+      switchMap(() => {
+        if (!perfil) return of(null);
+        if (perfil !== 'nuevo') return this.abogadosService.updateAbogado(perfil, { usuarioId });
+        const { nombreCompleto, email } = this.usuarioForm.value;
+        return this.abogadosService.createAbogado({ nombre: nombreCompleto, email, usuarioId });
+      })
+    );
+  }
+
+  private guardado(usuarioId: string, perfil: string, mensaje: string): void {
+    this.vincularPerfil(usuarioId, perfil).subscribe({
+      next: () => { this.loading.set(false); this.swal.toast(mensaje); this.router.navigate(['/usuarios']); },
+      error: () => {
+        this.loading.set(false);
+        this.cargarPerfiles();
+        this.swal.warning('Usuario guardado sin perfil', 'No se pudo vincular el perfil de abogado. Inténtelo desde la edición del usuario.');
+        this.router.navigate(['/usuarios/editar', usuarioId]);
+      }
+    });
   }
 
   cargarUsuario(id: string): void {
@@ -69,17 +133,17 @@ export class UsuarioFormComponent implements OnInit {
     if (this.usuarioForm.valid) {
       this.loading.set(true);
       this.errorMessage.set('');
-      const usuarioData = { ...this.usuarioForm.value };
+      const { perfilAbogado, ...usuarioData } = this.usuarioForm.value;
       if (this.isEditMode() && !usuarioData.password) delete usuarioData.password;
 
       if (this.isEditMode() && this.usuarioId) {
         this.usuariosService.updateUsuario(this.usuarioId, usuarioData).subscribe({
-          next: () => { this.loading.set(false); this.swal.toast('Usuario actualizado exitosamente'); this.router.navigate(['/usuarios']); },
+          next: (usuario) => this.guardado(usuario.id, perfilAbogado, 'Usuario actualizado exitosamente'),
           error: (e: HttpErrorResponse) => { this.errorMessage.set(this.getErrorMessage(e)); this.loading.set(false); }
         });
       } else {
         this.usuariosService.createUsuario(usuarioData).subscribe({
-          next: () => { this.loading.set(false); this.swal.toast('Usuario creado exitosamente'); this.router.navigate(['/usuarios']); },
+          next: (usuario) => this.guardado(usuario.id, perfilAbogado, 'Usuario creado exitosamente'),
           error: (e: HttpErrorResponse) => { this.errorMessage.set(this.getErrorMessage(e)); this.loading.set(false); }
         });
       }

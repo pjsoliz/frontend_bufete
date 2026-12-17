@@ -50,10 +50,12 @@
               <i-lucide name="edit-2" [size]="16"></i-lucide>
               <span>Editar</span>
             </button>
-            <button class="btn btn-danger" (click)="eliminarCaso()">
-              <i-lucide name="trash-2" [size]="16"></i-lucide>
-              <span>Eliminar</span>
-            </button>
+            @if (esAdmin) {
+              <button class="btn btn-danger" (click)="eliminarCaso()">
+                <i-lucide name="trash-2" [size]="16"></i-lucide>
+                <span>Eliminar</span>
+              </button>
+            }
           </div>
         </div>
       </header>
