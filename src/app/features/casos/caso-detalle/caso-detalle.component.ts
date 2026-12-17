@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
+import { CasoDocumentosComponent } from '../caso-documentos/caso-documentos.component';
 
 const ESTADO_LABELS: Record<string, string> = {
   en_evaluacion: 'En Evaluación',
@@ -29,7 +30,7 @@ const ESTADO_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-caso-detalle',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, CasoDocumentosComponent],
   templateUrl: './caso-detalle.component.html',
   styleUrls: ['./caso-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -70,6 +71,13 @@ export class CasoDetalleComponent implements OnInit {
         this.loading.set(false);
       }
     });
+  }
+
+  /** Recarga el caso sin mostrar el estado de carga (p. ej. tras subir un documento, que crea una actuación). */
+  refrescarCaso(): void {
+    const c = this.caso();
+    if (!c) return;
+    this.casosService.getCasoById(c.id).subscribe({ next: (data) => this.caso.set(data) });
   }
 
   volver(): void { this.router.navigate(['/casos']); }

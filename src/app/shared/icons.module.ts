@@ -85,7 +85,10 @@ import {
   PieChart,
   List,
   RefreshCw,
-  Inbox
+  Inbox,
+  Upload,
+  Download,
+  FileType
 } from 'lucide-angular';
 
 export const ICONS = {
@@ -173,7 +176,10 @@ export const ICONS = {
   PieChart,
   List,
   RefreshCw,
-  Inbox
+  Inbox,
+  Upload,
+  Download,
+  FileType
 };
 
 /** Registra los iconos de Lucide para toda la aplicación (se llama desde app.config.ts). */

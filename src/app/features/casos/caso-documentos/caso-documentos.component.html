@@ -1,0 +1,131 @@
+<div class="card detail-card">
+  <div class="card-header">
+    <div class="card-title-group">
+      <i-lucide name="folder-open" [size]="18"></i-lucide>
+      <h2 class="card-title">Documentos del Expediente</h2>
+    </div>
+  </div>
+  <div class="card-body docs-body">
+    <div class="drop-zone"
+      [class.drop-zone-activa]="arrastrando()"
+      [class.drop-zone-ocupada]="subiendo()"
+      (dragover)="alArrastrarSobre($event)"
+      (dragleave)="alSalirArrastre()"
+      (drop)="alSoltar($event)">
+      <i-lucide name="upload" [size]="22"></i-lucide>
+      <p class="drop-texto">Arrastra un archivo aquí o elige uno</p>
+      <p class="drop-ayuda">PDF, DOCX o TXT · máximo 15 MB</p>
+
+      <div class="drop-controles">
+        <label class="visually-hidden" for="doc-tipo">Tipo de documento</label>
+        <select id="doc-tipo" class="form-control" [ngModel]="tipoSeleccionado()"
+          (ngModelChange)="tipoSeleccionado.set($event)" [disabled]="subiendo()">
+          @for (t of tipos; track t.valor) {
+            <option [value]="t.valor">{{ t.etiqueta }}</option>
+          }
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" (click)="abrirSelector()" [disabled]="subiendo()">
+          <i-lucide name="plus" [size]="15"></i-lucide>
+          <span>Elegir archivo</span>
+        </button>
+      </div>
+      <input #selectorArchivo type="file" class="visually-hidden" [accept]="extensionesAceptadas"
+        (change)="alElegirArchivo($event)" tabindex="-1" aria-hidden="true" />
+
+      @if (subiendo()) {
+        <div class="progreso" role="status" aria-live="polite">
+          <div class="progreso-barra"><div class="progreso-relleno" [style.width.%]="progreso()"></div></div>
+          <span class="progreso-texto">Subiendo… {{ progreso() }}%</span>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="cancelarSubida()">Cancelar</button>
+        </div>
+      }
+    </div>
+
+    @if (mensajeSubida()) {
+      <div class="alert alert-danger" role="alert">
+        <i-lucide name="alert-circle" [size]="16"></i-lucide>
+        <span>{{ mensajeSubida() }}</span>
+      </div>
+    }
+
+    @if (cargando()) {
+      <div class="estado-centro">
+        <div class="spinner spinner-gold"></div>
+        <p class="text-muted">Cargando documentos...</p>
+      </div>
+    } @else if (errorCarga()) {
+      <div class="estado-centro">
+        <i-lucide name="alert-triangle" [size]="28"></i-lucide>
+        <p class="text-muted">No se pudieron cargar los documentos.</p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">
+          <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    } @else if (!hayDocumentos()) {
+      <div class="estado-centro">
+        <i-lucide name="inbox" [size]="28"></i-lucide>
+        <p class="text-muted">Este expediente aún no tiene documentos.</p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="abrirSelector()" [disabled]="subiendo()">
+          <i-lucide name="upload" [size]="15"></i-lucide>
+          <span>Subir el primero</span>
+        </button>
+      </div>
+    } @else {
+      <ul class="doc-lista">
+        @for (doc of documentos(); track doc.id) {
+          <li class="doc-item">
+            <div class="doc-fila">
+              <span class="doc-icono"><i-lucide [name]="icono(doc.nombreArchivo)" [size]="20"></i-lucide></span>
+              <div class="doc-info">
+                <strong class="doc-nombre" [title]="doc.nombreArchivo">{{ doc.nombreArchivo }}</strong>
+                <div class="doc-meta">
+                  <span class="badge badge-secondary">{{ etiquetaTipo(doc.tipoDocumento) }}</span>
+                  <span class="badge" [class]="estado(doc.estadoTexto).clase">{{ estado(doc.estadoTexto).etiqueta }}</span>
+                  <span class="doc-dato">{{ tamano(doc.tamanoBytes) }}</span>
+                  <span class="doc-dato">{{ fecha(doc.createdAt) }}</span>
+                </div>
+              </div>
+              <div class="doc-acciones">
+                <button type="button" class="btn btn-secondary btn-icon-only" (click)="descargar(doc)"
+                  [attr.aria-label]="'Descargar ' + doc.nombreArchivo" title="Descargar">
+                  <i-lucide name="download" [size]="16"></i-lucide>
+                </button>
+                <button type="button" class="btn btn-secondary btn-icon-only" (click)="alternarTexto(doc)"
+                  [attr.aria-expanded]="textoAbiertoId() === doc.id"
+                  [attr.aria-label]="'Ver texto de ' + doc.nombreArchivo" title="Ver texto">
+                  <i-lucide name="eye" [size]="16"></i-lucide>
+                </button>
+                <button type="button" class="btn btn-danger btn-icon-only" (click)="eliminar(doc)"
+                  [disabled]="eliminando().has(doc.id)" [attr.aria-label]="'Eliminar ' + doc.nombreArchivo" title="Eliminar">
+                  <i-lucide name="trash-2" [size]="16"></i-lucide>
+                </button>
+              </div>
+            </div>
+
+            @if (textoAbiertoId() === doc.id) {
+              <div class="doc-texto">
+                @if (textoCargando()) {
+                  <div class="spinner spinner-sm spinner-gold"></div>
+                } @else if (textoError()) {
+                  <p class="text-muted">No se pudo cargar el texto.</p>
+                } @else if (texto(); as t) {
+                  @if (t.texto) {
+                    <pre class="doc-texto-bloque">{{ t.texto }}</pre>
+                  } @else {
+                    <p class="text-muted">Este documento no tiene texto extraído.</p>
+                  }
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <p class="aviso-privacidad">
+      <i-lucide name="shield" [size]="14"></i-lucide>
+      <span>Los documentos se guardan en el servidor del bufete. Ninguno se envía a servicios de IA sin anonimizar y revisar.</span>
+    </p>
+  </div>
+</div>

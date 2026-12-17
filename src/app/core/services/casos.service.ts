@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { DocumentoResumen } from '../models/documento.model';
 
 export type EstadoCaso = 'en_evaluacion' | 'en_proceso' | 'audiencia' | 'sentencia' | 'cerrado' | 'archivado';
 export type EtapaProcesal = 'inicio' | 'demanda' | 'contestacion' | 'audiencia_preliminar' | 'prueba' | 'alegatos' | 'resolucion';
@@ -13,14 +14,6 @@ export interface CasoActuacion {
   tipo: string;
   titulo: string;
   descripcion?: string | null;
-  createdAt: string;
-}
-
-export interface CasoDocumento {
-  id: string;
-  casoId: string;
-  nombreArchivo: string;
-  tipoDocumento: string;
   createdAt: string;
 }
 
@@ -46,7 +39,7 @@ export interface Caso {
   abogado?: { id: string; nombre: string; especialidad?: string };
   areaDerecho?: { id: string; nombre: string } | null;
   tipoCaso?: { id: string; nombre: string } | null;
-  documentos?: CasoDocumento[];
+  documentos?: DocumentoResumen[];
   actuaciones?: CasoActuacion[];
 }
 
