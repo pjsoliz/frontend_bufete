@@ -28,5 +28,4 @@ Reglas del espacio de trabajo, roles y política de modelos: `../CLAUDE.md`.
 - `vercel.json` con el rewrite SPA a `/index.html`.
 
 ## Pendientes conocidos
-- Quitar restos del rol `asistente_legal` (`core/services/auth.service.ts`, `usuarios.service.ts`, `features/dashboard/admin-dashboard`).
 - Backlog del plan: `CommonModule` → imports individuales, `takeUntilDestroyed`, plantillas de más de 250 líneas, migrar a `@lucide/angular`, token en cookie `httpOnly`.

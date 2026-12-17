@@ -128,17 +128,11 @@ export class CitasListComponent implements OnInit {
 
   confirmarCita(id: string, event: Event): void {
     event.stopPropagation();
-    this.swal.confirm('¿Confirmar cita?', 'Se enviarán notificaciones al cliente y al abogado.', 'Sí, confirmar')
+    this.swal.confirm('¿Confirmar cita?', 'La cita quedará marcada como confirmada.', 'Sí, confirmar')
       .then(confirmado => {
         if (confirmado) {
           this.citasService.confirmarCita(id).subscribe({
-            next: () => {
-              this.citasService.notificarCambioEstado(id, 'pendiente', 'Asistente Legal').subscribe({
-                next: () => this.swal.success('Cita confirmada', 'Notificaciones enviadas correctamente'),
-                error: () => this.swal.warning('Cita confirmada', 'Hubo un error al enviar las notificaciones')
-              });
-              this.cargarCitas();
-            },
+            next: () => { this.swal.success('Cita confirmada'); this.cargarCitas(); },
             error: () => this.swal.error('Error', 'No se pudo confirmar la cita')
           });
         }
@@ -162,15 +156,8 @@ export class CitasListComponent implements OnInit {
     }));
 
     if (motivo) {
-      const citaActual = this.citas().find(c => c.id === id);
-      const estadoAnterior = citaActual?.estado ?? 'pendiente';
       this.citasService.cancelarCita(id, motivo.trim()).subscribe({
-        next: () => {
-          this.citasService.notificarCambioEstado(id, estadoAnterior, 'Asistente Legal').subscribe({
-            next: () => { this.swal.success('Cita cancelada', 'Notificaciones enviadas correctamente'); this.cargarCitas(); },
-            error: () => { this.swal.warning('Cita cancelada', 'Hubo un error al enviar las notificaciones'); this.cargarCitas(); }
-          });
-        },
+        next: () => { this.swal.success('Cita cancelada'); this.cargarCitas(); },
         error: (error: { error?: { message?: string }; message?: string }) => {
           this.swal.error('Error al cancelar', error.error?.message ?? error.message ?? 'Error desconocido');
         }

@@ -87,11 +87,6 @@ export class AuthService {
     return rol === 'admin' || rol === 'administrador';
   }
 
-  isAsistente(): boolean {
-    const rol = this.getUserRole();
-    return rol === 'asistente_legal' || rol === 'asistente';
-  }
-
   updateUser(userData: Partial<UserPayload>): Observable<UserPayload> {
     const userId = this.getUserId();
     return this.http.put<UserPayload>(`${this.apiUrl}/usuarios/${userId}`, userData).pipe(

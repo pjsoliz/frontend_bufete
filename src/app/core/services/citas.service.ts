@@ -206,12 +206,4 @@ export class CitasService {
       map(citas => citas.map(cita => this.transformarCita(cita)))
     );
   }
-
-  notificarCambioEstado(citaId: string, estadoAnterior: string, usuarioNombre: string): Observable<unknown> {
-    return this.http.post(`${this.apiUrl}/notificar-cambio-estado`, {
-      citaId,
-      estadoAnterior,
-      usuarioNombre
-    });
-  }
 }

@@ -9,20 +9,17 @@ import { LucideAngularModule } from 'lucide-angular';
 interface UsuarioStats {
   total: number;
   administradores: number;
-  asistentes: number;
   activos: number;
 }
 
 const ROL_TEXTOS: Record<string, string> = {
   admin: 'Administrador',
-  abogado: 'Abogado',
-  asistente_legal: 'Asistente Legal'
+  abogado: 'Abogado'
 };
 
 const ROL_ICONS: Record<string, string> = {
   admin: 'shield',
-  abogado: 'scale',
-  asistente_legal: 'clipboard-list'
+  abogado: 'scale'
 };
 
 @Component({
@@ -53,7 +50,6 @@ export class UsuariosListComponent implements OnInit {
     return {
       total: list.length,
       administradores: list.filter(u => u.rol === 'admin').length,
-      asistentes: list.filter(u => u.rol === 'asistente_legal').length,
       activos: list.filter(u => u.activo).length
     };
   });

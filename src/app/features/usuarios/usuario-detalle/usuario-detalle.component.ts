@@ -7,11 +7,10 @@ import { LucideAngularModule } from 'lucide-angular';
 
 const ROL_TEXTOS: Record<string, string> = {
   admin: 'Administrador',
-  abogado: 'Abogado',
-  asistente_legal: 'Asistente Legal'
+  abogado: 'Abogado'
 };
-const ROL_CLASES: Record<string, string> = { admin: 'rol-admin', abogado: 'rol-abogado', asistente_legal: 'rol-asistente' };
-const ROL_ICONS: Record<string, string> = { admin: 'shield', abogado: 'scale', asistente_legal: 'clipboard-list' };
+const ROL_CLASES: Record<string, string> = { admin: 'rol-admin', abogado: 'rol-abogado' };
+const ROL_ICONS: Record<string, string> = { admin: 'shield', abogado: 'scale' };
 
 @Component({
   standalone: true,

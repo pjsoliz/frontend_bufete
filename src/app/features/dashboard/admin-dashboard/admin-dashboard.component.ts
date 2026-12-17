@@ -101,7 +101,6 @@ export class DashboardAdminComponent implements OnInit {
   readonly citasPorMes = signal<CitaPorMes[]>([]);
   readonly citasPorEstado = signal<CitaPorEstado[]>([]);
   readonly totalAdmins = signal(0);
-  readonly totalAsistentes = signal(0);
   readonly totalAbogados = signal(0);
 
   readonly maxCitas = computed(() => Math.max(...this.citasPorMes().map(c => c.citas), 1));
@@ -131,7 +130,7 @@ export class DashboardAdminComponent implements OnInit {
         citas: this.citasService.getCitas(),
         clientes: this.clientesService.getClientes()
       }).subscribe({
-        next: (data) => { this.procesarDatosAsistente(data); this.loading.set(false); },
+        next: (data) => { this.procesarDatosAbogado(data); this.loading.set(false); },
         error: () => this.loading.set(false)
       });
     }
@@ -188,11 +187,10 @@ export class DashboardAdminComponent implements OnInit {
     this.calcularCitasPorEstado(data.citas);
 
     this.totalAdmins.set(data.usuarios.filter(u => u.rol === 'admin' && u.activo).length);
-    this.totalAsistentes.set(data.usuarios.filter(u => u.rol === 'asistente_legal' && u.activo).length);
     this.totalAbogados.set(data.abogados.filter(a => a.activo).length);
   }
 
-  private procesarDatosAsistente(data: { citas: CitaRaw[]; clientes: unknown[] }): void {
+  private procesarDatosAbogado(data: { citas: CitaRaw[]; clientes: unknown[] }): void {
     const stats = [...this.estadisticas()];
     stats[0].valor = data.citas.length;
     stats[1].valor = this.calcularCitasHoy(data.citas).length;

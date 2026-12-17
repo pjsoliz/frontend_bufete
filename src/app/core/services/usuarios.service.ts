@@ -7,7 +7,7 @@ export interface Usuario {
   id: string;
   nombreCompleto: string;
   email: string;
-  rol: 'admin' | 'asistente_legal';
+  rol: 'admin' | 'abogado';
   activo: boolean;
   ultimoAcceso?: Date;
   createdAt?: Date;
@@ -18,7 +18,7 @@ export interface UsuarioCreate {
   nombreCompleto: string;
   email: string;
   password: string;
-  rol: 'admin' | 'asistente_legal';
+  rol: 'admin' | 'abogado';
   activo?: boolean;
 }
 

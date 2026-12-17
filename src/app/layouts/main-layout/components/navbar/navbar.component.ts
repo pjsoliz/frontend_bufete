@@ -95,7 +95,6 @@ export class NavbarComponent implements OnInit {
     const roles: { [key: string]: string } = {
       'ADMIN': 'Administrador',
       'ABOGADO': 'Abogado',
-      'ASISTENTE_LEGAL': 'Asistente Legal',
       'CLIENTE': 'Cliente'
     };
     return roles[role] || role;
