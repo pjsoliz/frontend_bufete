@@ -45,3 +45,10 @@ export function parsearFecha(valor: string | Date, hora = '00:00'): Date {
   const [horas, minutos] = hora.split(':').map(Number);
   return new Date(anio, mes - 1, dia, horas || 0, minutos || 0, 0, 0);
 }
+
+/** Fecha y hora local legibles de un instante ISO; '' si falta o no es válido. */
+export function fechaHoraLegible(valor: string | null): string {
+  if (!valor) return '';
+  const fecha = new Date(valor);
+  return Number.isNaN(fecha.getTime()) ? '' : fecha.toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+}

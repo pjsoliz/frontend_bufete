@@ -1,4 +1,4 @@
-import { EntidadAnonimizada } from '../models/anonimizacion.model';
+import { CategoriaRiesgo, EntidadAnonimizada, RiesgoAnonimizacion } from '../models/anonimizacion.model';
 
 export interface SegmentoOriginal {
   texto: string;
@@ -10,6 +10,8 @@ export interface SegmentoOriginal {
 export interface SegmentoAnonimo {
   texto: string;
   categoria: string | null;
+  /** Presente si el tramo es un posible dato personal sin anonimizar. */
+  riesgo?: CategoriaRiesgo;
 }
 
 /** Quita los corchetes del seudónimo: "[PERSONA_1]" -> "PERSONA_1". */
@@ -52,6 +54,85 @@ export function segmentarAnonimo(texto: string): SegmentoAnonimo[] {
 }
 
 /**
+ * Como `segmentarAnonimo`, pero marca además los riesgos (posiciones sobre `texto`). Se ignoran los
+ * riesgos inválidos o que se solapen con otro; si un riesgo cubre un seudónimo, el seudónimo manda.
+ */
+export function segmentarAnonimoConRiesgos(texto: string, riesgos: readonly RiesgoAnonimizacion[]): SegmentoAnonimo[] {
+  const base = segmentarAnonimo(texto);
+  if (riesgos.length === 0) return base;
+  const limpios: RiesgoAnonimizacion[] = [];
+  const ordenados = [...riesgos]
+    .filter((r) => r.inicio >= 0 && r.fin > r.inicio && r.fin <= texto.length)
+    .sort((a, b) => a.inicio - b.inicio || b.fin - a.fin);
+  for (const r of ordenados) {
+    if (limpios.length === 0 || r.inicio >= limpios[limpios.length - 1].fin) limpios.push(r);
+  }
+  const resultado: SegmentoAnonimo[] = [];
+  let pos = 0;
+  let idx = 0;
+  for (const seg of base) {
+    const a = pos;
+    const b = pos + seg.texto.length;
+    pos = b;
+    if (seg.categoria !== null) {
+      resultado.push(seg);
+      continue;
+    }
+    while (idx < limpios.length && limpios[idx].fin <= a) idx++;
+    let cursor = a;
+    for (let i = idx; i < limpios.length && limpios[i].inicio < b; i++) {
+      const ini = Math.max(limpios[i].inicio, cursor);
+      const fin = Math.min(limpios[i].fin, b);
+      if (ini > cursor) resultado.push({ texto: texto.slice(cursor, ini), categoria: null });
+      resultado.push({ texto: texto.slice(ini, fin), categoria: null, riesgo: limpios[i].categoria });
+      cursor = fin;
+    }
+    if (cursor < b) resultado.push({ texto: texto.slice(cursor, b), categoria: null });
+  }
+  return resultado;
+}
+
+/** Busca `texto` en el original y devuelve el primer resultado que no se cruce con una entidad. */
+export function buscarFueraDeEntidades(
+  original: string,
+  texto: string,
+  entidades: readonly EntidadAnonimizada[]
+): { inicio: number; fin: number } | null {
+  if (!texto.trim()) return null;
+  let desde = 0;
+  for (;;) {
+    const i = original.indexOf(texto, desde);
+    if (i < 0) return null;
+    const fin = i + texto.length;
+    if (!entidades.some((e) => i < e.fin && fin > e.inicio)) return { inicio: i, fin };
+    desde = i + 1;
+  }
+}
+
+/**
+ * Selecciona en el DOM el tramo [inicio, fin) del texto original (dentro de un único tramo plano),
+ * lo centra en el contenedor con scroll y devuelve true si lo logró.
+ */
+export function seleccionarEnOriginal(contenedor: HTMLElement, inicio: number, fin: number): boolean {
+  const tramos = Array.from(contenedor.querySelectorAll<HTMLElement>('[data-inicio]'));
+  const tramo = tramos.find((t) => Number(t.dataset['inicio']) <= inicio && fin <= Number(t.dataset['fin']));
+  const nodo = tramo?.firstChild;
+  if (!tramo || !nodo || nodo.nodeType !== Node.TEXT_NODE) return false;
+  const base = Number(tramo.dataset['inicio']);
+  const rango = document.createRange();
+  rango.setStart(nodo, inicio - base);
+  rango.setEnd(nodo, fin - base);
+  const sel = window.getSelection();
+  sel?.removeAllRanges();
+  sel?.addRange(rango);
+  const caja = contenedor.getBoundingClientRect();
+  const destino = rango.getBoundingClientRect();
+  contenedor.scrollTop += destino.top - caja.top - caja.height / 3;
+  contenedor.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  return true;
+}
+
+/**
  * Convierte un punto del DOM (nodo + desplazamiento de una selección) en posición dentro del texto
  * original, usando data-inicio / data-fin de cada tramo. Devuelve null si el punto cae fuera del texto.
  */
@@ -74,4 +155,19 @@ export function posicionEnOriginal(nodo: Node, desplazamiento: number): number |
     }
   }
   return null;
+}
+
+/** Rango de la selección actual del navegador sobre el texto original, sin espacios en los bordes; null si no hay. */
+export function rangoSeleccionadoEnOriginal(texto: string): { inicio: number; fin: number } | null {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+  const rango = sel.getRangeAt(0);
+  const a = posicionEnOriginal(rango.startContainer, rango.startOffset);
+  const b = posicionEnOriginal(rango.endContainer, rango.endOffset);
+  if (a === null || b === null) return null;
+  let inicio = Math.min(a, b);
+  let fin = Math.max(a, b);
+  while (inicio < fin && /\s/.test(texto[inicio])) inicio++;
+  while (fin > inicio && /\s/.test(texto[fin - 1])) fin--;
+  return fin > inicio ? { inicio, fin } : null;
 }

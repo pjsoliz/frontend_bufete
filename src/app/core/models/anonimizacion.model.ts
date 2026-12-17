@@ -27,11 +27,37 @@ export interface EntidadAnonimizada {
   seudonimo: string;
 }
 
+export type CategoriaRiesgo =
+  | 'DIGITOS'
+  | 'CORREO'
+  | 'TELEFONO'
+  | 'NOMBRE_PROBABLE'
+  | 'NOMBRE_DICCIONARIO'
+  | 'SEUDONIMO_DESCONOCIDO';
+
+/** Posible dato personal sin anonimizar. Posiciones UTF-16 sobre `textoAnonimo` (fin exclusivo). */
+export interface RiesgoAnonimizacion {
+  categoria: CategoriaRiesgo;
+  inicio: number;
+  fin: number;
+}
+
+export const ETIQUETAS_RIESGO: Record<CategoriaRiesgo, string> = {
+  DIGITOS: 'cifras largas',
+  CORREO: 'correo',
+  TELEFONO: 'teléfono',
+  NOMBRE_PROBABLE: 'nombre probable',
+  NOMBRE_DICCIONARIO: 'nombre del diccionario',
+  SEUDONIMO_DESCONOCIDO: 'seudónimo desconocido'
+};
+
 export interface Anonimizacion {
   estado: 'borrador' | 'revisado';
   version: number;
   textoAnonimo: string;
   entidades: EntidadAnonimizada[];
+  /** Puede faltar si el backend aún no lo envía: tratar como []. */
+  riesgos?: RiesgoAnonimizacion[];
   cobertura: Record<string, number>;
   revisadoPor: string | null;
   revisadoEn: string | null;

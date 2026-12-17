@@ -68,3 +68,11 @@
 
 .pie-revision { padding: 0.9rem 1.25rem; display: flex; justify-content: flex-end; }
 .pie-info { margin: 0; display: flex; align-items: center; gap: 0.4rem; color: var(--color-exito); font-size: var(--font-size-sm); }
+
+/* Posible dato personal sin anonimizar: rojo + subrayado ondulado (no depende solo del color). */
+.riesgo {
+  background: #fde2e2; color: #7a1010; cursor: pointer; border-radius: 3px; padding: 0 1px;
+  text-decoration: underline wavy #c62828; text-underline-offset: 3px;
+}
+:host-context([data-theme="dark"]) .riesgo { background: #5c1f1f; color: #ffd9d9; text-decoration-color: #ff8a80; }
+.riesgo:focus-visible { outline: 2px solid var(--color-acento-dorado); outline-offset: 1px; }

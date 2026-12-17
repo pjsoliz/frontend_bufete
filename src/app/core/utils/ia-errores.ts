@@ -19,7 +19,7 @@ export function bloqueoDeGuardia(err: HttpErrorResponse): BloqueoGuardia | null 
   switch (codigo) {
     case 'documento_no_revisado': mensaje = 'Primero revisa la anonimización de este documento.'; break;
     case 'documento_desactualizado': mensaje = 'La anonimización cambió: revísala de nuevo.'; break;
-    default: mensaje = `Quedan posibles datos personales sin anonimizar (${cuerpo?.riesgos?.length ?? 0}). Revísalos antes de usar la IA.`;
+    default: mensaje = `Quedan posibles datos personales sin anonimizar (${cuerpo?.riesgos?.length ?? 0}). Ábrelos en la revisión: aparecen marcados en rojo.`;
   }
   return { codigo, mensaje, documentoId: cuerpo?.documentoId ?? null };
 }
@@ -44,7 +44,7 @@ export function mensajeErrorTarea(codigo: string | null): string {
     case 'prompt_no_disponible': return 'La versión del agente cambió. Vuelve a lanzar la tarea.';
     case 'documento_no_revisado': return 'Primero revisa la anonimización de este documento.';
     case 'documento_desactualizado': return 'La anonimización cambió: revísala de nuevo.';
-    case 'riesgo_residual': return 'Quedan posibles datos personales sin anonimizar. Revísalos antes de usar la IA.';
+    case 'riesgo_residual': return 'Quedan posibles datos personales sin anonimizar. Ábrelos en la revisión: aparecen marcados en rojo.';
     default: return 'La tarea de IA falló. Inténtalo de nuevo.';
   }
 }

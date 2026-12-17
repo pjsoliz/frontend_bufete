@@ -76,11 +76,19 @@
       }
     }
 
+    @if (riesgos().length > 0) {
+      <div class="alert alert-danger" role="alert">
+        <i-lucide name="alert-triangle" [size]="16"></i-lucide>
+        <span>Quedan {{ riesgos().length }} posibles datos personales sin anonimizar. Búscalos en el texto original, selecciónalos y pulsa “Anonimizar también”. La IA no podrá usar este documento hasta corregirlos.
+          @if (avisoBusqueda()) { <strong> {{ avisoBusqueda() }}</strong> }</span>
+      </div>
+    }
+
     <div class="columnas" [class.columnas-ocupadas]="trabajando()" [attr.aria-busy]="trabajando()">
       <section class="card columna" aria-labelledby="titulo-original">
         <h2 id="titulo-original" class="columna-titulo">Original</h2>
         <p class="columna-ayuda">Selecciona un texto para anonimizarlo, o pulsa un resaltado para quitarlo.</p>
-        <div class="texto" tabindex="0" (mouseup)="alSoltarEnOriginal()" (keyup.shift.arrowright)="alSoltarEnOriginal()"
+        <div #cajaOriginal class="texto" tabindex="0" (mouseup)="alSoltarEnOriginal()" (keyup.shift.arrowright)="alSoltarEnOriginal()"
           (keyup.shift.arrowleft)="alSoltarEnOriginal()" (keyup.shift.arrowdown)="alSoltarEnOriginal()"
           (keyup.shift.arrowup)="alSoltarEnOriginal()">@for (s of segmentosOriginal(); track $index) {@if (s.entidad; as ent) {<span class="resaltado resaltado-boton" role="button" tabindex="0"
           [class.resaltado-activo]="segmentoActivo() === $index" [style.--cat-h]="matiz(ent.categoria)"
@@ -94,7 +102,10 @@
         <h2 id="titulo-anonimo" class="columna-titulo">Anonimizado</h2>
         <p class="columna-ayuda">Así verán el texto los agentes de IA cuando el documento esté revisado.</p>
         <div class="texto">@for (s of segmentosAnonimo(); track $index) {@if (s.categoria; as cat) {<span class="resaltado" [style.--cat-h]="matiz(cat)"
-          [attr.aria-label]="etiquetaAria(cat, s.texto)">{{ s.texto }}</span>} @else {<span>{{ s.texto }}</span>}}</div>
+          [attr.aria-label]="etiquetaAria(cat, s.texto)">{{ s.texto }}</span>} @else if (s.riesgo; as r) {<span class="riesgo" role="button" tabindex="0" [attr.aria-label]="etiquetaRiesgo(r)"
+          [title]="etiquetaRiesgo(r) + '. Pulsa para buscarlo en el original.'" (click)="localizarRiesgo(s.texto)"
+          (keydown.enter)="localizarRiesgo(s.texto)"
+          (keydown.space)="$event.preventDefault(); localizarRiesgo(s.texto)">{{ s.texto }}</span>} @else {<span>{{ s.texto }}</span>}}</div>
       </section>
     </div>
 

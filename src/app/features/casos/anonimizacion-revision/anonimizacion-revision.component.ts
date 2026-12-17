@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { Observable, forkJoin, switchMap } from 'rxjs';
 import { AnonimizacionService } from '../../../core/services/anonimizacion.service';
+import { fechaHoraLegible } from '../../../core/utils/fechas';
 import { validarAgregado } from '../../../core/utils/anonimizacion-validacion';
 import { mensajeErrorAnonimizacion } from '../../../core/utils/anonimizacion-errores';
 import { DocumentosService } from '../../../core/services/documentos.service';
@@ -16,14 +17,18 @@ import {
   Anonimizacion,
   CATEGORIAS_ANONIMIZACION,
   CategoriaAnonimizacion,
+  ETIQUETAS_RIESGO,
   EstadoAnonimizacion,
+  RiesgoAnonimizacion,
   infoCategoria
 } from '../../../core/models/anonimizacion.model';
 import {
   SegmentoOriginal,
-  posicionEnOriginal,
-  segmentarAnonimo,
+  buscarFueraDeEntidades,
+  rangoSeleccionadoEnOriginal,
+  segmentarAnonimoConRiesgos,
   segmentarOriginal,
+  seleccionarEnOriginal,
   seudonimoLegible
 } from '../../../core/utils/anonimizacion-segmentos';
 
@@ -66,7 +71,11 @@ export class AnonimizacionRevisionComponent implements OnInit {
   readonly segmentoActivo = signal<number | null>(null);
 
   readonly segmentosOriginal = computed(() => segmentarOriginal(this.textoOriginal(), this.anon()?.entidades ?? []));
-  readonly segmentosAnonimo = computed(() => segmentarAnonimo(this.anon()?.textoAnonimo ?? ''));
+  readonly riesgos = computed<RiesgoAnonimizacion[]>(() => this.anon()?.riesgos ?? []);
+  readonly segmentosAnonimo = computed(() => segmentarAnonimoConRiesgos(this.anon()?.textoAnonimo ?? '', this.riesgos()));
+  /** Resultado del último intento de localizar un riesgo en el original (vacío si no hay nada que avisar). */
+  readonly avisoBusqueda = signal('');
+  private readonly cajaOriginal = viewChild<ElementRef<HTMLElement>>('cajaOriginal');
 
   readonly entidadActiva = computed<SegmentoOriginal | null>(() => {
     const i = this.segmentoActivo();
@@ -156,10 +165,7 @@ export class AnonimizacionRevisionComponent implements OnInit {
   }
 
   private alFallar(err: HttpErrorResponse): void {
-    if (err.status === 404) {
-      this.documentoInexistente();
-      return;
-    }
+    if (err.status === 404) return this.documentoInexistente();
     this.cargando.set(false);
     this.error.set(mensajeErrorAnonimizacion(err));
   }
@@ -167,30 +173,14 @@ export class AnonimizacionRevisionComponent implements OnInit {
   // --- Selección en el texto original ---
 
   alSoltarEnOriginal(): void {
-    const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
-      this.seleccion.set(null);
-      return;
-    }
-    const rango = sel.getRangeAt(0);
-    const a = posicionEnOriginal(rango.startContainer, rango.startOffset);
-    const b = posicionEnOriginal(rango.endContainer, rango.endOffset);
-    if (a === null || b === null) {
-      this.seleccion.set(null);
-      return;
-    }
-    let inicio = Math.min(a, b);
-    let fin = Math.max(a, b);
-    const texto = this.textoOriginal();
-    while (inicio < fin && /\s/.test(texto[inicio])) inicio++;
-    while (fin > inicio && /\s/.test(texto[fin - 1])) fin--;
-    if (fin <= inicio) {
+    const rango = rangoSeleccionadoEnOriginal(this.textoOriginal());
+    if (!rango) {
       this.seleccion.set(null);
       return;
     }
     this.segmentoActivo.set(null);
-    const vista = texto.slice(inicio, fin).replace(/\s+/g, ' ');
-    this.seleccion.set({ inicio, fin, vista: vista.length > 60 ? `${vista.slice(0, 57)}…` : vista });
+    const vista = this.textoOriginal().slice(rango.inicio, rango.fin).replace(/\s+/g, ' ');
+    this.seleccion.set({ ...rango, vista: vista.length > 60 ? `${vista.slice(0, 57)}…` : vista });
   }
 
   cancelarSeleccion(): void {
@@ -239,10 +229,7 @@ export class AnonimizacionRevisionComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.trabajando.set(false);
-        if (err.status === 404) {
-          this.documentoInexistente();
-          return;
-        }
+        if (err.status === 404) return this.documentoInexistente();
         this.swal.error('No se pudo guardar el ajuste', mensajeErrorAnonimizacion(err));
       }
     });
@@ -250,9 +237,11 @@ export class AnonimizacionRevisionComponent implements OnInit {
 
   async marcarRevisado(): Promise<void> {
     if (this.trabajando()) return;
+    const n = this.riesgos().length;
+    const advertencia = n > 0 ? ` Hay ${n} posibles datos sin anonimizar; la IA bloqueará el envío mientras existan.` : '';
     const ok = await this.swal.confirm(
       '¿Marcar como revisado?',
-      'Confirmas que leíste todo el texto y que no queda ningún dato personal sin anonimizar.',
+      `Confirmas que leíste todo el texto y que no queda ningún dato personal sin anonimizar.${advertencia}`,
       'Sí, lo revisé'
     );
     if (!ok) return;
@@ -265,17 +254,31 @@ export class AnonimizacionRevisionComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.trabajando.set(false);
-        if (err.status === 404) {
-          this.documentoInexistente();
-          return;
-        }
+        if (err.status === 404) return this.documentoInexistente();
         this.swal.error('No se pudo marcar como revisado', mensajeErrorAnonimizacion(err));
         if (err.status === 409) this.recargarAnonimizacion(); // el documento cambió: mostrar la versión actual
       }
     });
   }
 
+  /** Ayuda: localiza en el original el texto del riesgo pulsado y lo deja seleccionado. */
+  localizarRiesgo(texto: string): void {
+    const hallado = buscarFueraDeEntidades(this.textoOriginal(), texto, this.anon()?.entidades ?? []);
+    const caja = this.cajaOriginal()?.nativeElement;
+    if (!hallado || !caja || !seleccionarEnOriginal(caja, hallado.inicio, hallado.fin)) {
+      this.avisoBusqueda.set('No se encontró ese texto en el original: búscalo a mano.');
+      return;
+    }
+    this.avisoBusqueda.set('');
+    this.alSoltarEnOriginal();
+  }
+
   // --- Apoyo de la plantilla ---
+
+  etiquetaRiesgo(categoria: string): string {
+    return `Posible dato personal sin anonimizar: ${ETIQUETAS_RIESGO[categoria as keyof typeof ETIQUETAS_RIESGO] ?? categoria}`;
+  }
+
 
   etiqueta(categoria: string): string {
     return infoCategoria(categoria).etiqueta;
@@ -289,11 +292,5 @@ export class AnonimizacionRevisionComponent implements OnInit {
     return `${infoCategoria(categoria).etiqueta}, seudónimo ${seudonimoLegible(seudonimo)}`;
   }
 
-  fechaHora(valor: string | null): string {
-    if (!valor) return '';
-    const fecha = new Date(valor);
-    return Number.isNaN(fecha.getTime())
-      ? ''
-      : fecha.toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
-  }
+  readonly fechaHora = fechaHoraLegible;
 }
