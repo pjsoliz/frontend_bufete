@@ -122,7 +122,8 @@ export class ClienteDetalleComponent implements OnInit {
     });
   }
 
-  formatearTelefono(telefono: string): string {
+  formatearTelefono(telefono: string | null | undefined): string {
+    if (!telefono) return 'Sin teléfono';
     return telefono.length === 8 ? `${telefono.slice(0, 4)}-${telefono.slice(4)}` : telefono;
   }
 
@@ -134,7 +135,7 @@ export class ClienteDetalleComponent implements OnInit {
 
   enviarWhatsApp(): void {
     const c = this.cliente();
-    if (c) window.open(`https://wa.me/591${c.telefono.replace(/\D/g, '')}`, '_blank');
+    if (c?.telefono) window.open(`https://wa.me/591${c.telefono.replace(/\D/g, '')}`, '_blank');
   }
 
   enviarEmail(): void {

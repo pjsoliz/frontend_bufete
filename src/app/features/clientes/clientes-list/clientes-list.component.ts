@@ -64,7 +64,7 @@ export class ClientesListComponent implements OnInit {
       const cumplePlataforma = plataforma === 'todos' || c.plataforma === plataforma;
       const cumpleBusqueda = !busqueda ||
         c.nombreCompleto.toLowerCase().includes(busqueda) ||
-        c.telefono.includes(busqueda) ||
+        (c.telefono?.includes(busqueda) ?? false) ||
         (c.email?.toLowerCase().includes(busqueda) ?? false);
       return cumplePlataforma && cumpleBusqueda;
     });
@@ -145,7 +145,8 @@ export class ClientesListComponent implements OnInit {
     });
   }
 
-  formatearTelefono(telefono: string): string {
+  formatearTelefono(telefono: string | null | undefined): string {
+    if (!telefono) return 'Sin teléfono';
     return telefono.length === 8 ? `${telefono.slice(0, 4)}-${telefono.slice(4)}` : telefono;
   }
 }

@@ -84,6 +84,7 @@
                 <span class="meta-label">Teléfono Móvil</span>
                 <strong class="meta-value">{{ formatearTelefono(c.telefono) }}</strong>
               </div>
+              @if (c.telefono) {
               <div class="contact-actions">
                 <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarWhatsApp()" title="Abrir WhatsApp">
                   <i-lucide name="phone" [size]="15"></i-lucide>
@@ -92,6 +93,7 @@
                   <i-lucide name="file" [size]="15"></i-lucide>
                 </button>
               </div>
+              }
             </div>
 
             <!-- Email -->

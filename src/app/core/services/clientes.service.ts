@@ -7,7 +7,7 @@ import { environment } from '../../../environments/environment';
 export interface Cliente {
   id: string;
   nombreCompleto: string;
-  telefono: string;
+  telefono: string | null;
   email?: string;
   plataforma?: string;
   userIdPlataforma?: string;
@@ -18,7 +18,7 @@ export interface Cliente {
 
 export interface ClienteCreate {
   nombreCompleto: string;
-  telefono: string;
+  telefono: string | null;
   email?: string;
   plataforma?: string;
   userIdPlataforma?: string;
