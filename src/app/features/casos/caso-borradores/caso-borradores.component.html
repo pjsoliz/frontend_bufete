@@ -1,0 +1,89 @@
+<div class="card detail-card">
+  <div class="card-header">
+    <div class="card-title-group">
+      <i-lucide name="sparkles" [size]="18"></i-lucide>
+      <h2 class="card-title">Borradores con IA</h2>
+    </div>
+    @if (!creando() && !enCurso()) {
+      <button type="button" class="btn btn-primary btn-sm" (click)="creando.set(true)">
+        <i-lucide name="plus" [size]="15"></i-lucide>
+        <span>Nuevo borrador</span>
+      </button>
+    }
+  </div>
+  <div class="card-body bd-body">
+    <p class="bd-aviso text-muted">Borrador generado por IA (proveedor de prueba). No es asesoramiento: revísalo íntegramente antes de usarlo.</p>
+
+    @if (creando()) {
+      <app-nuevo-borrador [casoId]="casoId()" (creado)="alCrear($event)" (cancelar)="creando.set(false)" />
+    }
+
+    @if (flujo(); as f) {
+      @if (f.estado === 'en_curso') {
+        <div class="bd-progreso" role="status" aria-live="polite">
+          <ol class="bd-pasos">
+            @for (p of pasos; track p.clave; let i = $index) {
+              <li class="bd-paso" [class.bd-paso-activo]="estadoPaso(i) === 'activo'" [class.bd-paso-hecho]="estadoPaso(i) === 'hecho'">
+                @if (estadoPaso(i) === 'activo') { <div class="spinner spinner-sm spinner-gold"></div> }
+                @if (estadoPaso(i) === 'hecho') { <i-lucide name="check" [size]="14"></i-lucide> }
+                <span>{{ p.etiqueta }}</span>
+              </li>
+            }
+          </ol>
+          <span class="bd-vuelta">Vuelta {{ vuelta() }} de {{ totalVueltas() }}</span>
+        </div>
+      }
+      @if (f.estado === 'completado' && f.borradorId) {
+        <div class="alert alert-success" role="status">
+          <i-lucide name="check-circle" [size]="16"></i-lucide>
+          <span>El borrador está listo.</span>
+          <a class="btn btn-secondary btn-sm" [routerLink]="['/casos', casoId(), 'borradores', f.borradorId]">Abrir</a>
+        </div>
+      }
+    }
+    @if (errorFlujo(); as e) {
+      <div class="alert alert-danger" role="alert">
+        <i-lucide name="alert-circle" [size]="16"></i-lucide>
+        <span>{{ e }}</span>
+      </div>
+    }
+
+    @if (cargando()) {
+      <div class="bd-centro"><div class="spinner spinner-gold"></div></div>
+    } @else if (errorCarga()) {
+      <div class="bd-centro">
+        <p class="text-muted">No se pudieron cargar los borradores.</p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">
+          <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    } @else if (borradores().length === 0) {
+      <div class="bd-centro">
+        <i-lucide name="inbox" [size]="28"></i-lucide>
+        <p class="text-muted">Aún no hay borradores en este caso.</p>
+      </div>
+    } @else {
+      <ul class="bd-lista">
+        @for (b of borradores(); track b.id) {
+          <li class="bd-item">
+            <a class="bd-enlace" [routerLink]="['/casos', casoId(), 'borradores', b.id]">
+              <i-lucide name="file-text" [size]="18"></i-lucide>
+              <strong>Versión {{ b.version }}</strong>
+              <span class="badge" [class]="estados[b.estado]?.clase ?? 'badge-neutral'">{{ estados[b.estado]?.etiqueta ?? b.estado }}</span>
+              @if (b.riesgo && riesgos[b.riesgo]; as r) {
+                <span class="badge" [class]="r.clase">{{ r.etiqueta }}</span>
+              }
+              @if (b.id === enCorreccionId()) { <span class="badge badge-warning">En corrección</span> }
+              @if (b.editado) { <span class="badge badge-secondary">Editado</span> }
+              @if (b.citasNoVerificadas > 0) {
+                <span class="badge badge-danger">{{ b.citasNoVerificadas }} {{ b.citasNoVerificadas === 1 ? 'cita no verificada' : 'citas no verificadas' }}</span>
+              }
+              <span class="bd-fecha">{{ fecha(b.createdAt) }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</div>

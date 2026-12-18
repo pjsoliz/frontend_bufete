@@ -37,6 +37,7 @@ export function mensajeErrorIa(err: HttpErrorResponse): string {
 export function mensajeErrorTarea(codigo: string | null): string {
   switch (codigo) {
     case 'tope_diario': return 'Se alcanzó el límite diario de uso de IA. Inténtalo mañana.';
+    case 'tarea_perdida': return 'La tarea se interrumpió (el servidor se reinició). Vuelve a generar el borrador.';
     case 'tiempo_agotado': return 'La IA tardó demasiado en responder. Inténtalo de nuevo.';
     case 'salida_invalida': return 'La IA devolvió una respuesta que no se pudo usar. Inténtalo de nuevo.';
     case 'error_proveedor': return 'El proveedor de IA falló. Inténtalo de nuevo más tarde.';

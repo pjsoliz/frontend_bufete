@@ -1,0 +1,137 @@
+<div class="bd-pagina fade-in">
+  <div>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">
+      <i-lucide name="arrow-left" [size]="16"></i-lucide>
+      <span>Volver al caso</span>
+    </button>
+  </div>
+
+  @if (cargando()) {
+    <div class="bd-centro"><div class="spinner spinner-gold"></div><p>Cargando borrador...</p></div>
+  } @else if (error(); as e) {
+    <div class="card"><div class="card-body bd-centro">
+      <i-lucide name="alert-triangle" [size]="32"></i-lucide>
+      <p>{{ e }}</p>
+    </div></div>
+  } @else if (borrador(); as b) {
+    <div class="card">
+      <div class="card-body bd-pagina">
+        <div class="bd-cabecera">
+          <h1>{{ contenido()?.titulo || 'Borrador' }}</h1>
+          <span class="badge badge-secondary">Versión {{ b.version }}</span>
+          <span class="badge" [class]="estados[b.estado]?.clase ?? 'badge-neutral'">{{ estados[b.estado]?.etiqueta ?? b.estado }}</span>
+          @if (riesgo(); as r) { <span class="badge" [class]="r.clase">{{ r.etiqueta }}</span> }
+          @if (b.editado) { <span class="badge badge-secondary">Editado</span> }
+        </div>
+
+        <p class="bd-aviso text-muted">Borrador generado por IA (proveedor de prueba). No es asesoramiento: revísalo íntegramente antes de usarlo.</p>
+
+        @for (a of b.advertencias; track $index) {
+          <div class="alert alert-warning" role="alert"><i-lucide name="alert-triangle" [size]="16"></i-lucide><span>{{ a }}</span></div>
+        }
+
+        @if (flujoEnCurso()) {
+          <div class="alert alert-info" role="status">
+            <i-lucide name="info" [size]="16"></i-lucide>
+            <span>La IA sigue corrigiendo este borrador. Podrás editarlo y aprobarlo cuando termine.</span>
+          </div>
+        }
+
+        <div class="bd-acciones">
+          <button type="button" class="btn btn-primary btn-sm" (click)="aprobar()" [disabled]="ocupado() || !puedeAprobar()">
+            <i-lucide name="check" [size]="15"></i-lucide><span>Aprobar</span>
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" (click)="descartar()" [disabled]="ocupado() || b.estado !== 'borrador'">
+            <i-lucide name="trash-2" [size]="15"></i-lucide><span>Descartar</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="exportar()" [disabled]="ocupado()">
+            <i-lucide name="download" [size]="15"></i-lucide><span>Exportar a Word</span>
+          </button>
+        </div>
+
+        <div class="bd-tabs" role="tablist" aria-label="Secciones del borrador">
+          @for (p of pestanas; track p.clave; let i = $index) {
+            <button type="button" role="tab" class="bd-tab" [id]="'bd-tab-' + p.clave"
+              [attr.aria-selected]="pestana() === p.clave" [attr.aria-controls]="'bd-panel-' + p.clave"
+              [attr.tabindex]="pestana() === p.clave ? 0 : -1"
+              (click)="elegir(p.clave)" (keydown)="alTeclearPestana($event, i)">{{ p.etiqueta }}</button>
+          }
+        </div>
+
+        <div role="tabpanel" [id]="'bd-panel-' + pestana()" [attr.aria-labelledby]="'bd-tab-' + pestana()">
+          @switch (pestana()) {
+            @case ('borrador') {
+              @if (editando()) {
+                <label class="form-label" for="bd-editor">Texto completo del borrador</label>
+                <textarea id="bd-editor" class="form-control bd-editor" [ngModel]="textoEdicion()"
+                  (ngModelChange)="textoEdicion.set($event)"></textarea>
+                <div class="bd-editor-acciones">
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="editando.set(false)" [disabled]="ocupado()">Cancelar</button>
+                  <button type="button" class="btn btn-primary btn-sm" (click)="guardar()" [disabled]="ocupado() || !textoEdicion().trim()">
+                    <i-lucide name="save" [size]="15"></i-lucide><span>Guardar como versión nueva</span>
+                  </button>
+                </div>
+              } @else {
+                <div class="bd-acciones">
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="empezarEdicion()" [disabled]="!puedeEditar()"
+                    [attr.title]="puedeEditar() ? null : 'Solo se editan versiones en estado borrador'">
+                    <i-lucide name="pencil" [size]="15"></i-lucide><span>Editar</span>
+                  </button>
+                </div>
+                @if (b.editado) {
+                  <p class="bd-aviso text-muted">Texto editado por el abogado.</p>
+                  <p class="bd-texto">{{ b.texto }}</p>
+                } @else if (contenido(); as c) {
+                  @for (s of c.secciones; track $index) {
+                    <h3 class="bd-sub">{{ s.titulo }}</h3>
+                    <p class="bd-texto">{{ s.contenido }}</p>
+                  }
+                  @if (c.petitorio.length > 0) {
+                    <h3 class="bd-sub">Petitorio</h3>
+                    <ol class="bd-ul">@for (p of c.petitorio; track $index) {<li>{{ p }}</li>}</ol>
+                  }
+                } @else {
+                  <p class="text-muted">Esta versión no tiene contenido.</p>
+                }
+
+                <h3 class="bd-sub">Citas legales</h3>
+                @if (citas().length === 0) {
+                  <p class="text-muted">Sin citas.</p>
+                } @else {
+                  <ul class="bd-citas">
+                    @for (c of citas(); track $index) {
+                      <li class="bd-cita" [class]="'bd-cita bd-cita-' + c.estado">
+                        <i-lucide [name]="estadosCita[c.estado]?.icono ?? 'info'" [size]="15"></i-lucide>
+                        <span>{{ c.norma }}, art. {{ c.articulo }}: {{ estadosCita[c.estado]?.etiqueta ?? c.estado }}@if (c.motivo) { ({{ c.motivo }}) }</span>
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+            }
+            @case ('contraparte') { <app-borrador-contraparte [informe]="b.informeContraparte" /> }
+            @case ('juez') { <app-borrador-juez [evaluacion]="b.evaluacionJuez" /> }
+            @case ('historial') {
+              @if (versiones().length === 0) {
+                <p class="text-muted">Sin otras versiones.</p>
+              } @else {
+                <ul class="bd-versiones">
+                  @for (v of versiones(); track v.id) {
+                    <li class="bd-version">
+                      <a [routerLink]="['/casos', casoId(), 'borradores', v.id]"><strong>Versión {{ v.version }}</strong></a>
+                      @if (v.id === b.id) { <span class="badge badge-secondary">Actual</span> }
+                      <span class="badge" [class]="estados[v.estado]?.clase ?? 'badge-neutral'">{{ estados[v.estado]?.etiqueta ?? v.estado }}</span>
+                      @if (v.editado) { <span class="badge badge-secondary">Editado</span> }
+                      @if (v.riesgo && riesgos[v.riesgo]; as r) { <span class="badge" [class]="r.clase">{{ r.etiqueta }}</span> }
+                      <span class="bd-fecha">{{ fecha(v.createdAt) }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

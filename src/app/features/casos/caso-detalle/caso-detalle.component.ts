@@ -8,6 +8,7 @@ import { SwalService } from '../../../core/services/swal.service';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
 import { CasoDocumentosComponent } from '../caso-documentos/caso-documentos.component';
+import { CasoBorradoresComponent } from '../caso-borradores/caso-borradores.component';
 
 const ESTADO_LABELS: Record<string, string> = {
   en_evaluacion: 'En Evaluación',
@@ -30,7 +31,7 @@ const ESTADO_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-caso-detalle',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, CasoDocumentosComponent],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, CasoDocumentosComponent, CasoBorradoresComponent],
   templateUrl: './caso-detalle.component.html',
   styleUrls: ['./caso-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
