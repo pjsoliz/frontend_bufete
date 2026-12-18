@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { PanelLateralComponent } from '../../../shared/panel-lateral/panel-lateral.component';
+import { ModalComponent } from '../../../shared/modal/modal.component';
 import { AnalisisDocumentoComponent } from '../analisis-documento/analisis-documento.component';
 import { BorradorDetalleComponent } from '../borrador-detalle/borrador-detalle.component';
 import { CasoPanelService } from './caso-panel.service';
@@ -8,10 +8,10 @@ import { CasoPanelService } from './caso-panel.service';
 @Component({
   standalone: true,
   selector: 'app-caso-panel',
-  imports: [PanelLateralComponent, AnalisisDocumentoComponent, BorradorDetalleComponent],
+  imports: [ModalComponent, AnalisisDocumentoComponent, BorradorDetalleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-panel-lateral [abierto]="panel.contenido() !== null" [titulo]="titulo()" ancho="lg" (cerrado)="panel.cerrar()">
+    <app-modal [abierto]="panel.contenido() !== null" [titulo]="titulo()" tamano="lg" (cerrado)="panel.cerrar()">
       @if (panel.contenido(); as c) {
         @switch (c.tipo) {
           @case ('analisis') {
@@ -23,7 +23,7 @@ import { CasoPanelService } from './caso-panel.service';
           }
         }
       }
-    </app-panel-lateral>
+    </app-modal>
   `
 })
 export class CasoPanelComponent {

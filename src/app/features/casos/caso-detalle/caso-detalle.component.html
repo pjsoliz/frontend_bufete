@@ -17,7 +17,7 @@
   @if (!loading() && caso(); as c) {
     <div class="detalle-content">
       <header class="detalle-header card card-glass">
-        <div class="header-nav">
+        <div class="header-nav" [hidden]="enModal()">
           <button class="btn btn-secondary btn-sm" (click)="volver()">
             <i-lucide name="arrow-left" [size]="16"></i-lucide>
             <span>Volver al Listado</span>

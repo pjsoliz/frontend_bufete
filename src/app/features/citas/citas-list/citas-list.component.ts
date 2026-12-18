@@ -1,6 +1,10 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { ModalComponent } from '../../../shared/modal/modal.component';
+import { EstadoFicha, tituloFicha } from '../../../shared/modal/estado-ficha';
+import { CitaDetalleComponent } from '../cita-detalle/cita-detalle.component';
+import { CitaFormComponent } from '../cita-form/cita-form.component';
 import { FormsModule } from '@angular/forms';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
@@ -44,7 +48,7 @@ const URGENCIA_TEXTOS: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-citas-list',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, ModalComponent, CitaDetalleComponent, CitaFormComponent],
   templateUrl: './citas-list.component.html',
   styleUrls: ['./citas-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -52,6 +56,8 @@ const URGENCIA_TEXTOS: Record<string, string> = {
 export class CitasListComponent implements OnInit {
   private citasService = inject(CitasService);
   private router = inject(Router);
+  readonly ficha = signal<EstadoFicha | null>(null);
+  readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cita', 'la'));
   private swal = inject(SwalService);
 
   readonly citas = signal<Cita[]>([]);
@@ -120,9 +126,15 @@ export class CitasListComponent implements OnInit {
   onFiltroUrgenciaChange(v: string): void { this.filtroUrgencia.set(v); }
   onFiltroBusquedaChange(v: string): void { this.filtroBusqueda.set(v); }
 
-  nuevaCita(): void { this.router.navigate(['/citas/nueva']); }
-  editarCita(id: string, event: Event): void { event.stopPropagation(); this.router.navigate(['/citas/editar', id]); }
-  verDetalle(id: string): void { this.router.navigate(['/citas', id]); }
+  nuevaCita(): void { this.ficha.set({ modo: 'nuevo' }); }
+  cerrarFicha(): void { this.ficha.set(null); }
+  /** Tras guardar o cancelar desde el modal: se cierra y se recarga la lista. */
+  alCambiar(): void {
+    this.ficha.set(null);
+    this.cargarCitas();
+  }
+  editarCita(id: string, event: Event): void { event.stopPropagation(); this.ficha.set({ modo: 'editar', id }); }
+  verDetalle(id: string): void { this.ficha.set({ modo: 'ver', id }); }
 
   confirmarCita(id: string, event: Event): void {
     event.stopPropagation();

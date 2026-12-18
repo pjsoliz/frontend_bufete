@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CasosService, Caso, EstadoCaso, EtapaProcesal } from '../../../core/services/casos.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -38,11 +38,18 @@ const ESTADO_CLASES: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CasoDetalleComponent implements OnInit {
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private casosService = inject(CasosService);
   private swal = inject(SwalService);
   readonly esAdmin = inject(AuthService).isAdmin();
+
+  /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
+  readonly id = input<string | undefined>(undefined);
+  /** En un modal no se navega: se emiten `cerrar` y `guardado`. */
+  readonly enModal = input(false);
+  readonly cerrar = output<void>();
+  readonly guardado = output<void>();
+  readonly editar = output<string>();
 
   readonly caso = signal<Caso | null>(null);
   readonly loading = signal(true);
@@ -55,7 +62,7 @@ export class CasoDetalleComponent implements OnInit {
   readonly guardando = signal(false);
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.id();
     if (id) this.cargarCaso(id);
   }
 
@@ -82,11 +89,16 @@ export class CasoDetalleComponent implements OnInit {
     this.casosService.getCasoById(c.id).subscribe({ next: (data) => this.caso.set(data) });
   }
 
-  volver(): void { this.router.navigate(['/casos']); }
+  volver(): void {
+    if (this.enModal()) this.cerrar.emit();
+    else this.router.navigate(['/casos']);
+  }
 
   editarCaso(): void {
     const c = this.caso();
-    if (c) this.router.navigate(['/casos/editar', c.id]);
+    if (!c) return;
+    if (this.enModal()) this.editar.emit(c.id);
+    else this.router.navigate(['/casos/editar', c.id]);
   }
 
   actualizarEstado(): void {
@@ -136,7 +148,8 @@ export class CasoDetalleComponent implements OnInit {
           this.casosService.deleteCaso(c.id).subscribe({
             next: () => {
               this.swal.toast('Caso eliminado');
-              this.router.navigate(['/casos']);
+              if (this.enModal()) this.guardado.emit();
+              else this.router.navigate(['/casos']);
             },
             error: () => this.swal.error('Error', 'No se pudo eliminar el caso.')
           });

@@ -1,7 +1,7 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { CasosService, CasoCreate } from '../../../core/services/casos.service';
@@ -37,9 +37,15 @@ export class CasoFormComponent implements OnInit {
   private abogadosService = inject(AbogadosService);
   private http = inject(HttpClient);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private swal = inject(SwalService);
   readonly esAdmin = inject(AuthService).isAdmin();
+
+  /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
+  readonly id = input<string | undefined>(undefined);
+  /** En un modal no se navega: se emiten `cerrar` y `guardado`. */
+  readonly enModal = input(false);
+  readonly cerrar = output<void>();
+  readonly guardado = output<void>();
 
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
@@ -72,7 +78,7 @@ export class CasoFormComponent implements OnInit {
     // Un abogado no elige responsable: el backend lo toma de su sesión
     if (!this.esAdmin) this.casoForm.get('abogadoId')?.disable();
     this.cargarCatalogos();
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.id();
     if (id) {
       this.isEditMode.set(true);
       this.casoId = id;
@@ -175,7 +181,7 @@ export class CasoFormComponent implements OnInit {
         next: () => {
           this.loading.set(false);
           this.swal.toast('Caso actualizado exitosamente');
-          this.router.navigate(['/casos', this.casoId]);
+          this.salir(true, ['/casos', String(this.casoId)]);
         },
         error: (e: ErrorApi) => {
           this.loading.set(false);
@@ -187,7 +193,7 @@ export class CasoFormComponent implements OnInit {
         next: (creado) => {
           this.loading.set(false);
           this.swal.toast('Caso registrado exitosamente');
-          this.router.navigate(['/casos', creado.id]);
+          this.salir(true, ['/casos', creado.id]);
         },
         error: (e: ErrorApi) => {
           this.loading.set(false);
@@ -200,9 +206,15 @@ export class CasoFormComponent implements OnInit {
   cancelar(): void {
     if (this.casoForm.dirty) {
       this.swal.confirm('¿Cancelar cambios?', 'Se perderán los cambios no guardados.')
-        .then(ok => { if (ok) this.router.navigate(['/casos']); });
+        .then(ok => { if (ok) this.salir(false, ['/casos']); });
     } else {
-      this.router.navigate(['/casos']);
+      this.salir(false, ['/casos']);
     }
+  }
+
+  private salir(guardado: boolean, ruta: string[]): void {
+    if (!this.enModal()) this.router.navigate(ruta);
+    else if (guardado) this.guardado.emit();
+    else this.cerrar.emit();
   }
 }

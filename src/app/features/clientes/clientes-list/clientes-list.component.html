@@ -173,3 +173,13 @@
     </div>
   }
 </div>
+
+<app-modal [abierto]="ficha() !== null" [titulo]="tituloModal()" tamano="lg" (cerrado)="cerrarFicha()">
+  @if (ficha(); as f) {
+    @if (f.modo === 'ver') {
+      <app-cliente-detalle [id]="f.id" [enModal]="true" (cerrar)="cerrarFicha()" (guardado)="alCambiar()" (editar)="ficha.set({ modo: 'editar', id: $event })" />
+    } @else {
+      <app-cliente-form [id]="f.id" [enModal]="true" (cerrar)="cerrarFicha()" (guardado)="alCambiar()" />
+    }
+  }
+</app-modal>

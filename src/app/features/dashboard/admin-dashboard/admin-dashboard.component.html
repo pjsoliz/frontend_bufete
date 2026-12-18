@@ -242,7 +242,7 @@
             </div>
           }
 
-          <button class="btn btn-primary btn-block" style="margin-top: 1rem;" (click)="navegarA('/citas/nueva')">
+          <button class="btn btn-primary btn-block" style="margin-top: 1rem;" (click)="nuevaCita()">
             <i-lucide name="calendar" [size]="16"></i-lucide>
             <span>Agendar Nueva Cita</span>
           </button>
@@ -320,3 +320,13 @@
   }
 
 </div>
+
+<app-modal [abierto]="ficha() !== null" [titulo]="tituloModal()" tamano="lg" (cerrado)="cerrarFicha()">
+  @if (ficha(); as f) {
+    @if (f.modo === 'ver') {
+      <app-cita-detalle [id]="f.id" [enModal]="true" (cerrar)="cerrarFicha()" (guardado)="alCambiar()" (editar)="ficha.set({ modo: 'editar', id: $event })" />
+    } @else {
+      <app-cita-form [id]="f.id" [enModal]="true" (cerrar)="cerrarFicha()" (guardado)="alCambiar()" />
+    }
+  }
+</app-modal>

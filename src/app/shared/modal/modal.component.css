@@ -1,0 +1,91 @@
+.modal-centrado {
+  margin: auto;
+  padding: 0;
+  width: min(720px, 92vw);
+  max-width: 92vw;
+  max-height: 90vh;
+  max-height: 90dvh;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-xl);
+  background: var(--color-superficie);
+  color: var(--color-texto-principal);
+  box-shadow: var(--sombra-modal);
+  overflow: hidden;
+}
+
+.modal-centrado.modal-sm { width: min(480px, 92vw); }
+.modal-centrado.modal-lg { width: min(960px, 92vw); }
+.modal-centrado.modal-xl { width: min(1200px, 92vw); }
+
+.modal-centrado[open] {
+  display: flex;
+  flex-direction: column;
+  animation: modal-entra var(--transition-normal);
+}
+
+.modal-centrado::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.modal-marco { display: flex; flex-direction: column; min-height: 0; max-height: inherit; flex: 1; }
+
+.modal-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-borde);
+  flex: none;
+}
+
+.modal-titulo { margin: 0; font-size: var(--font-size-lg); }
+
+.modal-cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+}
+
+.modal-cerrar:hover { background: var(--color-superficie-hover); color: var(--color-texto-principal); }
+.modal-cerrar:focus-visible { outline: 2px solid var(--color-acento-dorado); outline-offset: 2px; }
+
+.modal-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: var(--spacing-lg); }
+
+.modal-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--color-borde);
+  flex: none;
+}
+
+.modal-pie:empty { display: none; }
+
+@keyframes modal-entra {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .modal-centrado, .modal-centrado.modal-sm, .modal-centrado.modal-lg, .modal-centrado.modal-xl {
+    width: 96vw;
+    max-width: 96vw;
+    max-height: 94dvh;
+    border-radius: var(--radius-lg);
+  }
+  .modal-cuerpo { padding: var(--spacing-md); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-centrado[open] { animation: none; }
+}

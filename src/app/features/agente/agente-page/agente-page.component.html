@@ -43,7 +43,7 @@
   </div>
 </div>
 
-<app-panel-lateral [abierto]="panel() !== null" [titulo]="titulo()" ancho="lg" (cerrado)="cerrarPanel()">
+<app-modal [abierto]="panel() !== null" [titulo]="titulo()" tamano="lg" (cerrado)="cerrarPanel()">
   @switch (panel()) {
     @case ('admision') {
       <app-accion-admision (vinculo)="alVincular($event)" (cerrar)="cerrarPanel()" />
@@ -56,4 +56,4 @@
         (vinculo)="alVincular($event)" (cerrar)="cerrarPanel()" />
     }
   }
-</app-panel-lateral>
+</app-modal>

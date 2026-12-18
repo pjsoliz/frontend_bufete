@@ -4,18 +4,32 @@ import Swal, { SweetAlertResult } from 'sweetalert2';
 @Injectable({ providedIn: 'root' })
 export class SwalService {
 
-  private baseConfig = {
-    background: '#1a1a2e',
-    color: '#e8c97e',
-    confirmButtonColor: '#c9a84c',
-    cancelButtonColor: '#1e3a5f',
-    iconColor: '#c9a84c',
-  };
+  /**
+   * Si hay un modal abierto (`<dialog>`, capa superior del navegador), la alerta se monta dentro del último abierto;
+   * si no, quedaría detrás y no se podría pulsar.
+   */
+  private objetivo(): string | HTMLElement {
+    const abiertos = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]'));
+    if (abiertos.length === 0) return 'body';
+    return abiertos.reduce((a, b) => (Number(b.dataset['orden'] ?? 0) >= Number(a.dataset['orden'] ?? 0) ? b : a));
+  }
+
+  private baseConfig() {
+    return {
+      background: '#1a1a2e',
+      color: '#e8c97e',
+      confirmButtonColor: '#c9a84c',
+      cancelButtonColor: '#1e3a5f',
+      iconColor: '#c9a84c',
+      target: this.objetivo(),
+      heightAuto: false,
+    };
+  }
 
   /** Alerta de éxito */
   success(title: string, text?: string): Promise<SweetAlertResult> {
     return Swal.fire({
-      ...this.baseConfig,
+      ...this.baseConfig(),
       icon: 'success',
       title,
       text,
@@ -27,7 +41,7 @@ export class SwalService {
   /** Alerta de error */
   error(title: string, text?: string): Promise<SweetAlertResult> {
     return Swal.fire({
-      ...this.baseConfig,
+      ...this.baseConfig(),
       icon: 'error',
       title,
       text,
@@ -39,7 +53,7 @@ export class SwalService {
   /** Alerta de advertencia */
   warning(title: string, text?: string): Promise<SweetAlertResult> {
     return Swal.fire({
-      ...this.baseConfig,
+      ...this.baseConfig(),
       icon: 'warning',
       title,
       text,
@@ -51,7 +65,7 @@ export class SwalService {
   /** Alerta de información */
   info(title: string, text?: string): Promise<SweetAlertResult> {
     return Swal.fire({
-      ...this.baseConfig,
+      ...this.baseConfig(),
       icon: 'info',
       title,
       text,
@@ -62,7 +76,7 @@ export class SwalService {
   /** Confirmación (devuelve true si el usuario confirma) */
   confirm(title: string, text?: string, confirmText = 'Sí, continuar'): Promise<boolean> {
     return Swal.fire({
-      ...this.baseConfig,
+      ...this.baseConfig(),
       icon: 'question',
       title,
       text,
@@ -76,7 +90,7 @@ export class SwalService {
   /** Confirmación de eliminación (botón rojo) */
   confirmDelete(title: string, text?: string): Promise<boolean> {
     return Swal.fire({
-      ...this.baseConfig,
+      ...this.baseConfig(),
       icon: 'warning',
       title,
       text,
@@ -96,6 +110,7 @@ export class SwalService {
       showConfirmButton: false,
       timer: 2800,
       timerProgressBar: true,
+      target: this.objetivo(),
       background: '#1a1a2e',
       color: '#e8c97e',
       iconColor: icon === 'success' ? '#4caf50' : icon === 'error' ? '#e57373' : '#e8c97e',

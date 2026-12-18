@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, input, output, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
@@ -27,11 +27,18 @@ const PLATAFORMA_CLASES: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ClienteDetalleComponent implements OnInit {
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private clientesService = inject(ClientesService);
   private swal = inject(SwalService);
   readonly esAdmin = inject(AuthService).isAdmin();
+
+  /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
+  readonly id = input<string | undefined>(undefined);
+  /** En un modal no se navega: se emiten `cerrar` y `guardado`. */
+  readonly enModal = input(false);
+  readonly cerrar = output<void>();
+  readonly guardado = output<void>();
+  readonly editar = output<string>();
 
   readonly cliente = signal<Cliente | null>(null);
   readonly loading = signal(true);
@@ -49,7 +56,7 @@ export class ClienteDetalleComponent implements OnInit {
   readonly clienteIdCorto = computed(() => this.cliente()?.id?.substring(0, 8) ?? '');
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.id();
     if (id) this.cargarCliente(id);
   }
 
@@ -68,11 +75,16 @@ export class ClienteDetalleComponent implements OnInit {
     });
   }
 
-  volver(): void { this.router.navigate(['/clientes']); }
+  volver(): void {
+    if (this.enModal()) this.cerrar.emit();
+    else this.router.navigate(['/clientes']);
+  }
 
   editarCliente(): void {
     const c = this.cliente();
-    if (c) this.router.navigate(['/clientes/editar', c.id]);
+    if (!c) return;
+    if (this.enModal()) this.editar.emit(c.id);
+    else this.router.navigate(['/clientes/editar', c.id]);
   }
 
   eliminarCliente(): void {
@@ -86,7 +98,8 @@ export class ClienteDetalleComponent implements OnInit {
         this.clientesService.deleteCliente(c.id).subscribe({
           next: () => {
             this.swal.toast('Cliente eliminado exitosamente');
-            this.router.navigate(['/clientes']);
+            if (this.enModal()) this.guardado.emit();
+            else this.router.navigate(['/clientes']);
           },
           error: (error: { status: number; error?: { message?: string } }) => {
             if (error.status === 400 && error.error?.message) {

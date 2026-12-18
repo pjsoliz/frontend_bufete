@@ -1,7 +1,7 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
-import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { CitasService, CitaCreate } from '../../../core/services/citas.service';
@@ -56,9 +56,15 @@ export class CitaFormComponent implements OnInit {
   private oficinasService = inject(OficinasService);
   private http = inject(HttpClient);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private swal = inject(SwalService);
   readonly esAdmin = inject(AuthService).isAdmin();
+
+  /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
+  readonly id = input<string | undefined>(undefined);
+  /** En un modal no se navega: se emiten `cerrar` y `guardado`. */
+  readonly enModal = input(false);
+  readonly cerrar = output<void>();
+  readonly guardado = output<void>();
 
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
@@ -97,7 +103,7 @@ export class CitaFormComponent implements OnInit {
     // Un abogado no elige responsable: el backend lo toma de su sesión
     if (!this.esAdmin) this.citaForm.get('abogadoId')?.disable();
     this.cargarDatos();
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.id();
     if (id) {
       this.isEditMode.set(true);
       this.citaId = id;
@@ -183,7 +189,7 @@ export class CitaFormComponent implements OnInit {
         if (formValue.telefonoContacto?.trim()) updateData['telefonoContacto'] = formValue.telefonoContacto.trim();
 
         this.citasService.updateCita(this.citaId, updateData).subscribe({
-          next: () => { this.loading.set(false); this.swal.toast('Cita actualizada exitosamente'); this.router.navigate(['/citas']); },
+          next: () => { this.loading.set(false); this.swal.toast('Cita actualizada exitosamente'); this.salir(true); },
           error: (e: HttpErrorResponse) => { this.errorMessage.set(this.getErrorMessage(e)); this.loading.set(false); }
         });
       } else {
@@ -203,7 +209,7 @@ export class CitaFormComponent implements OnInit {
         if (formValue.telefonoContacto?.trim()) citaData.telefonoContacto = formValue.telefonoContacto.trim();
 
         this.citasService.createCita(citaData).subscribe({
-          next: () => { this.loading.set(false); this.swal.toast('Cita creada exitosamente'); this.router.navigate(['/citas']); },
+          next: () => { this.loading.set(false); this.swal.toast('Cita creada exitosamente'); this.salir(true); },
           error: (e: HttpErrorResponse) => { this.errorMessage.set(this.getErrorMessage(e)); this.loading.set(false); }
         });
       }
@@ -216,10 +222,16 @@ export class CitaFormComponent implements OnInit {
   cancelar(): void {
     if (this.citaForm.dirty) {
       this.swal.confirm('¿Cancelar cambios?', 'Se perderán los cambios no guardados.')
-        .then(c => { if (c) this.router.navigate(['/citas']); });
+        .then(c => { if (c) this.salir(false); });
     } else {
-      this.router.navigate(['/citas']);
+      this.salir(false);
     }
+  }
+
+  private salir(guardado: boolean): void {
+    if (!this.enModal()) this.router.navigate(['/citas']);
+    else if (guardado) this.guardado.emit();
+    else this.cerrar.emit();
   }
 
   getFechaMinima(): string { return hoyIso(); }

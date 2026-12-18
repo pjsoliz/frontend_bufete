@@ -5,7 +5,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AgenteService } from '../../../core/services/agente.service';
 import { TipoVinculo } from '../../../core/models/agente.model';
 import { TipoEscrito } from '../../../core/models/redaccion.model';
-import { PanelLateralComponent } from '../../../shared/panel-lateral/panel-lateral.component';
+import { ModalComponent } from '../../../shared/modal/modal.component';
 import { AccionAdmisionComponent } from '../accion-admision/accion-admision.component';
 import { AccionDocumentoComponent } from '../accion-documento/accion-documento.component';
 import { AccionMemorialComponent } from '../accion-memorial/accion-memorial.component';
@@ -33,7 +33,7 @@ const VACIO: ContextoAccion = { conversacionId: null, casoId: '', tipoEscrito: '
 @Component({
   standalone: true,
   selector: 'app-agente-page',
-  imports: [LucideAngularModule, PanelLateralComponent, ConversacionesListaComponent, ChatHiloComponent, AccionAdmisionComponent, AccionDocumentoComponent, AccionMemorialComponent],
+  imports: [LucideAngularModule, ModalComponent, ConversacionesListaComponent, ChatHiloComponent, AccionAdmisionComponent, AccionDocumentoComponent, AccionMemorialComponent],
   templateUrl: './agente-page.component.html',
   styleUrl: './agente-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,7 +1,7 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, input, output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ClientesService, ClienteCreate } from '../../../core/services/clientes.service';
 import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -25,11 +25,17 @@ export class ClienteFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private clientesService = inject(ClientesService);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private swal = inject(SwalService);
   private abogadosService = inject(AbogadosService);
   readonly esAdmin = inject(AuthService).isAdmin();
   readonly abogados = signal<Abogado[]>([]);
+
+  /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
+  readonly id = input<string | undefined>(undefined);
+  /** En un modal no se navega: se emiten `cerrar` y `guardado`. */
+  readonly enModal = input(false);
+  readonly cerrar = output<void>();
+  readonly guardado = output<void>();
 
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
@@ -59,7 +65,7 @@ export class ClienteFormComponent implements OnInit {
         error: () => this.errorMessage.set('No se pudo cargar la lista de abogados')
       });
     }
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.id();
     if (id) {
       this.isEditMode.set(true);
       this.clienteId = id;
@@ -114,7 +120,7 @@ export class ClienteFormComponent implements OnInit {
           next: () => {
             this.loading.set(false);
             this.swal.toast('Cliente actualizado exitosamente');
-            this.router.navigate(['/clientes']);
+            this.salir(true);
           },
           error: (error: HttpErrorResponse) => {
             this.errorMessage.set(this.getErrorMessageFromResponse(error));
@@ -126,7 +132,7 @@ export class ClienteFormComponent implements OnInit {
           next: () => {
             this.loading.set(false);
             this.swal.toast('Cliente creado exitosamente');
-            this.router.navigate(['/clientes']);
+            this.salir(true);
           },
           error: (error: HttpErrorResponse) => {
             this.errorMessage.set(this.getErrorMessageFromResponse(error));
@@ -143,10 +149,16 @@ export class ClienteFormComponent implements OnInit {
   cancelar(): void {
     if (this.clienteForm.dirty) {
       this.swal.confirm('¿Cancelar cambios?', 'Se perderán los cambios no guardados.')
-        .then(confirmado => { if (confirmado) this.router.navigate(['/clientes']); });
+        .then(confirmado => { if (confirmado) this.salir(false); });
     } else {
-      this.router.navigate(['/clientes']);
+      this.salir(false);
     }
+  }
+
+  private salir(guardado: boolean): void {
+    if (!this.enModal()) this.router.navigate(['/clientes']);
+    else if (guardado) this.guardado.emit();
+    else this.cerrar.emit();
   }
 
   getErrorMessage(fieldName: string): string {

@@ -887,7 +887,7 @@ a:hover {
 }
 
 /* Evita el desplazamiento del fondo mientras hay un panel lateral abierto */
-body:has(dialog.panel-lateral[open]) { overflow: hidden; }
+body:has(dialog.modal-centrado[open]) { overflow: hidden; }
 
 /* Estilos compartidos del módulo Agente (solo tokens de styles.css). */
 .ag-columna { display: flex; flex-direction: column; gap: var(--spacing-md); }
@@ -905,3 +905,6 @@ body:has(dialog.panel-lateral[open]) { overflow: hidden; }
 .ag-pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: inherit; }
 @media (max-width: 640px) { .ag-rejilla { grid-template-columns: 1fr; } }
 .ag-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Las alertas (SweetAlert2) lanzadas desde un modal se montan dentro del <dialog>: deben cubrir la pantalla */
+dialog > .swal2-container { position: fixed; inset: 0; z-index: 2147483647; }

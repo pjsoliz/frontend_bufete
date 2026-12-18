@@ -1,0 +1,17 @@
+<dialog #dialogo class="modal-centrado" [class]="'modal-centrado modal-' + tamano()" [attr.aria-labelledby]="idTitulo"
+  (cancel)="alCancelar($event)" (click)="alPulsar($event)">
+  <div class="modal-marco">
+    <header class="modal-cabecera">
+      <h2 [id]="idTitulo" class="modal-titulo">{{ titulo() }}</h2>
+      <button type="button" class="modal-cerrar" aria-label="Cerrar" (click)="cerrado.emit()">
+        <i-lucide name="x" [size]="20"></i-lucide>
+      </button>
+    </header>
+    <div class="modal-cuerpo">
+      <ng-content />
+    </div>
+    <footer class="modal-pie">
+      <ng-content select="[modalPie]" />
+    </footer>
+  </div>
+</dialog>

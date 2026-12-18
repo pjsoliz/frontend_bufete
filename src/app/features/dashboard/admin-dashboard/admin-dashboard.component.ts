@@ -8,6 +8,10 @@ import { ClientesService } from '../../../core/services/clientes.service';
 import { AbogadosService } from '../../../core/services/abogados.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { ModalComponent } from '../../../shared/modal/modal.component';
+import { EstadoFicha, tituloFicha } from '../../../shared/modal/estado-ficha';
+import { CitaDetalleComponent } from '../../citas/cita-detalle/cita-detalle.component';
+import { CitaFormComponent } from '../../citas/cita-form/cita-form.component';
 import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
 
 interface Estadistica {
@@ -73,7 +77,7 @@ type AbogadoRaw = { activo: boolean; };
 @Component({
   standalone: true,
   selector: 'app-dashboard-admin',
-  imports: [CommonModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule, ModalComponent, CitaDetalleComponent, CitaFormComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -256,7 +260,16 @@ export class DashboardAdminComponent implements OnInit {
   }
 
   navegarA(ruta: string): void { this.router.navigate([ruta]); }
-  verCita(id: string): void { this.router.navigate(['/citas', id]); }
+  /** Las citas se abren en un modal sobre el panel, sin cambiar de ruta. */
+  readonly ficha = signal<EstadoFicha | null>(null);
+  readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cita', 'la'));
+  verCita(id: string): void { this.ficha.set({ modo: 'ver', id }); }
+  nuevaCita(): void { this.ficha.set({ modo: 'nuevo' }); }
+  cerrarFicha(): void { this.ficha.set(null); }
+  alCambiar(): void {
+    this.ficha.set(null);
+    this.cargarDatos();
+  }
 
   formatearFecha(fecha: Date): string {
     return fecha.toLocaleDateString('es-ES', { weekday: 'short', month: 'short', day: 'numeric' });

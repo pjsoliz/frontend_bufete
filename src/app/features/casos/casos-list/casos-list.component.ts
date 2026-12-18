@@ -1,6 +1,10 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { ModalComponent } from '../../../shared/modal/modal.component';
+import { EstadoFicha, tituloFicha } from '../../../shared/modal/estado-ficha';
+import { CasoDetalleComponent } from '../caso-detalle/caso-detalle.component';
+import { CasoFormComponent } from '../caso-form/caso-form.component';
 import { FormsModule } from '@angular/forms';
 import { CasosService, Caso } from '../../../core/services/casos.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -34,7 +38,7 @@ const PRIORIDAD_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-casos-list',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, ModalComponent, CasoDetalleComponent, CasoFormComponent],
   templateUrl: './casos-list.component.html',
   styleUrls: ['./casos-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -42,6 +46,8 @@ const PRIORIDAD_CLASES: Record<string, string> = {
 export class CasosListComponent implements OnInit {
   private casosService = inject(CasosService);
   private router = inject(Router);
+  readonly ficha = signal<EstadoFicha | null>(null);
+  readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'caso', 'el'));
   private swal = inject(SwalService);
   readonly esAdmin = inject(AuthService).isAdmin();
 
@@ -88,12 +94,18 @@ export class CasosListComponent implements OnInit {
     });
   }
 
-  nuevoCaso(): void { this.router.navigate(['/casos/nuevo']); }
+  nuevoCaso(): void { this.ficha.set({ modo: 'nuevo' }); }
+  cerrarFicha(): void { this.ficha.set(null); }
+  /** Tras guardar o eliminar desde el modal: se cierra y se recarga la lista. */
+  alCambiar(): void {
+    this.ficha.set(null);
+    this.cargarCasos();
+  }
   nuevaAdmision(): void { this.router.navigate(['/casos/admision']); }
-  verDetalle(id: string): void { this.router.navigate(['/casos', id]); }
+  verDetalle(id: string): void { this.ficha.set({ modo: 'ver', id }); }
   editarCaso(id: string, event: Event): void {
     event.stopPropagation();
-    this.router.navigate(['/casos/editar', id]);
+    this.ficha.set({ modo: 'editar', id });
   }
 
   eliminarCaso(caso: Caso, event: Event): void {

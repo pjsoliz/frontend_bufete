@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, input, output, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
@@ -45,10 +45,17 @@ const TIPO_TEXTOS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CitaDetalleComponent implements OnInit {
-  private route = inject(ActivatedRoute);
   readonly router = inject(Router);
   private citasService = inject(CitasService);
   private swal = inject(SwalService);
+
+  /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
+  readonly id = input<string | undefined>(undefined);
+  /** En un modal no se navega: se emiten `cerrar` y `guardado`. */
+  readonly enModal = input(false);
+  readonly cerrar = output<void>();
+  readonly guardado = output<void>();
+  readonly editar = output<string>();
 
   readonly cita = signal<Cita | null>(null);
   readonly loading = signal(true);
@@ -72,7 +79,7 @@ export class CitaDetalleComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.id();
     if (id) this.cargarCita(id);
   }
 
@@ -89,11 +96,16 @@ export class CitaDetalleComponent implements OnInit {
     });
   }
 
-  volver(): void { this.router.navigate(['/citas']); }
+  volver(): void {
+    if (this.enModal()) this.cerrar.emit();
+    else this.router.navigate(['/citas']);
+  }
 
   editarCita(): void {
     const c = this.cita();
-    if (c) this.router.navigate(['/citas/editar', c.id]);
+    if (!c) return;
+    if (this.enModal()) this.editar.emit(c.id);
+    else this.router.navigate(['/citas/editar', c.id]);
   }
 
   eliminarCita(): void {
@@ -103,7 +115,7 @@ export class CitaDetalleComponent implements OnInit {
       .then(confirmado => {
         if (confirmado) {
           this.citasService.deleteCita(c.id).subscribe({
-            next: () => { this.swal.toast('Cita cancelada exitosamente'); this.router.navigate(['/citas']); },
+            next: () => { this.swal.toast('Cita cancelada exitosamente'); if (this.enModal()) this.guardado.emit(); else this.router.navigate(['/citas']); },
             error: () => this.swal.error('Error', 'No se pudo cancelar la cita')
           });
         }

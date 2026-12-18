@@ -1,6 +1,10 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { ModalComponent } from '../../../shared/modal/modal.component';
+import { EstadoFicha, tituloFicha } from '../../../shared/modal/estado-ficha';
+import { ClienteDetalleComponent } from '../cliente-detalle/cliente-detalle.component';
+import { ClienteFormComponent } from '../cliente-form/cliente-form.component';
 import { FormsModule } from '@angular/forms';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -31,7 +35,7 @@ const PLATAFORMA_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-clientes-list',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, ModalComponent, ClienteDetalleComponent, ClienteFormComponent],
   templateUrl: './clientes-list.component.html',
   styleUrls: ['./clientes-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -39,6 +43,8 @@ const PLATAFORMA_CLASES: Record<string, string> = {
 export class ClientesListComponent implements OnInit {
   private clientesService = inject(ClientesService);
   private router = inject(Router);
+  readonly ficha = signal<EstadoFicha | null>(null);
+  readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cliente', 'el'));
   private swal = inject(SwalService);
   readonly esAdmin = inject(AuthService).isAdmin();
 
@@ -97,16 +103,26 @@ export class ClientesListComponent implements OnInit {
   }
 
   nuevoCliente(): void {
-    this.router.navigate(['/clientes/nuevo']);
+    this.ficha.set({ modo: 'nuevo' });
+  }
+
+  cerrarFicha(): void {
+    this.ficha.set(null);
+  }
+
+  /** Tras guardar o eliminar desde el modal: se cierra y se recarga la lista. */
+  alCambiar(): void {
+    this.ficha.set(null);
+    this.cargarClientes();
   }
 
   verDetalle(id: string): void {
-    this.router.navigate(['/clientes', id]);
+    this.ficha.set({ modo: 'ver', id });
   }
 
   editarCliente(id: string, event: Event): void {
     event.stopPropagation();
-    this.router.navigate(['/clientes/editar', id]);
+    this.ficha.set({ modo: 'editar', id });
   }
 
   eliminarCliente(id: string, event: Event): void {

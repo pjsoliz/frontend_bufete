@@ -1,5 +1,5 @@
 <div class="form-container fade-in">
-  <header class="form-header">
+  <header class="form-header" [hidden]="enModal()">
     <button class="btn btn-secondary btn-sm" (click)="cancelar()">
       <i-lucide name="arrow-left" [size]="16"></i-lucide>
       <span>Volver</span>
