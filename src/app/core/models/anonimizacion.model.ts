@@ -77,6 +77,8 @@ export interface AjusteQuitar {
 export interface AjustesAnonimizacion {
   agregar: AjusteAgregar[];
   quitar: AjusteQuitar[];
+  /** Riesgos actuales (posiciones sobre `textoAnonimo`) que no son datos personales; solo nombres probables o de diccionario. */
+  descartarRiesgos?: AjusteQuitar[];
 }
 
 /** `matiz` es el tono HSL (0-360) del resaltado; el color nunca es la única pista (hay etiqueta y aria-label). */

@@ -1,0 +1,41 @@
+@if (riesgos().length > 0) {
+  @if (elegido(); as r) {
+    <div class="card barra-riesgo" role="group" aria-label="Qué hacer con el aviso">
+      <span class="barra-riesgo-texto">Aviso: <q>{{ textoElegido() }}</q></span>
+      @if (elegidoDescartable()) {
+        <button type="button" class="btn btn-secondary btn-sm" (click)="localizar.emit(textoElegido())">
+          <i-lucide name="search" [size]="15"></i-lucide>
+          <span>Anonimizar en el original</span>
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" (click)="descartar.emit([r])" [disabled]="trabajando()">
+          <i-lucide name="eye-off" [size]="15"></i-lucide>
+          <span>No es un dato personal</span>
+        </button>
+      } @else {
+        <span class="barra-riesgo-nota">Este tipo de dato debe anonimizarse.</span>
+        <button type="button" class="btn btn-primary btn-sm" (click)="localizar.emit(textoElegido())">
+          <i-lucide name="search" [size]="15"></i-lucide>
+          <span>Anonimizar en el original</span>
+        </button>
+      }
+      <button type="button" class="btn btn-secondary btn-sm" (click)="cerrar.emit()">Cancelar</button>
+    </div>
+  }
+
+  <div class="alert alert-danger" role="alert">
+    <i-lucide name="alert-triangle" [size]="16"></i-lucide>
+    <span>Quedan {{ riesgos().length }} posibles datos personales sin anonimizar.
+      @if (soloDescartables()) {
+        Si no son datos personales, pulsa “No es un dato personal”.
+      } @else {
+        Búscalos en el texto original, selecciónalos y pulsa “Anonimizar también”.
+      }
+      La IA no podrá usar este documento hasta corregirlos.
+      @if (aviso()) { <strong> {{ aviso() }}</strong> }</span>
+    @if (descartables().length > 0) {
+      <button type="button" class="btn btn-secondary btn-sm" (click)="descartarTodos()" [disabled]="trabajando()">
+        Descartar todos los nombres probables ({{ descartables().length }})
+      </button>
+    }
+  </div>
+}

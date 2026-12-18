@@ -1,0 +1,8 @@
+.barra-riesgo {
+  position: sticky; top: 0.5rem; z-index: 5;
+  padding: 0.6rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  border-color: var(--color-acento-dorado-border);
+}
+.barra-riesgo-texto { flex: 1 1 14rem; min-width: 0; font-size: var(--font-size-sm); overflow-wrap: anywhere; }
+.barra-riesgo-nota { font-size: var(--font-size-sm); color: var(--color-texto-secundario); }
+.alert { flex-wrap: wrap; }

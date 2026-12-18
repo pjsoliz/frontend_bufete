@@ -12,6 +12,8 @@ export interface SegmentoAnonimo {
   categoria: string | null;
   /** Presente si el tramo es un posible dato personal sin anonimizar. */
   riesgo?: CategoriaRiesgo;
+  /** Riesgo completo al que pertenece el tramo (un riesgo puede partirse en varios tramos). */
+  riesgoRef?: RiesgoAnonimizacion;
 }
 
 /** Quita los corchetes del seudónimo: "[PERSONA_1]" -> "PERSONA_1". */
@@ -84,7 +86,7 @@ export function segmentarAnonimoConRiesgos(texto: string, riesgos: readonly Ries
       const ini = Math.max(limpios[i].inicio, cursor);
       const fin = Math.min(limpios[i].fin, b);
       if (ini > cursor) resultado.push({ texto: texto.slice(cursor, ini), categoria: null });
-      resultado.push({ texto: texto.slice(ini, fin), categoria: null, riesgo: limpios[i].categoria });
+      resultado.push({ texto: texto.slice(ini, fin), categoria: null, riesgo: limpios[i].categoria, riesgoRef: limpios[i] });
       cursor = fin;
     }
     if (cursor < b) resultado.push({ texto: texto.slice(cursor, b), categoria: null });

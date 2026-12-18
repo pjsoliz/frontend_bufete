@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
+import { RiesgosAvisoComponent } from './riesgos-aviso.component';
 import { Observable, forkJoin, switchMap } from 'rxjs';
 import { AnonimizacionService } from '../../../core/services/anonimizacion.service';
 import { fechaHoraLegible } from '../../../core/utils/fechas';
@@ -41,7 +42,7 @@ interface Seleccion {
 @Component({
   standalone: true,
   selector: 'app-anonimizacion-revision',
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, RiesgosAvisoComponent],
   templateUrl: './anonimizacion-revision.component.html',
   styleUrls: ['./anonimizacion-revision.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -69,6 +70,8 @@ export class AnonimizacionRevisionComponent implements OnInit {
   readonly categoriaNueva = signal<CategoriaAnonimizacion>('PERSONA');
   /** Índice del segmento resaltado que el usuario pulsó (para «No es dato personal»). */
   readonly segmentoActivo = signal<number | null>(null);
+  /** Riesgo rojo pulsado en la columna «Anonimizado». */
+  readonly riesgoActivo = signal<RiesgoAnonimizacion | null>(null);
 
   readonly segmentosOriginal = computed(() => segmentarOriginal(this.textoOriginal(), this.anon()?.entidades ?? []));
   readonly riesgos = computed<RiesgoAnonimizacion[]>(() => this.anon()?.riesgos ?? []);
@@ -170,8 +173,6 @@ export class AnonimizacionRevisionComponent implements OnInit {
     this.error.set(mensajeErrorAnonimizacion(err));
   }
 
-  // --- Selección en el texto original ---
-
   alSoltarEnOriginal(): void {
     const rango = rangoSeleccionadoEnOriginal(this.textoOriginal());
     if (!rango) {
@@ -212,6 +213,10 @@ export class AnonimizacionRevisionComponent implements OnInit {
     this.aplicar({ agregar: [], quitar: [{ inicio: seg.inicio, fin: seg.fin }] });
   }
 
+  descartarRiesgos(riesgos: RiesgoAnonimizacion[]): void {
+    this.aplicar({ agregar: [], quitar: [], descartarRiesgos: riesgos.map((r) => ({ inicio: r.inicio, fin: r.fin })) });
+  }
+
   private aplicar(ajustes: AjustesAnonimizacion): void {
     if (this.trabajando()) return;
     const eraRevisado = this.anon()?.estado === 'revisado';
@@ -220,6 +225,7 @@ export class AnonimizacionRevisionComponent implements OnInit {
       next: (anon) => {
         this.seleccion.set(null);
         this.segmentoActivo.set(null);
+        this.riesgoActivo.set(null);
         window.getSelection()?.removeAllRanges();
         if (eraRevisado && anon.estado === 'borrador') {
           this.swal.toast('El documento volvió a borrador: hay que revisarlo de nuevo', 'info');
@@ -261,7 +267,6 @@ export class AnonimizacionRevisionComponent implements OnInit {
     });
   }
 
-  /** Ayuda: localiza en el original el texto del riesgo pulsado y lo deja seleccionado. */
   localizarRiesgo(texto: string): void {
     const hallado = buscarFueraDeEntidades(this.textoOriginal(), texto, this.anon()?.entidades ?? []);
     const caja = this.cajaOriginal()?.nativeElement;
@@ -273,12 +278,9 @@ export class AnonimizacionRevisionComponent implements OnInit {
     this.alSoltarEnOriginal();
   }
 
-  // --- Apoyo de la plantilla ---
-
   etiquetaRiesgo(categoria: string): string {
     return `Posible dato personal sin anonimizar: ${ETIQUETAS_RIESGO[categoria as keyof typeof ETIQUETAS_RIESGO] ?? categoria}`;
   }
-
 
   etiqueta(categoria: string): string {
     return infoCategoria(categoria).etiqueta;
