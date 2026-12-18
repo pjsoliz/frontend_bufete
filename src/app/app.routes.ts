@@ -105,15 +105,15 @@ export const routes: Routes = [
             loadComponent: () => import('./features/casos/admision/admision-asistente/admision-asistente.component').then(m => m.AdmisionAsistenteComponent)
           },
           {
-            path: ':id/documentos/:docId/anonimizacion',
+            path: ':casoId/documentos/:documentoId/anonimizacion',
             loadComponent: () => import('./features/casos/anonimizacion-revision/anonimizacion-revision.component').then(m => m.AnonimizacionRevisionComponent)
           },
           {
-            path: ':id/documentos/:documentoId/analisis',
+            path: ':casoId/documentos/:documentoId/analisis',
             loadComponent: () => import('./features/casos/analisis-documento/analisis-documento.component').then(m => m.AnalisisDocumentoComponent)
           },
           {
-            path: ':id/borradores/:borradorId',
+            path: ':casoId/borradores/:borradorId',
             loadComponent: () => import('./features/casos/borrador-detalle/borrador-detalle.component').then(m => m.BorradorDetalleComponent)
           },
           {
@@ -121,6 +121,12 @@ export const routes: Routes = [
             loadComponent: () => import('./features/casos/caso-detalle/caso-detalle.component').then(m => m.CasoDetalleComponent)
           }
         ]
+      },
+      {
+        path: 'agente',
+        canActivate: [roleGuard],
+        data: { roles: ['admin', 'abogado'] },
+        loadComponent: () => import('./features/agente/agente-page/agente-page.component').then(m => m.AgentePageComponent)
       },
       {
         path: 'reportes',

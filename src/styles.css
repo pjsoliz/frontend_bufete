@@ -885,3 +885,23 @@ a:hover {
     background: var(--color-superficie) !important;
   }
 }
+
+/* Evita el desplazamiento del fondo mientras hay un panel lateral abierto */
+body:has(dialog.panel-lateral[open]) { overflow: hidden; }
+
+/* Estilos compartidos del módulo Agente (solo tokens de styles.css). */
+.ag-columna { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.ag-fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm); }
+.ag-fila-separada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-sm); }
+.ag-centro { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-xl) var(--spacing-md); text-align: center; color: var(--color-texto-secundario); }
+.ag-muted { color: var(--color-texto-secundario); font-size: var(--font-size-sm); }
+.ag-peligro { color: var(--color-peligro); font-weight: 600; }
+.ag-titulo-seccion { margin: 0; font-size: var(--font-size-base); font-weight: 600; color: var(--color-texto-principal); }
+.ag-caja { border: 1px solid var(--color-borde); border-radius: var(--radius-md); background: var(--color-superficie); padding: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.ag-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.ag-lista-puntos { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: var(--spacing-2xs); }
+.ag-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-sm); }
+.ag-ancha { grid-column: 1 / -1; }
+.ag-pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: inherit; }
+@media (max-width: 640px) { .ag-rejilla { grid-template-columns: 1fr; } }
+.ag-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, retry, switchMap, takeUntil, takeWhile, throwError, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { BorradorDetalle, BorradorResumen, FlujoRedaccion, NuevoFlujo, PrevisualizacionInstrucciones } from '../models/redaccion.model';
@@ -72,7 +72,9 @@ export class RedaccionService {
     return this.http.post<BorradorDetalle>(`${this.base(casoId)}/borradores/${id}/descartar`, {});
   }
 
-  descargarDocx(casoId: string, id: string): Observable<Blob> {
-    return this.http.get(`${this.base(casoId)}/borradores/${id}/docx`, { responseType: 'blob' });
+  /** `forense` da el formato de escrito para juzgado; sin formato, la salida simple. */
+  descargarDocx(casoId: string, id: string, formato?: 'forense'): Observable<Blob> {
+    const params = formato ? new HttpParams().set('formato', formato) : undefined;
+    return this.http.get(`${this.base(casoId)}/borradores/${id}/docx`, { params, responseType: 'blob' });
   }
 }

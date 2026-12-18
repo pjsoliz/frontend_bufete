@@ -7,9 +7,9 @@
   }
   @if (borradorId(); as b) {
     <div>
-      <a class="btn btn-primary btn-sm" [routerLink]="['/casos', casoId(), 'borradores', b]">
+      <button type="button" class="btn btn-primary btn-sm" (click)="verBorrador.emit(b)">
         <i-lucide name="file-text" [size]="15"></i-lucide><span>Ver borrador de respuesta</span>
-      </a>
+      </button>
     </div>
   } @else if (respondiendo()) {
     <div class="ar-estado text-muted" role="status" aria-live="polite">

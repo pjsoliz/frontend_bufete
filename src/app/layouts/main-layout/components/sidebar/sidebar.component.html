@@ -54,6 +54,22 @@
         <div class="active-indicator"></div>
       </a>
 
+      <!-- Agente -->
+      <a 
+        routerLink="/agente" 
+        routerLinkActive="active"
+        class="nav-item"
+        [title]="isCollapsed() ? 'Agente jurídico' : ''"
+      >
+        <div class="nav-icon-wrapper">
+          <i-lucide name="bot" [size]="20"></i-lucide>
+        </div>
+        @if (!isCollapsed()) {
+          <span class="nav-text">Agente</span>
+        }
+        <div class="active-indicator"></div>
+      </a>
+
       <!-- Clientes -->
       <a 
         routerLink="/clientes" 

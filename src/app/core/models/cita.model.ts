@@ -2,6 +2,8 @@ import { User } from './user.model';
 import { Caso } from './caso.model';
 
 export interface Cita {
+  /** Fase 9: caso al que está vinculada la cita (uuid) o null. */
+  casoId?: string | null;
   id: number;
   fecha_hora: string;
   duracion_minutos: number;

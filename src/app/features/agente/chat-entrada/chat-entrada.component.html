@@ -1,0 +1,40 @@
+<form class="ce-form" (ngSubmit)="enviar()">
+  @if (!conversacionId()) {
+    <app-selector-caso [casoId]="casoElegido()" (casoIdChange)="casoElegido.set($event)" etiqueta="Vincular a un caso (opcional)" />
+  }
+  @if (!caso()) {
+    <p class="ag-muted"><i-lucide name="info" [size]="14"></i-lucide> {{ avisoSinCaso }}</p>
+  }
+  @if (revisados().length > 0) {
+    <fieldset class="ce-docs">
+      <legend class="ag-muted">Adjuntar documentos revisados (máx. 3)</legend>
+      @for (d of revisados(); track d.id) {
+        <label class="ag-fila"><input type="checkbox" [checked]="adjuntos().has(d.id)" (change)="alternar(d.id)" /><span>{{ d.nombreArchivo }}</span></label>
+      }
+    </fieldset>
+  }
+  @if (confirmacion(); as c) {
+    <div class="alert alert-warning ce-confirmar" role="alert">
+      <div class="ag-columna">
+        <strong>Esto es lo que verá la IA (datos personales reemplazados)</strong>
+        <p class="ag-pre ce-previa">{{ c.textoAnonimo }}</p>
+        <div class="ag-fila">
+          <button type="button" class="btn btn-primary btn-sm" (click)="confirmar()" [disabled]="enviando()">Enviar así</button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="confirmacion.set(null)">Editar mi mensaje</button>
+        </div>
+      </div>
+    </div>
+  }
+  @if (error(); as e) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ e }}</span></div>
+  }
+  <label class="ag-oculto" for="ce-texto">Tu mensaje</label>
+  <div class="ce-caja">
+    <textarea id="ce-texto" class="form-control" rows="3" [maxlength]="max" placeholder="Escribe tu consulta… (Ctrl + Enter para enviar)"
+      [ngModel]="texto()" (ngModelChange)="cambioTexto($event)" name="texto" (keydown)="alTeclear($event)"></textarea>
+    <button type="submit" class="btn btn-primary" [disabled]="!puedeEnviar()" aria-label="Enviar mensaje">
+      <i-lucide name="send" [size]="16"></i-lucide><span>{{ enviando() ? 'Enviando…' : 'Enviar' }}</span>
+    </button>
+  </div>
+  @if (ocupado()) { <small class="ag-muted">Espera a que termine la respuesta anterior.</small> }
+</form>

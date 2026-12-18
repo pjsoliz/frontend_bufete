@@ -109,6 +109,12 @@ export class NuevoBorradorComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   readonly casoId = input.required<string>();
+  /** Valores iniciales (p. ej. desde el agente): tipo, instrucciones y documentos revisados preseleccionados. */
+  readonly tipoInicial = input<TipoEscrito | null>(null);
+  readonly instruccionesIniciales = input('');
+  /** En el panel lateral, «Ir a la revisión» se emite en vez de navegar. */
+  readonly enPanel = input(false);
+  readonly abrirRevision = output<string>();
   readonly creado = output<FlujoRedaccion>();
   readonly cancelar = output<void>();
 
@@ -141,9 +147,13 @@ export class NuevoBorradorComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    const inicial = this.tipoInicial();
+    if (inicial) this.tipo.set(inicial);
+    this.instrucciones.set(this.instruccionesIniciales().slice(0, MAX_INSTRUCCIONES));
     this.documentosService.listar(this.casoId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (docs) => {
         this.documentos.set(docs);
+        if (inicial) this.elegidos.set(new Set(docs.filter((d) => d.estadoAnonimizacion === 'revisado').map((d) => d.id)));
         this.cargando.set(false);
       },
       error: () => {
@@ -162,6 +172,10 @@ export class NuevoBorradorComponent implements OnInit {
   }
 
   irARevision(docId: string): void {
+    if (this.enPanel()) {
+      this.abrirRevision.emit(docId);
+      return;
+    }
     this.router.navigate(['/casos', this.casoId(), 'documentos', docId, 'anonimizacion']);
   }
 

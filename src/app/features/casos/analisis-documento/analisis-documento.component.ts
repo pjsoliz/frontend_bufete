@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription, combineLatest, of, switchMap } from 'rxjs';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { Subscription, of, switchMap } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { AnalisisService } from '../../../core/services/analisis.service';
 import { AnalisisResumen, AnalisisVista, PASO_FLUJO_ETIQUETA, TIPO_DOCUMENTO, URGENCIA, mensajeRespuestaCodigo } from '../../../core/models/analisis.model';
@@ -29,14 +29,20 @@ const PASOS: ReadonlyArray<{ clave: 'analisis' | PasoFlujo; etiqueta: string }> 
   styleUrl: './analisis-documento.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AnalisisDocumentoComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class AnalisisDocumentoComponent {
   private router = inject(Router);
   private service = inject(AnalisisService);
   private destroyRef = inject(DestroyRef);
 
-  readonly casoId = signal('');
-  readonly documentoId = signal('');
+  /** Enlazados desde la ruta (`withComponentInputBinding`) o pasados por el panel lateral. */
+  readonly casoId = input('');
+  readonly documentoId = input('');
+  readonly analisisId = input<string | undefined>(undefined);
+  /** En el panel lateral no se navega: «volver» y «ver borrador» se emiten. */
+  readonly enPanel = input(false);
+  readonly cerrar = output<void>();
+  readonly abrirBorrador = output<string>();
+  private readonly elegido = signal<string | null>(null);
   readonly historial = signal<AnalisisResumen[]>([]);
   readonly analisis = signal<AnalisisVista | null>(null);
   readonly cargando = signal(true);
@@ -70,16 +76,14 @@ export class AnalisisDocumentoComponent implements OnInit {
     return !!a && ((!!t && t !== 'ninguna') || mensajeRespuestaCodigo(a.respuestaCodigo) !== null || !!a.borradorId);
   });
 
-  ngOnInit(): void {
-    combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
-      switchMap(([p, q]) => {
-        this.casoId.set(p.get('id') ?? '');
-        this.documentoId.set(p.get('documentoId') ?? '');
+  constructor() {
+    toObservable(computed(() => ({ caso: this.casoId(), doc: this.documentoId(), pedido: this.elegido() ?? this.analisisId() ?? null }))).pipe(
+      switchMap(({ caso, doc, pedido }) => {
         this.cargando.set(true);
         this.error.set(null);
         this.seguimiento?.unsubscribe();
-        const pedido = q.get('analisisId');
-        return pedido ? of({ pedido, lista: null }) : this.service.listarDelDocumento(this.casoId(), this.documentoId()).pipe(
+        if (!caso || !doc) return of({ pedido: null, lista: null });
+        return pedido ? of({ pedido, lista: null }) : this.service.listarDelDocumento(caso, doc).pipe(
           switchMap((lista) => of({ pedido: null, lista }))
         );
       }),
@@ -134,7 +138,9 @@ export class AnalisisDocumentoComponent implements OnInit {
 
   elegir(evento: Event): void {
     const id = (evento.target as HTMLSelectElement).value;
-    if (id) this.router.navigate([], { queryParams: { analisisId: id } });
+    if (!id) return;
+    if (this.enPanel()) this.elegido.set(id);
+    else this.router.navigate([], { queryParams: { analisisId: id } });
   }
 
   estadoPaso(i: number): 'hecho' | 'activo' | 'pendiente' {
@@ -160,6 +166,12 @@ export class AnalisisDocumentoComponent implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/casos', this.casoId()]);
+    if (this.enPanel()) this.cerrar.emit();
+    else this.router.navigate(['/casos', this.casoId()]);
+  }
+
+  verBorrador(id: string): void {
+    if (this.enPanel()) this.abrirBorrador.emit(id);
+    else this.router.navigate(['/casos', this.casoId(), 'borradores', id]);
   }
 }

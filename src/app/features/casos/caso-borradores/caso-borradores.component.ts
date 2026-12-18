@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { RedaccionService } from '../../../core/services/redaccion.service';
@@ -9,6 +8,7 @@ import { mensajeErrorTarea } from '../../../core/utils/ia-errores';
 import { ESTADO_BORRADOR, RIESGO } from '../../../core/utils/redaccion';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
 import { NuevoBorradorComponent } from './nuevo-borrador.component';
+import { CasoPanelService } from '../caso-panel/caso-panel.service';
 
 const PASOS: ReadonlyArray<{ clave: PasoFlujo; etiqueta: string }> = [
   { clave: 'redactor', etiqueta: 'Redactor' },
@@ -20,7 +20,7 @@ const PASOS: ReadonlyArray<{ clave: PasoFlujo; etiqueta: string }> = [
 @Component({
   standalone: true,
   selector: 'app-caso-borradores',
-  imports: [RouterLink, LucideAngularModule, NuevoBorradorComponent],
+  imports: [LucideAngularModule, NuevoBorradorComponent],
   templateUrl: './caso-borradores.component.html',
   styleUrls: ['./caso-borradores.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -28,6 +28,7 @@ const PASOS: ReadonlyArray<{ clave: PasoFlujo; etiqueta: string }> = [
 export class CasoBorradoresComponent implements OnInit {
   private redaccion = inject(RedaccionService);
   private destroyRef = inject(DestroyRef);
+  private panel = inject(CasoPanelService);
 
   readonly casoId = input.required<string>();
 
@@ -55,6 +56,17 @@ export class CasoBorradoresComponent implements OnInit {
   });
 
   private seguimiento: Subscription | null = null;
+
+  constructor() {
+    // Al cerrar el panel (el borrador pudo cambiar) se recarga la lista.
+    effect(() => {
+      if (this.panel.cierres() > 0) untracked(() => this.cargar());
+    });
+  }
+
+  abrir(id: string): void {
+    this.panel.abrirBorrador(this.casoId(), id);
+  }
 
   ngOnInit(): void {
     this.cargar();

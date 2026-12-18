@@ -2,7 +2,7 @@
   <div>
     <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">
       <i-lucide name="arrow-left" [size]="16"></i-lucide>
-      <span>Volver al caso</span>
+      <span>{{ enPanel() ? 'Cerrar' : 'Volver al caso' }}</span>
     </button>
   </div>
 
@@ -46,6 +46,9 @@
           </button>
           <button type="button" class="btn btn-secondary btn-sm" (click)="exportar()" [disabled]="ocupado()">
             <i-lucide name="download" [size]="15"></i-lucide><span>Exportar a Word</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="exportar('forense')" [disabled]="ocupado()">
+            <i-lucide name="download" [size]="15"></i-lucide><span>Descargar para juzgado (Word)</span>
           </button>
         </div>
 
@@ -118,7 +121,7 @@
                 <ul class="bd-versiones">
                   @for (v of versiones(); track v.id) {
                     <li class="bd-version">
-                      <a [routerLink]="['/casos', casoId(), 'borradores', v.id]"><strong>Versión {{ v.version }}</strong></a>
+                      <button type="button" class="bd-enlace" (click)="irAVersion(v.id)"><strong>Versión {{ v.version }}</strong></button>
                       @if (v.id === b.id) { <span class="badge badge-secondary">Actual</span> }
                       <span class="badge" [class]="estados[v.estado]?.clase ?? 'badge-neutral'">{{ estados[v.estado]?.etiqueta ?? v.estado }}</span>
                       @if (v.editado) { <span class="badge badge-secondary">Editado</span> }

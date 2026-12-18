@@ -1,0 +1,14 @@
+<dialog #dialogo class="panel-lateral" [class.panel-lg]="ancho() === 'lg'" [attr.aria-labelledby]="idTitulo"
+  (cancel)="alCancelar($event)" (click)="alPulsar($event)">
+  <div class="panel-marco">
+    <header class="panel-cabecera">
+      <h2 [id]="idTitulo" class="panel-titulo">{{ titulo() }}</h2>
+      <button type="button" class="panel-cerrar" aria-label="Cerrar panel" (click)="cerrado.emit()">
+        <i-lucide name="x" [size]="20"></i-lucide>
+      </button>
+    </header>
+    <div class="panel-contenido">
+      <ng-content />
+    </div>
+  </div>
+</dialog>

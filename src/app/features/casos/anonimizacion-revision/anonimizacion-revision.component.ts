@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { RiesgosAvisoComponent } from './riesgos-aviso.component';
@@ -48,7 +48,6 @@ interface Seleccion {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnonimizacionRevisionComponent implements OnInit {
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private anonService = inject(AnonimizacionService);
@@ -56,6 +55,13 @@ export class AnonimizacionRevisionComponent implements OnInit {
   private swal = inject(SwalService);
 
   readonly categorias = CATEGORIAS_ANONIMIZACION;
+  /** Enlazados desde la ruta (`withComponentInputBinding`) o pasados por el panel lateral. */
+  readonly casoIdEntrada = input('', { alias: 'casoId' });
+  readonly documentoIdEntrada = input('', { alias: 'documentoId' });
+  readonly volverA = input<string | undefined>(undefined, { alias: 'volver' });
+  /** En el panel lateral no se navega: «volver» emite `cerrar`. */
+  readonly enPanel = input(false);
+  readonly cerrar = output<void>();
   readonly casoId = signal('');
   readonly docId = signal('');
 
@@ -96,9 +102,9 @@ export class AnonimizacionRevisionComponent implements OnInit {
   readonly totalDatos = computed(() => this.leyenda().reduce((suma, l) => suma + l.total, 0));
 
   ngOnInit(): void {
-    this.casoId.set(this.route.snapshot.paramMap.get('id') ?? '');
-    this.docId.set(this.route.snapshot.paramMap.get('docId') ?? '');
-    this.desdeAdmision.set(this.route.snapshot.queryParamMap.get('volver') === 'admision');
+    this.casoId.set(this.casoIdEntrada());
+    this.docId.set(this.documentoIdEntrada());
+    this.desdeAdmision.set(this.volverA() === 'admision');
     this.cargar();
   }
 
@@ -106,6 +112,10 @@ export class AnonimizacionRevisionComponent implements OnInit {
   readonly desdeAdmision = signal(false);
 
   volver(): void {
+    if (this.enPanel()) {
+      this.cerrar.emit();
+      return;
+    }
     if (this.desdeAdmision()) {
       this.router.navigate(['/casos/admision', this.casoId()], { queryParams: { paso: 2 } });
       return;
@@ -188,7 +198,6 @@ export class AnonimizacionRevisionComponent implements OnInit {
     this.seleccion.set(null);
     window.getSelection()?.removeAllRanges();
   }
-
   anonimizarTambien(): void {
     const sel = this.seleccion();
     if (!sel) return;
@@ -282,17 +291,9 @@ export class AnonimizacionRevisionComponent implements OnInit {
     return `Posible dato personal sin anonimizar: ${ETIQUETAS_RIESGO[categoria as keyof typeof ETIQUETAS_RIESGO] ?? categoria}`;
   }
 
-  etiqueta(categoria: string): string {
-    return infoCategoria(categoria).etiqueta;
-  }
-
-  matiz(categoria: string): number {
-    return infoCategoria(categoria).matiz;
-  }
-
-  etiquetaAria(categoria: string, seudonimo: string): string {
-    return `${infoCategoria(categoria).etiqueta}, seudónimo ${seudonimoLegible(seudonimo)}`;
-  }
+  etiqueta = (categoria: string): string => infoCategoria(categoria).etiqueta;
+  matiz = (categoria: string): number => infoCategoria(categoria).matiz;
+  etiquetaAria = (categoria: string, seudonimo: string): string => `${infoCategoria(categoria).etiqueta}, seudónimo ${seudonimoLegible(seudonimo)}`;
 
   readonly fechaHora = fechaHoraLegible;
 }

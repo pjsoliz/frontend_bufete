@@ -1,0 +1,51 @@
+@if (borradorId(); as b) {
+  <app-borrador-detalle [casoId]="casoId()" [borradorId]="b" [enPanel]="true" (cerrar)="cerrar.emit()" />
+} @else if (revisando(); as doc) {
+  <app-anonimizacion-revision [casoId]="casoId()" [documentoId]="doc" [enPanel]="true" (cerrar)="alVolverDeRevision()" />
+} @else if (generando()) {
+  <div class="ag-centro" role="status" aria-live="polite">
+    <div class="spinner spinner-gold"></div>
+    <p>Generando el borrador: redacción, revisión como contraparte y evaluación como juez. Puede tardar un momento.</p>
+  </div>
+} @else {
+  <div class="ag-columna">
+    <p class="ag-muted">Se comprueba que el caso tenga lo necesario antes de pedir el borrador. Nada se envía a la IA sin tu confirmación.</p>
+    <app-selector-caso [(casoId)]="casoId" etiqueta="Caso" [opcional]="false" />
+    <div class="form-group">
+      <label class="form-label" for="am-tipo">Tipo de escrito</label>
+      <select id="am-tipo" class="form-control" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+        @for (t of tipos; track t.valor) { <option [value]="t.valor">{{ t.etiqueta }}</option> }
+      </select>
+    </div>
+
+    @if (error(); as e) {
+      <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ e }}</span></div>
+    }
+    @if (cargando()) {
+      <div class="ag-centro" role="status"><div class="spinner spinner-gold"></div></div>
+    }
+    @if (requisitos(); as r) {
+      @for (f of bloqueos(); track f.campo) {
+        <div class="alert alert-danger" role="alert"><i-lucide name="x-circle" [size]="16"></i-lucide><span><strong>Falta:</strong> {{ f.mensaje }}</span></div>
+      }
+      @for (f of avisos(); track f.campo) {
+        <div class="alert alert-warning" role="note"><i-lucide name="alert-triangle" [size]="16"></i-lucide><span>{{ f.mensaje }}</span></div>
+      }
+      @if (r.listo) {
+        <div class="alert alert-success" role="status"><i-lucide name="check-circle" [size]="16"></i-lucide><span>El caso está listo para elaborar este escrito.</span></div>
+        <app-nuevo-borrador [casoId]="casoId()" [tipoInicial]="tipo()" [instruccionesIniciales]="instrucciones()" [enPanel]="true" (abrirRevision)="revisando.set($event)"
+          (creado)="alCrearse($event)" (cancelar)="cerrar.emit()" />
+      } @else {
+        <section class="ag-columna">
+          <h3 class="ag-titulo-seccion">Documentos del caso</h3>
+          <app-subida-documentos [casoId]="casoId()" [recarga]="recarga()" (revisar)="revisando.set($event)" />
+          <div class="ag-fila">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="recarga.update(v => v + 1)">
+              <i-lucide name="refresh-cw" [size]="15"></i-lucide><span>Volver a comprobar</span>
+            </button>
+          </div>
+        </section>
+      }
+    }
+  </div>
+}

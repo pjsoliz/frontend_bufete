@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Subscription, catchError, forkJoin, of } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { RedaccionService } from '../../../core/services/redaccion.service';
@@ -31,13 +31,12 @@ const ESTADO_CITA: Record<EstadoCita, { etiqueta: string; icono: string }> = {
 @Component({
   standalone: true,
   selector: 'app-borrador-detalle',
-  imports: [FormsModule, RouterLink, LucideAngularModule, BorradorContraparteComponent, BorradorJuezComponent],
+  imports: [FormsModule, LucideAngularModule, BorradorContraparteComponent, BorradorJuezComponent],
   templateUrl: './borrador-detalle.component.html',
   styleUrls: ['./borrador-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class BorradorDetalleComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class BorradorDetalleComponent {
   private router = inject(Router);
   private redaccion = inject(RedaccionService);
   private swal = inject(SwalService);
@@ -48,7 +47,13 @@ export class BorradorDetalleComponent implements OnInit {
   readonly estados = ESTADO_BORRADOR;
   readonly riesgos = RIESGO;
 
-  readonly casoId = signal('');
+  /** Enlazados desde la ruta (`withComponentInputBinding`) o pasados por el panel lateral. */
+  readonly casoId = input('');
+  readonly borradorId = input('');
+  /** En el panel lateral no se navega entre versiones ni al caso: se emite `cerrar`. */
+  readonly enPanel = input(false);
+  readonly cerrar = output<void>();
+  private readonly versionElegida = signal<string | null>(null);
   readonly borrador = signal<BorradorDetalle | null>(null);
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);
@@ -71,11 +76,17 @@ export class BorradorDetalleComponent implements OnInit {
     return r ? RIESGO[r] ?? null : null;
   });
 
-  ngOnInit(): void {
-    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => {
-      this.casoId.set(p.get('id') ?? '');
-      this.cargar(p.get('borradorId') ?? '');
+  constructor() {
+    toObservable(computed(() => ({ caso: this.casoId(), id: this.versionElegida() ?? this.borradorId() }))).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ caso, id }) => {
+      if (caso && id) this.cargar(id);
     });
+  }
+
+  irAVersion(id: string): void {
+    if (this.enPanel()) this.versionElegida.set(id);
+    else this.router.navigate(['/casos', this.casoId(), 'borradores', id]);
   }
 
   private cargar(id: string): void {
@@ -115,7 +126,8 @@ export class BorradorDetalleComponent implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/casos', this.casoId()]);
+    if (this.enPanel()) this.cerrar.emit();
+    else this.router.navigate(['/casos', this.casoId()]);
   }
 
   empezarEdicion(): void {
@@ -134,7 +146,7 @@ export class BorradorDetalleComponent implements OnInit {
       next: (nuevo) => {
         this.ocupado.set(false);
         this.swal.toast('Se guardó una versión nueva');
-        if (nuevo?.id) this.router.navigate(['/casos', this.casoId(), 'borradores', nuevo.id]);
+        if (nuevo?.id) this.irAVersion(nuevo.id);
         else this.volver();
       },
       error: (err: HttpErrorResponse) => {
@@ -206,17 +218,17 @@ export class BorradorDetalleComponent implements OnInit {
     });
   }
 
-  exportar(): void {
+  exportar(formato?: 'forense'): void {
     const b = this.borrador();
     if (!b || this.ocupado()) return;
     this.ocupado.set(true);
-    this.redaccion.descargarDocx(this.casoId(), b.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.redaccion.descargarDocx(this.casoId(), b.id, formato).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
         this.ocupado.set(false);
         const url = URL.createObjectURL(blob);
         const enlace = document.createElement('a');
         enlace.href = url;
-        enlace.download = `borrador-v${b.version}.docx`;
+        enlace.download = `${formato === 'forense' ? 'escrito-juzgado' : 'borrador'}-v${b.version}.docx`;
         document.body.appendChild(enlace);
         enlace.click();
         enlace.remove();

@@ -17,7 +17,11 @@ export function bloqueoDeGuardia(err: HttpErrorResponse): BloqueoGuardia | null 
   if (!codigo || !CODIGOS_GUARDIA.includes(codigo)) return null;
   let mensaje: string;
   switch (codigo) {
-    case 'documento_no_revisado': mensaje = 'Primero revisa la anonimización de este documento.'; break;
+    case 'documento_no_revisado':
+      mensaje = cuerpo?.motivo === 'revision_automatica_no_permitida'
+        ? 'Con el proveedor de IA real, confirma la revisión del documento.'
+        : 'Primero revisa la anonimización de este documento.';
+      break;
     case 'documento_desactualizado': mensaje = 'La anonimización cambió: revísala de nuevo.'; break;
     default: mensaje = `Quedan posibles datos personales sin anonimizar (${cuerpo?.riesgos?.length ?? 0}). Ábrelos en la revisión: aparecen marcados en rojo.`;
   }

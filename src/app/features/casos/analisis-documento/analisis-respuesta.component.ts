@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { FlujoProgreso, PASO_FLUJO_ETIQUETA, SalidaAnalista, mensajeRespuestaCodigo } from '../../../core/models/analisis.model';
 
@@ -15,7 +14,7 @@ const ETIQUETA_ESCRITO: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-analisis-respuesta',
-  imports: [RouterLink, LucideAngularModule],
+  imports: [LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './analisis-respuesta.component.html',
   styleUrl: './analisis-respuesta.component.css'
@@ -27,6 +26,7 @@ export class AnalisisRespuestaComponent {
   readonly flujo = input<FlujoProgreso | null>(null);
   readonly respuestaCodigo = input<string | null>(null);
   readonly respondiendo = input(false);
+  readonly verBorrador = output<string>();
 
   readonly tipo = computed(() => ETIQUETA_ESCRITO[this.resultado().respuestaSugerida.tipoEscrito] ?? 'Escrito');
   readonly puntos = computed(() => this.resultado().respuestaSugerida.puntosClave);

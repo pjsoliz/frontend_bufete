@@ -28,6 +28,8 @@ export interface ErrorGuardia {
   message: string;
   codigo: CodigoGuardia;
   documentoId?: string;
+  /** `revision_automatica_no_permitida`: con el proveedor real hay que confirmar la revisión a mano. */
+  motivo?: string;
   riesgos?: RiesgoResidual[];
 }
 

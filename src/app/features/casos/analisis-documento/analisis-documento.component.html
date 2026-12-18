@@ -2,7 +2,7 @@
   <div>
     <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">
       <i-lucide name="arrow-left" [size]="16"></i-lucide>
-      <span>Volver al caso</span>
+      <span>{{ enPanel() ? 'Cerrar' : 'Volver al caso' }}</span>
     </button>
   </div>
 
@@ -61,7 +61,7 @@
           <app-analisis-hallazgos [resultado]="r" [citas]="a.citas" />
           <app-analisis-perspectivas [resultado]="r" />
           @if (hayRespuesta()) {
-            <app-analisis-respuesta [casoId]="casoId()" [resultado]="r" [borradorId]="a.borradorId" [flujo]="flujo()" [respuestaCodigo]="a.respuestaCodigo" [respondiendo]="a.estado === 'en_curso'" />
+            <app-analisis-respuesta [casoId]="casoId()" [resultado]="r" [borradorId]="a.borradorId" [flujo]="flujo()" [respuestaCodigo]="a.respuestaCodigo" [respondiendo]="a.estado === 'en_curso'" (verBorrador)="verBorrador($event)" />
           }
         }
       </div>

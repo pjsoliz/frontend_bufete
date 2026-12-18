@@ -82,7 +82,15 @@
                 <div class="doc-meta">
                   <span class="badge badge-secondary">{{ etiquetaTipo(doc.tipoDocumento) }}</span>
                   <span class="badge" [class]="estado(doc.estadoTexto).clase">{{ estado(doc.estadoTexto).etiqueta }}</span>
-                  <span class="badge" [class]="estadoAnon[doc.estadoAnonimizacion].clase">{{ estadoAnon[doc.estadoAnonimizacion].etiqueta }}</span>
+                  @if (enAnonimizacion(doc)) {
+                    <span class="badge badge-neutral">Anonimizando…</span>
+                  } @else if (doc.anonimizacion.error) {
+                    <span class="badge badge-danger">Falló la anonimización automática: revísalo a mano</span>
+                  } @else if (doc.anonimizacion.automatica) {
+                    <span class="badge badge-success">Anonimizado automáticamente</span>
+                  } @else {
+                    <span class="badge" [class]="estadoAnon[doc.estadoAnonimizacion].clase">{{ estadoAnon[doc.estadoAnonimizacion].etiqueta }}</span>
+                  }
                   <span class="doc-dato">{{ tamano(doc.tamanoBytes) }}</span>
                   <span class="doc-dato">{{ fecha(doc.createdAt) }}</span>
                 </div>

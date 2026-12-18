@@ -1,0 +1,59 @@
+<div class="ap-pagina fade-in">
+  <header class="ap-cabecera">
+    <h1>Agente</h1>
+    <p>Tu asistente jurídico de Derecho de Familia. Elige qué necesitas; los detalles se abren aquí al lado, sin cambiar de página.</p>
+  </header>
+
+  <div class="ap-tarjetas">
+    <button type="button" class="ap-tarjeta" (click)="preguntar()">
+      <span class="ap-icono"><i-lucide name="message-square" [size]="22"></i-lucide></span>
+      <strong>Preguntar</strong>
+      <span>Consulta sobre leyes, plazos o estrategia.</span>
+    </button>
+    <button type="button" class="ap-tarjeta" (click)="abrir('admision')">
+      <span class="ap-icono"><i-lucide name="file-plus" [size]="22"></i-lucide></span>
+      <strong>Nuevo asunto desde documento</strong>
+      <span>Sube un documento y crea cliente, caso y cita.</span>
+    </button>
+    <button type="button" class="ap-tarjeta" (click)="abrir('documento')">
+      <span class="ap-icono"><i-lucide name="file-search" [size]="22"></i-lucide></span>
+      <strong>Analizar o responder un documento</strong>
+      <span>Detecta plazos, errores y propone respuesta.</span>
+    </button>
+    <button type="button" class="ap-tarjeta" (click)="abrir('memorial')">
+      <span class="ap-icono"><i-lucide name="pen-line" [size]="22"></i-lucide></span>
+      <strong>Elaborar memorial</strong>
+      <span>Comprueba qué falta y genera el borrador.</span>
+    </button>
+  </div>
+
+  @if (especialidades().length > 0) {
+    <ul class="ap-especialidades" aria-label="Especialidades del agente">
+      @for (e of especialidades(); track e.clave) {
+        <li class="badge" [class]="e.disponible ? 'badge-success' : 'badge-neutral'">{{ e.nombre }}{{ e.disponible ? '' : ' · Próximamente' }}</li>
+      }
+    </ul>
+  }
+
+  <div class="ap-cuerpo" id="ag-chat">
+    <app-conversaciones-lista class="ap-lista" [seleccionada]="conversacionId()" [recarga]="recargaLista()"
+      (seleccionar)="conversacionId.set($event)" (nueva)="conversacionId.set(null)" (borrada)="conversacionId() === $event && conversacionId.set(null)" />
+    <app-chat-hilo class="ap-hilo" [conversacionId]="conversacionId()" [recarga]="recargaHilo()"
+      (conversacionCreada)="alCrearseConversacion($event)" (accionPedida)="alPedirAccion($event)" (cambio)="recargaLista.update(v => v + 1)" />
+  </div>
+</div>
+
+<app-panel-lateral [abierto]="panel() !== null" [titulo]="titulo()" ancho="lg" (cerrado)="cerrarPanel()">
+  @switch (panel()) {
+    @case ('admision') {
+      <app-accion-admision (vinculo)="alVincular($event)" (cerrar)="cerrarPanel()" />
+    }
+    @case ('documento') {
+      <app-accion-documento [casoInicial]="contexto().casoId" (vinculo)="alVincular($event)" (cerrar)="cerrarPanel()" />
+    }
+    @case ('memorial') {
+      <app-accion-memorial [casoInicial]="contexto().casoId" [tipoInicial]="contexto().tipoEscrito" [puntosClave]="contexto().puntosClave"
+        (vinculo)="alVincular($event)" (cerrar)="cerrarPanel()" />
+    }
+  }
+</app-panel-lateral>

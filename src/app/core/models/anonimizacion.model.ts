@@ -61,6 +61,8 @@ export interface Anonimizacion {
   cobertura: Record<string, number>;
   revisadoPor: string | null;
   revisadoEn: string | null;
+  /** Fase 9: true si se revisó sola al subir el documento (`revisadoPor` = «Revisión automática»). */
+  automatica?: boolean;
 }
 
 export interface AjusteAgregar {

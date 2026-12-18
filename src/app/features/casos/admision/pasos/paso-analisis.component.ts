@@ -83,6 +83,9 @@ export class PasoAnalisisComponent implements OnInit {
   readonly yaAnalizada = input(false);
   /** Última tarea de la admisión: si sigue en curso al entrar, se reanuda su seguimiento. */
   readonly ultimaTarea = input<Pick<TareaIa, 'id' | 'estado'> | null>(null);
+  /** En el panel lateral «ir a la revisión» se emite en vez de navegar. */
+  readonly enPanel = input(false);
+  readonly revisar = output<string>();
   readonly verPropuesta = output<void>();
   readonly terminado = output<void>();
 
@@ -154,6 +157,10 @@ export class PasoAnalisisComponent implements OnInit {
   irARevision(documentoId: string | null): void {
     const doc = documentoId ?? this.documentos()[0]?.id;
     if (!doc) return;
+    if (this.enPanel()) {
+      this.revisar.emit(doc);
+      return;
+    }
     this.router.navigate(
       ['/casos', this.admisionId(), 'documentos', doc, 'anonimizacion'],
       { queryParams: { volver: 'admision' } }

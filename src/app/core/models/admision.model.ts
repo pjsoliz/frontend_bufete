@@ -50,6 +50,19 @@ export interface ParteAdmision {
   nombre: string;
   telefono: string | null;
   correo: string | null;
+  /** Fase 9: la IA cree que esta parte es cliente del bufete. */
+  esClienteProbable?: boolean;
+}
+
+/** Fase 9: cita sugerida a partir de los documentos (editable antes de confirmar). */
+export interface PropuestaCita {
+  descripcion: string;
+  urgencia: 'baja' | 'media' | 'alta';
+  fechaSugerida: string;
+  horaSugerida: string;
+  tipoCitaId: string | null;
+  areaDerechoId: string | null;
+  tipoCasoId: string | null;
 }
 
 export type MotivoDuplicado = 'telefono' | 'correo' | 'nombre';
@@ -92,6 +105,8 @@ export interface PropuestaAdmision {
   confianza: { tipoProceso: number; partes: number; hechos: number };
   advertencias: string[];
   duplicados: DuplicadoCliente[];
+  /** Fase 9: cita de primera atención sugerida (siempre presente). */
+  cita: PropuestaCita;
 }
 
 export type ClienteConfirmar =
@@ -111,6 +126,29 @@ export interface CasoConfirmar {
 export interface ConfirmarAdmision {
   cliente: ClienteConfirmar;
   caso: CasoConfirmar;
+}
+
+export interface CitaConfirmar {
+  fecha: string;
+  hora: string;
+  tipoCitaId?: string;
+  oficinaId?: string;
+  descripcion?: string;
+  urgencia?: string;
+}
+
+/** Cuerpo de POST /admisiones/:id/confirmar-todo (Fase 9). */
+export interface ConfirmarTodo {
+  cliente: ClienteConfirmar;
+  clientesAdicionales?: ClienteConfirmar[];
+  caso: CasoConfirmar;
+  cita?: CitaConfirmar;
+}
+
+export interface ConfirmarTodoRespuesta {
+  caso: { id: string };
+  clientes: { id: string; nombreCompleto: string; nuevo: boolean; principal: boolean }[];
+  cita: { id: string; fecha: string; hora: string } | null;
 }
 
 /** El caso creado al confirmar; solo se necesita el id. */

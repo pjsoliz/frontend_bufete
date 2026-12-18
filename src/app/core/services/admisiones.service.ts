@@ -8,6 +8,8 @@ import {
   AdmisionResumen,
   CasoConfirmado,
   ConfirmarAdmision,
+  ConfirmarTodo,
+  ConfirmarTodoRespuesta,
   PropuestaAdmision
 } from '../models/admision.model';
 
@@ -36,6 +38,11 @@ export class AdmisionesService {
 
   confirmar(id: string, cuerpo: ConfirmarAdmision): Observable<CasoConfirmado> {
     return this.http.post<CasoConfirmado>(`${this.base}/${id}/confirmar`, cuerpo);
+  }
+
+  /** Fase 9: crea cliente(s), caso y cita en una sola operación. */
+  confirmarTodo(id: string, cuerpo: ConfirmarTodo): Observable<ConfirmarTodoRespuesta> {
+    return this.http.post<ConfirmarTodoRespuesta>(`${this.base}/${id}/confirmar-todo`, cuerpo);
   }
 
   descartar(id: string): Observable<unknown> {

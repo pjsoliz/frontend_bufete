@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
+import { CasoPanelService } from '../caso-panel/caso-panel.service';
 import { AnalisisService } from '../../../core/services/analisis.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { DocumentoResumen } from '../../../core/models/documento.model';
@@ -20,6 +21,7 @@ import { bloqueoDeGuardia } from '../../../core/utils/ia-errores';
 export class AnalizarDocumentoBotonComponent {
   private router = inject(Router);
   private service = inject(AnalisisService);
+  private panel = inject(CasoPanelService);
   private swal = inject(SwalService);
   private destroyRef = inject(DestroyRef);
 
@@ -41,7 +43,7 @@ export class AnalizarDocumentoBotonComponent {
     this.service.crear(this.casoId(), this.doc().id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (a) => {
         this.trabajando.set(false);
-        this.router.navigate(['/casos', this.casoId(), 'documentos', this.doc().id, 'analisis'], { queryParams: { analisisId: a.id } });
+        this.panel.abrirAnalisis(this.casoId(), this.doc().id, a.id);
       },
       error: (err: HttpErrorResponse) => {
         this.trabajando.set(false);

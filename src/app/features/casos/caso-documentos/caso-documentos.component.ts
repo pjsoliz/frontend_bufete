@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { Subscription, timer, switchMap } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { DocumentosService } from '../../../core/services/documentos.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
+import { MAX_SONDEOS, SONDEO_DOCUMENTOS_MS, anonimizando, procesando } from '../../../core/utils/documento-anonimizacion';
 import {
   DocumentoResumen,
   DocumentoTexto,
@@ -14,7 +15,6 @@ import {
   TIPOS_DOCUMENTO,
   TipoDocumento
 } from '../../../core/models/documento.model';
-
 import { AnonimizarDocumentoBotonComponent, ESTADO_ANON } from './anonimizar-documento-boton.component';
 import { ResumirDocumentoIaComponent } from './resumir-documento-ia.component';
 import { AnalizarDocumentoBotonComponent } from './analizar-documento-boton.component';
@@ -71,6 +71,9 @@ export class CasoDocumentosComponent implements OnInit {
 
   private subidaEnCurso: Subscription | null = null;
   private cargaEnCurso: Subscription | null = null;
+  private sondeo: Subscription | null = null;
+  private sondeos = 0;
+  readonly enAnonimizacion = anonimizando;
 
   readonly hayDocumentos = computed(() => this.documentos().length > 0);
 
@@ -86,12 +89,22 @@ export class CasoDocumentosComponent implements OnInit {
       next: (docs) => {
         this.documentos.set(docs);
         this.cargando.set(false);
+        this.sondeos = 0;
+        this.programarSondeo(docs);
       },
       error: () => {
         this.errorCarga.set(true);
         this.cargando.set(false);
       }
     });
+  }
+
+  /** La extracción y la anonimización automática corren en segundo plano: se consulta cada 2 s (con tope). */
+  private programarSondeo(docs: DocumentoResumen[]): void {
+    this.sondeo?.unsubscribe();
+    if (!docs.some(procesando) || this.sondeos >= MAX_SONDEOS) return;
+    this.sondeo = timer(SONDEO_DOCUMENTOS_MS).pipe(switchMap(() => this.documentosService.listar(this.casoId())), takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (nuevos) => { this.sondeos++; this.documentos.set(nuevos); this.programarSondeo(nuevos); }, error: () => undefined });
   }
 
   abrirSelector(): void {

@@ -89,7 +89,13 @@ import {
   Inbox,
   Upload,
   Download,
-  FileType
+  FileType,
+  Bot,
+  MessageSquare,
+  FilePlus,
+  FileSearch,
+  PenLine,
+  Paperclip
 } from 'lucide-angular';
 
 export const ICONS = {
@@ -181,7 +187,13 @@ export const ICONS = {
   Inbox,
   Upload,
   Download,
-  FileType
+  FileType,
+  Bot,
+  MessageSquare,
+  FilePlus,
+  FileSearch,
+  PenLine,
+  Paperclip
 };
 
 /** Registra los iconos de Lucide para toda la aplicación (se llama desde app.config.ts). */

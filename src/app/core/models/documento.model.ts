@@ -24,6 +24,8 @@ export interface DocumentoResumen {
   createdAt: string;
   creadoPorUsuarioId: string | null;
   estadoAnonimizacion: EstadoAnonimizacion;
+  /** Fase 9 (§14): `automatica` = revisado por el sistema al subir, sin riesgos. */
+  anonimizacion: { automatica: boolean; error: string | null };
 }
 
 export interface DocumentoTexto {

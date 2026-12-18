@@ -37,7 +37,7 @@
         <div class="alert alert-success" role="status">
           <i-lucide name="check-circle" [size]="16"></i-lucide>
           <span>El borrador está listo.</span>
-          <a class="btn btn-secondary btn-sm" [routerLink]="['/casos', casoId(), 'borradores', f.borradorId]">Abrir</a>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="abrir(f.borradorId)">Abrir</button>
         </div>
       }
     }
@@ -67,7 +67,7 @@
       <ul class="bd-lista">
         @for (b of borradores(); track b.id) {
           <li class="bd-item">
-            <a class="bd-enlace" [routerLink]="['/casos', casoId(), 'borradores', b.id]">
+            <button type="button" class="bd-enlace" (click)="abrir(b.id)">
               <i-lucide name="file-text" [size]="18"></i-lucide>
               <strong>Versión {{ b.version }}</strong>
               <span class="badge" [class]="estados[b.estado]?.clase ?? 'badge-neutral'">{{ estados[b.estado]?.etiqueta ?? b.estado }}</span>
@@ -80,7 +80,7 @@
                 <span class="badge badge-danger">{{ b.citasNoVerificadas }} {{ b.citasNoVerificadas === 1 ? 'cita no verificada' : 'citas no verificadas' }}</span>
               }
               <span class="bd-fecha">{{ fecha(b.createdAt) }}</span>
-            </a>
+            </button>
           </li>
         }
       </ul>

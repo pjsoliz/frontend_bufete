@@ -1,0 +1,23 @@
+<section class="ch-hilo" aria-label="Conversación con el agente">
+  <div #lista class="ch-mensajes" aria-live="polite">
+    @if (cargando()) {
+      <div class="ag-centro" role="status"><div class="spinner spinner-gold"></div></div>
+    } @else if (error()) {
+      <div class="ag-centro"><i-lucide name="alert-circle" [size]="26"></i-lucide><p>No se pudo cargar la conversación.</p></div>
+    } @else if (mensajes().length === 0) {
+      <div class="ag-centro">
+        <i-lucide name="bot" [size]="30"></i-lucide>
+        <p>Pregunta lo que necesites sobre Derecho de Familia. Si vinculas un caso, el agente usa sus documentos revisados.</p>
+      </div>
+    } @else {
+      @for (m of mensajes(); track m.id) {
+        <app-chat-mensaje [mensaje]="m" (accionElegida)="alElegirAccion($event)" />
+      }
+    }
+  </div>
+  <div class="ch-entrada">
+    <app-chat-entrada [conversacionId]="conversacionId()" [casoDeConversacion]="conversacion()?.casoId ?? null"
+      [ocupado]="hayProcesando()" (conversacionCreada)="conversacionCreada.emit($event)" (enviado)="alEnviar()" />
+    <small class="ag-muted">{{ aviso }}</small>
+  </div>
+</section>
