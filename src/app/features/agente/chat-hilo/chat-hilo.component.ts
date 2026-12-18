@@ -44,6 +44,11 @@ export class ChatHiloComponent {
   readonly mensajes = computed(() => this.conversacion()?.mensajes ?? []);
   readonly hayProcesando = computed(() => this.mensajes().some((m) => m.estado === 'procesando'));
   private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');
+  private readonly entrada = viewChild(ChatEntradaComponent);
+
+  enfocar(): void {
+    this.entrada()?.enfocar();
+  }
 
   constructor() {
     toObservable(computed(() => ({ id: this.conversacionId(), v: this.version(), r: this.recarga() }))).pipe(

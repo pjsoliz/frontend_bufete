@@ -14,8 +14,22 @@
       <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cerrar</button>
     </div>
   </div>
-} @else if (cargando() && !admisionId()) {
+} @else if (!admisionId() && cargando()) {
   <div class="ag-centro" role="status"><div class="spinner spinner-gold"></div><p>Preparando…</p></div>
+} @else if (!admisionId()) {
+  <div class="ag-columna">
+    @if (error(); as e) {
+      <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ e }}</span></div>
+    }
+    @if (esAdmin) {
+      <app-selector-abogado [(abogadoId)]="abogadoElegido" />
+    }
+    <div class="ag-fila">
+      <button type="button" class="btn btn-primary" (click)="iniciar()" [disabled]="esAdmin && !abogadoElegido()">
+        <span>{{ esAdmin ? 'Continuar' : 'Reintentar' }}</span><i-lucide name="arrow-right" [size]="16"></i-lucide>
+      </button>
+    </div>
+  </div>
 } @else {
   <div class="ag-columna">
     <ol class="aa-pasos" aria-label="Pasos">

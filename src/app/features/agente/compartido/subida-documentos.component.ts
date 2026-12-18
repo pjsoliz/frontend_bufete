@@ -23,10 +23,10 @@ const EXTENSIONES = ['pdf', 'docx', 'txt'];
   template: `
     <div class="ag-columna">
       <div class="ag-fila">
-        <label class="btn btn-primary btn-sm" [class.disabled]="subiendo()">
+        <label class="btn btn-primary btn-sm" [class.disabled]="subiendo() || !casoId()">
           <i-lucide name="upload" [size]="15"></i-lucide>
           <span>{{ subiendo() ? 'Subiendo… ' + progreso() + '%' : 'Subir documento (PDF, Word o TXT)' }}</span>
-          <input type="file" class="ag-oculto" accept=".pdf,.docx,.txt" [disabled]="subiendo()" (change)="alElegir($event)" />
+          <input type="file" class="ag-oculto" accept=".pdf,.docx,.txt" [disabled]="subiendo() || !casoId()" (change)="alElegir($event)" />
         </label>
         <span class="ag-muted">Máximo 15 MB</span>
       </div>
@@ -141,6 +141,7 @@ export class SubidaDocumentosComponent {
 
   /** Genera la anonimización si no existe y pide abrir la revisión (solo puntos dudosos en rojo). */
   resolver(d: DocumentoResumen): void {
+    if (!this.casoId()) return;
     if (d.estadoAnonimizacion !== 'sin_anonimizar') {
       this.revisar.emit(d.id);
       return;
@@ -158,11 +159,16 @@ export class SubidaDocumentosComponent {
     });
   }
 
+  private mensajeServidor(err: HttpErrorResponse): string | null {
+    const m = (err.error as { message?: unknown } | null)?.message;
+    return typeof m === 'string' && m ? m : null;
+  }
+
   alElegir(evento: Event): void {
     const entrada = evento.target as HTMLInputElement;
     const archivo = entrada.files?.[0];
     entrada.value = '';
-    if (!archivo) return;
+    if (!archivo || !this.casoId()) return;
     const extension = archivo.name.split('.').pop()?.toLowerCase() ?? '';
     if (!EXTENSIONES.includes(extension)) return this.mensaje.set('Tipo de archivo no permitido. Usa PDF, DOCX o TXT.');
     if (archivo.size === 0 || archivo.size > MAX_BYTES) return this.mensaje.set('El archivo está vacío o supera los 15 MB.');
@@ -179,7 +185,7 @@ export class SubidaDocumentosComponent {
       },
       error: (err: HttpErrorResponse) => {
         this.subiendo.set(false);
-        this.mensaje.set(err.status === 409 ? 'Este archivo ya fue subido.' : err.status === 413 ? 'El archivo es demasiado grande.' : 'No se pudo subir el documento.');
+        this.mensaje.set(err.status === 409 ? this.mensajeServidor(err) ?? 'Ese documento ya está en el caso.' : err.status === 413 ? 'El archivo es demasiado grande.' : 'No se pudo subir el documento.');
       }
     });
   }

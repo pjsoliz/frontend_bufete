@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -9,6 +9,8 @@ import { DocumentosService } from '../../../core/services/documentos.service';
 import { AVISO_SIN_CASO, ConfirmarAnonimizacion } from '../../../core/models/agente.model';
 import { DocumentoResumen } from '../../../core/models/documento.model';
 import { mensajeErrorChat } from '../agente-errores';
+import { AuthService } from '../../../core/services/auth.service';
+import { SelectorAbogadoComponent } from '../compartido/selector-abogado.component';
 import { SelectorCasoComponent } from '../compartido/selector-caso.component';
 
 const MAX_TEXTO = 4000;
@@ -18,7 +20,7 @@ const MAX_DOCS = 3;
 @Component({
   standalone: true,
   selector: 'app-chat-entrada',
-  imports: [FormsModule, LucideAngularModule, SelectorCasoComponent],
+  imports: [FormsModule, LucideAngularModule, SelectorCasoComponent, SelectorAbogadoComponent],
   templateUrl: './chat-entrada.component.html',
   styleUrl: './chat-entrada.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -27,6 +29,10 @@ export class ChatEntradaComponent {
   private agente = inject(AgenteService);
   private documentosService = inject(DocumentosService);
   private destroyRef = inject(DestroyRef);
+  readonly esAdmin = inject(AuthService).isAdmin();
+  readonly abogadoElegido = signal('');
+  readonly resaltado = signal(false);
+  private readonly caja = viewChild<ElementRef<HTMLTextAreaElement>>('caja');
 
   /** Conversación abierta; null = todavía no existe (se crea al enviar). */
   readonly conversacionId = input<string | null>(null);
@@ -49,7 +55,16 @@ export class ChatEntradaComponent {
 
   readonly caso = computed(() => (this.conversacionId() ? this.casoDeConversacion() ?? '' : this.casoElegido()));
   readonly revisados = computed(() => this.documentos().filter((d) => d.estadoAnonimizacion === 'revisado'));
-  readonly puedeEnviar = computed(() => this.texto().trim().length > 0 && !this.enviando() && !this.ocupado());
+  /** El admin necesita indicar el abogado cuando la conversación nueva no tiene caso. */
+  readonly falta = computed(() => !this.conversacionId() && this.esAdmin && !this.casoElegido() && !this.abogadoElegido());
+  readonly puedeEnviar = computed(() => this.texto().trim().length > 0 && !this.enviando() && !this.ocupado() && !this.falta());
+
+  /** Pone el foco en la caja de texto con un resaltado breve. */
+  enfocar(): void {
+    this.caja()?.nativeElement.focus();
+    this.resaltado.set(true);
+    setTimeout(() => this.resaltado.set(false), 1500);
+  }
 
   constructor() {
     toObservable(this.caso).pipe(
@@ -115,7 +130,7 @@ export class ChatEntradaComponent {
     const existente = this.conversacionId() ?? this.creadaAqui;
     if (existente) return of(existente);
     const casoId = this.casoElegido();
-    return this.agente.crearConversacion(casoId ? { casoId } : {}).pipe(
+    return this.agente.crearConversacion(casoId ? { casoId } : this.esAdmin ? { abogadoId: this.abogadoElegido() } : {}).pipe(
       switchMap((c) => {
         this.creadaAqui = c.id;
         this.conversacionCreada.emit(c.id);

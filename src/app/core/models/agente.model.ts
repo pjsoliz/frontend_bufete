@@ -86,6 +86,8 @@ export interface ConversacionVista {
 }
 
 export interface NuevaConversacion {
+  /** Solo el admin, y solo sin caso. */
+  abogadoId?: string;
   casoId?: string;
   titulo?: string;
 }

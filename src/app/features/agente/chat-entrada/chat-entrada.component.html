@@ -2,6 +2,9 @@
   @if (!conversacionId()) {
     <app-selector-caso [casoId]="casoElegido()" (casoIdChange)="casoElegido.set($event)" etiqueta="Vincular a un caso (opcional)" />
   }
+  @if (!conversacionId() && esAdmin && !casoElegido()) {
+    <app-selector-abogado [(abogadoId)]="abogadoElegido" etiqueta="Abogado dueño de la consulta" />
+  }
   @if (!caso()) {
     <p class="ag-muted"><i-lucide name="info" [size]="14"></i-lucide> {{ avisoSinCaso }}</p>
   }
@@ -30,7 +33,7 @@
   }
   <label class="ag-oculto" for="ce-texto">Tu mensaje</label>
   <div class="ce-caja">
-    <textarea id="ce-texto" class="form-control" rows="3" [maxlength]="max" placeholder="Escribe tu consulta… (Ctrl + Enter para enviar)"
+    <textarea #caja id="ce-texto" class="form-control" [class.ce-resaltado]="resaltado()" rows="3" [maxlength]="max" placeholder="Escribe tu consulta… (Ctrl + Enter para enviar)"
       [ngModel]="texto()" (ngModelChange)="cambioTexto($event)" name="texto" (keydown)="alTeclear($event)"></textarea>
     <button type="submit" class="btn btn-primary" [disabled]="!puedeEnviar()" aria-label="Enviar mensaje">
       <i-lucide name="send" [size]="16"></i-lucide><span>{{ enviando() ? 'Enviando…' : 'Enviar' }}</span>

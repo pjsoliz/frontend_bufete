@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
@@ -43,6 +43,7 @@ export class AgentePageComponent {
   private destroyRef = inject(DestroyRef);
 
   readonly especialidades = toSignal(this.agente.especialidades().pipe(catchError(() => of([]))), { initialValue: [] });
+  private readonly hilo = viewChild(ChatHiloComponent);
   readonly conversacionId = signal<string | null>(null);
   readonly recargaLista = signal(0);
   readonly recargaHilo = signal(0);
@@ -56,6 +57,7 @@ export class AgentePageComponent {
   preguntar(): void {
     this.conversacionId.set(null);
     document.getElementById('ag-chat')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => this.hilo()?.enfocar());
   }
 
   abrir(panel: PanelAgente): void {

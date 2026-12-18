@@ -3,6 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
+import { AuthService } from '../../../core/services/auth.service';
+import { SelectorAbogadoComponent } from '../compartido/selector-abogado.component';
 import { AdmisionesService } from '../../../core/services/admisiones.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { TipoVinculo } from '../../../core/models/agente.model';
@@ -20,7 +22,7 @@ import { AdmisionCasoCitaComponent, CasoYCita } from './admision-caso-cita.compo
 @Component({
   standalone: true,
   selector: 'app-accion-admision',
-  imports: [LucideAngularModule, SubidaDocumentosComponent, PasoAnalisisComponent, PropuestaDatosComponent, AnonimizacionRevisionComponent, AdmisionClientesComponent, AdmisionCasoCitaComponent],
+  imports: [LucideAngularModule, SelectorAbogadoComponent, SubidaDocumentosComponent, PasoAnalisisComponent, PropuestaDatosComponent, AnonimizacionRevisionComponent, AdmisionClientesComponent, AdmisionCasoCitaComponent],
   templateUrl: './accion-admision.component.html',
   styleUrl: './accion-admision.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -30,6 +32,8 @@ export class AccionAdmisionComponent implements OnInit {
   private swal = inject(SwalService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  readonly esAdmin = inject(AuthService).isAdmin();
+  readonly abogadoElegido = signal('');
 
   readonly vinculo = output<{ tipo: TipoVinculo; id: string }>();
   readonly cerrar = output<void>();
@@ -58,7 +62,16 @@ export class AccionAdmisionComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.admisiones.crear().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    // El admin debe elegir primero a qué abogado pertenece la admisión.
+    if (this.esAdmin) this.cargando.set(false);
+    else this.iniciar();
+  }
+
+  iniciar(): void {
+    if (this.esAdmin && !this.abogadoElegido()) return;
+    this.cargando.set(true);
+    this.error.set(null);
+    this.admisiones.crear(this.esAdmin ? this.abogadoElegido() : undefined).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (a) => {
         this.admisionId.set(a.id);
         this.cargando.set(false);
