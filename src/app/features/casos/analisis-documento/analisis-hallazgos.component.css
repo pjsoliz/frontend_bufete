@@ -1,0 +1,14 @@
+:host { display: flex; flex-direction: column; gap: 1.25rem; }
+.ah-seccion { display: flex; flex-direction: column; gap: 0.5rem; }
+.ah-titulo { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 1rem; }
+.ah-lista { margin: 0; padding-left: 1.2rem; }
+.ah-plazos { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
+.ah-plazo { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 1rem; border: 1px solid var(--color-acento-dorado); border-left-width: 4px; border-radius: var(--radius-md); background: var(--color-acento-dorado-light); }
+.ah-plazo-valor { font-size: 1.05rem; }
+.ah-fundamento { font-size: var(--font-size-xs); }
+.ah-vicios, .ah-citas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.ah-vicio { display: flex; align-items: flex-start; gap: 0.5rem; }
+.ah-cita { display: flex; align-items: center; gap: 0.5rem; font-size: var(--font-size-sm); }
+.ah-cita-verificada { color: var(--color-exito); }
+.ah-cita-no_verificada { color: var(--color-peligro); font-weight: 700; }
+.ah-cita-derogada { color: var(--color-advertencia); font-weight: 600; }

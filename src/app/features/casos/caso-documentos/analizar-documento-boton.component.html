@@ -1,0 +1,18 @@
+@if (doc().estadoTexto === 'extraido') {
+  <div class="ad-caja">
+    <div>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="pulsar()" [disabled]="trabajando()"
+        [attr.aria-label]="(doc().estadoAnonimizacion === 'revisado' ? 'Analizar y proponer respuesta: ' : 'Revisar para analizar: ') + doc().nombreArchivo">
+        <i-lucide name="scale" [size]="15"></i-lucide>
+        <span>{{ doc().estadoAnonimizacion === 'revisado' ? 'Analizar y proponer respuesta' : 'Revisar para analizar' }}</span>
+      </button>
+    </div>
+    @if (bloqueo(); as b) {
+      <div class="alert alert-warning" role="alert">
+        <i-lucide name="alert-triangle" [size]="16"></i-lucide>
+        <span>{{ b }}</span>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="irARevision()">Ir a la revisión</button>
+      </div>
+    }
+  </div>
+}

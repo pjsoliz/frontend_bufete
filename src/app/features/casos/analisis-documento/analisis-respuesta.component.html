@@ -1,0 +1,22 @@
+<section class="ar-caja" aria-labelledby="ar-titulo">
+  <h2 id="ar-titulo" class="ar-titulo"><i-lucide name="sparkles" [size]="18"></i-lucide> Respuesta propuesta</h2>
+  <p class="ar-tipo">Tipo de escrito: <strong>{{ tipo() }}</strong></p>
+  @if (puntos().length > 0) {
+    <h3 class="ar-sub">Puntos clave</h3>
+    <ul class="ar-lista">@for (p of puntos(); track $index) {<li>{{ p }}</li>}</ul>
+  }
+  @if (borradorId(); as b) {
+    <div>
+      <a class="btn btn-primary btn-sm" [routerLink]="['/casos', casoId(), 'borradores', b]">
+        <i-lucide name="file-text" [size]="15"></i-lucide><span>Ver borrador de respuesta</span>
+      </a>
+    </div>
+  } @else if (respondiendo()) {
+    <div class="ar-estado text-muted" role="status" aria-live="polite">
+      <div class="spinner spinner-sm spinner-gold"></div><span>{{ pasoFlujo() }}</span>
+    </div>
+  }
+  @if (sinRespuesta(); as m) {
+    <p class="ar-estado text-muted" role="status"><i-lucide name="info" [size]="15"></i-lucide><span>{{ m }}</span></p>
+  }
+</section>

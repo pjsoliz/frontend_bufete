@@ -1,0 +1,61 @@
+@if (plazos().length > 0) {
+  <section class="ah-seccion" aria-labelledby="ah-plazos">
+    <h2 id="ah-plazos" class="ah-titulo"><i-lucide name="clock" [size]="18"></i-lucide> Plazos</h2>
+    <div class="ah-plazos">
+      @for (p of plazos(); track $index) {
+        <div class="ah-plazo">
+          <strong class="ah-plazo-valor">{{ p.plazo }}</strong>
+          <span>{{ p.descripcion }}</span>
+          @if (p.fundamento) { <span class="ah-fundamento text-muted">{{ p.fundamento }}</span> }
+        </div>
+      }
+    </div>
+  </section>
+}
+
+<section class="ah-seccion" aria-labelledby="ah-peticiones">
+  <h2 id="ah-peticiones" class="ah-titulo"><i-lucide name="file-text" [size]="18"></i-lucide> Peticiones</h2>
+  @if (peticiones().length === 0) {
+    <p class="text-muted">No se detectaron peticiones.</p>
+  } @else {
+    <ul class="ah-lista">@for (p of peticiones(); track $index) {<li>{{ p }}</li>}</ul>
+  }
+</section>
+
+<section class="ah-seccion" aria-labelledby="ah-vicios">
+  <h2 id="ah-vicios" class="ah-titulo"><i-lucide name="alert-triangle" [size]="18"></i-lucide> Vicios o errores</h2>
+  @if (vicios().length === 0) {
+    <p class="text-muted">No se detectaron vicios.</p>
+  } @else {
+    <ul class="ah-vicios">
+      @for (v of vicios(); track $index) {
+        <li class="ah-vicio">
+          <span class="badge" [class]="v.gravedad === 'grave' ? 'badge-danger' : 'badge-warning'">{{ v.gravedad === 'grave' ? 'Grave' : 'Leve' }}</span>
+          <span>{{ v.descripcion }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="ah-seccion" aria-labelledby="ah-normas">
+  <h2 id="ah-normas" class="ah-titulo"><i-lucide name="scale" [size]="18"></i-lucide> Normas citadas</h2>
+  @if (citas().length > 0) {
+    <ul class="ah-citas">
+      @for (c of citas(); track $index) {
+        <li class="ah-cita" [class]="'ah-cita ah-cita-' + c.estado">
+          <i-lucide [name]="estadosCita[c.estado].icono" [size]="15"></i-lucide>
+          <span>{{ c.norma }}, art. {{ c.articulo }}: {{ estadosCita[c.estado].etiqueta }}@if (c.motivo) { ({{ c.motivo }}) }</span>
+        </li>
+      }
+    </ul>
+  } @else if (normasSinVerificar().length > 0) {
+    <ul class="ah-citas">
+      @for (n of normasSinVerificar(); track $index) {
+        <li class="ah-cita"><i-lucide name="info" [size]="15"></i-lucide><span>{{ n.norma }}, art. {{ n.articulo }} (sin verificar)</span></li>
+      }
+    </ul>
+  } @else {
+    <p class="text-muted">El documento no cita normas.</p>
+  }
+</section>

@@ -109,6 +109,10 @@ export const routes: Routes = [
             loadComponent: () => import('./features/casos/anonimizacion-revision/anonimizacion-revision.component').then(m => m.AnonimizacionRevisionComponent)
           },
           {
+            path: ':id/documentos/:documentoId/analisis',
+            loadComponent: () => import('./features/casos/analisis-documento/analisis-documento.component').then(m => m.AnalisisDocumentoComponent)
+          },
+          {
             path: ':id/borradores/:borradorId',
             loadComponent: () => import('./features/casos/borrador-detalle/borrador-detalle.component').then(m => m.BorradorDetalleComponent)
           },

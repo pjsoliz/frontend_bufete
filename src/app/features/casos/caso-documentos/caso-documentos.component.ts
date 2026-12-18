@@ -17,6 +17,7 @@ import {
 
 import { AnonimizarDocumentoBotonComponent, ESTADO_ANON } from './anonimizar-documento-boton.component';
 import { ResumirDocumentoIaComponent } from './resumir-documento-ia.component';
+import { AnalizarDocumentoBotonComponent } from './analizar-documento-boton.component';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const EXTENSIONES = ['pdf', 'docx', 'txt'];
@@ -31,7 +32,7 @@ const ESTADO_TEXTO: Record<EstadoTexto, { etiqueta: string; clase: string }> = {
 @Component({
   standalone: true,
   selector: 'app-caso-documentos',
-  imports: [FormsModule, LucideAngularModule, AnonimizarDocumentoBotonComponent, ResumirDocumentoIaComponent],
+  imports: [FormsModule, LucideAngularModule, AnonimizarDocumentoBotonComponent, ResumirDocumentoIaComponent, AnalizarDocumentoBotonComponent],
   templateUrl: './caso-documentos.component.html',
   styleUrls: ['./caso-documentos.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,0 +1,26 @@
+<h2 class="ap-titulo">Tres puntos de vista</h2>
+<div class="ap-rejilla">
+  <article class="ap-tarjeta" aria-labelledby="ap-abogado">
+    <h3 id="ap-abogado" class="ap-nombre"><i-lucide name="shield-check" [size]="17"></i-lucide> Nuestro abogado</h3>
+    <h4 class="ap-sub">Fortalezas</h4>
+    <ul>@for (x of abogado().fortalezas; track $index) {<li>{{ x }}</li>} @empty {<li class="text-muted">Sin datos.</li>}</ul>
+    <h4 class="ap-sub">Debilidades</h4>
+    <ul>@for (x of abogado().debilidades; track $index) {<li>{{ x }}</li>} @empty {<li class="text-muted">Sin datos.</li>}</ul>
+    <h4 class="ap-sub">Estrategia</h4>
+    <ul>@for (x of abogado().estrategia; track $index) {<li>{{ x }}</li>} @empty {<li class="text-muted">Sin datos.</li>}</ul>
+  </article>
+
+  <article class="ap-tarjeta" aria-labelledby="ap-contraparte">
+    <h3 id="ap-contraparte" class="ap-nombre"><i-lucide name="users" [size]="17"></i-lucide> Contraparte</h3>
+    <h4 class="ap-sub">Argumentos probables</h4>
+    <ul>@for (x of contraparte().argumentosProbables; track $index) {<li>{{ x }}</li>} @empty {<li class="text-muted">Sin datos.</li>}</ul>
+  </article>
+
+  <article class="ap-tarjeta" aria-labelledby="ap-juez">
+    <h3 id="ap-juez" class="ap-nombre"><i-lucide name="scale" [size]="17"></i-lucide> Juez</h3>
+    <h4 class="ap-sub">Observaciones</h4>
+    <ul>@for (x of juez().observaciones; track $index) {<li>{{ x }}</li>} @empty {<li class="text-muted">Sin datos.</li>}</ul>
+    <h4 class="ap-sub">Riesgos</h4>
+    <ul>@for (x of juez().riesgos; track $index) {<li>{{ x }}</li>} @empty {<li class="text-muted">Sin datos.</li>}</ul>
+  </article>
+</div>

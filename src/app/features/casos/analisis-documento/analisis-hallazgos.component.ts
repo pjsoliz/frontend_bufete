@@ -1,0 +1,30 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { LucideAngularModule } from 'lucide-angular';
+import { CitaVerificada, EstadoCita } from '../../../core/models/redaccion.model';
+import { SalidaAnalista } from '../../../core/models/analisis.model';
+
+const ESTADO_CITA: Record<EstadoCita, { etiqueta: string; icono: string }> = {
+  verificada: { etiqueta: 'Verificada', icono: 'check-circle' },
+  no_verificada: { etiqueta: 'NO VERIFICADO', icono: 'x-circle' },
+  derogada: { etiqueta: 'Derogada', icono: 'alert-triangle' }
+};
+
+/** Plazos, peticiones, vicios y normas citadas del análisis. */
+@Component({
+  standalone: true,
+  selector: 'app-analisis-hallazgos',
+  imports: [LucideAngularModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './analisis-hallazgos.component.html',
+  styleUrl: './analisis-hallazgos.component.css'
+})
+export class AnalisisHallazgosComponent {
+  readonly resultado = input.required<SalidaAnalista>();
+  readonly citas = input<CitaVerificada[]>([]);
+
+  readonly estadosCita = ESTADO_CITA;
+  readonly plazos = computed(() => this.resultado().plazos);
+  readonly peticiones = computed(() => this.resultado().peticiones);
+  readonly vicios = computed(() => this.resultado().vicios);
+  readonly normasSinVerificar = computed(() => this.resultado().normasCitadas);
+}

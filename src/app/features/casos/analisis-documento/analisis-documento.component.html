@@ -1,0 +1,75 @@
+<div class="an-pagina fade-in">
+  <div>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="volver()">
+      <i-lucide name="arrow-left" [size]="16"></i-lucide>
+      <span>Volver al caso</span>
+    </button>
+  </div>
+
+  @if (cargando()) {
+    <div class="an-centro"><div class="spinner spinner-gold"></div><p>Cargando análisis...</p></div>
+  } @else if (error(); as e) {
+    <div class="card"><div class="card-body an-centro">
+      <i-lucide name="alert-triangle" [size]="32"></i-lucide>
+      <p>{{ e }}</p>
+    </div></div>
+  } @else if (analisis(); as a) {
+    <div class="card">
+      <div class="card-body an-pagina">
+        <div class="an-cabecera">
+          <h1>Análisis del documento</h1>
+          @if (historial().length > 1) {
+            <label class="visually-hidden" for="an-historial">Historial de análisis</label>
+            <select id="an-historial" class="form-control an-historial" (change)="elegir($event)">
+              @for (h of historial(); track h.id) {
+                <option [value]="h.id" [selected]="h.id === a.id">{{ etiquetaHistorial(h) }}</option>
+              }
+            </select>
+          }
+        </div>
+
+        <p class="an-aviso text-muted">Análisis generado por IA (proveedor de prueba). No es asesoramiento: revísalo íntegramente.</p>
+
+        @for (adv of a.advertencias; track $index) {
+          <div class="alert alert-warning" role="alert"><i-lucide name="alert-triangle" [size]="16"></i-lucide><span>{{ adv }}</span></div>
+        }
+
+        @if (a.estado === 'en_curso') {
+          <div class="an-progreso" role="status" aria-live="polite">
+            <ol class="an-pasos">
+              @for (p of pasos(); track p.clave; let i = $index) {
+                <li class="an-paso" [class.an-paso-activo]="estadoPaso(i) === 'activo'" [class.an-paso-hecho]="estadoPaso(i) === 'hecho'">
+                  @if (estadoPaso(i) === 'activo') { <div class="spinner spinner-sm spinner-gold"></div> }
+                  @if (estadoPaso(i) === 'hecho') { <i-lucide name="check" [size]="14"></i-lucide> }
+                  <span>{{ p.etiqueta }}</span>
+                </li>
+              }
+            </ol>
+            @if (respondiendo() && flujo(); as f) { <span class="an-vuelta">{{ pasoEtiqueta(f.pasoActual) }} · vuelta {{ vuelta() }} de {{ totalVueltas() }}</span> }
+          </div>
+        } @else if (a.estado === 'fallido') {
+          <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ mensajeFallo() }}</span></div>
+        }
+
+        @if (resultado(); as r) {
+          <div class="an-cabecera">
+            <h2 class="an-tipo">{{ tipoDocumento() }}</h2>
+            @if (urgencia(); as u) { <span class="badge" [class]="u.clase">{{ u.etiqueta }}</span> }
+          </div>
+          @if (r.resumen) { <p class="an-resumen">{{ r.resumen }}</p> }
+
+          <app-analisis-hallazgos [resultado]="r" [citas]="a.citas" />
+          <app-analisis-perspectivas [resultado]="r" />
+          @if (hayRespuesta()) {
+            <app-analisis-respuesta [casoId]="casoId()" [resultado]="r" [borradorId]="a.borradorId" [flujo]="flujo()" [respuestaCodigo]="a.respuestaCodigo" [respondiendo]="a.estado === 'en_curso'" />
+          }
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="card"><div class="card-body an-centro">
+      <i-lucide name="info" [size]="32"></i-lucide>
+      <p>Este documento aún no tiene análisis. Vuelve al caso y pulsa «Analizar y proponer respuesta».</p>
+    </div></div>
+  }
+</div>

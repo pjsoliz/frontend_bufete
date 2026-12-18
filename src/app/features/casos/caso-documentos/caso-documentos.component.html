@@ -106,6 +106,9 @@
             </div>
 
             <app-resumir-documento-ia [casoId]="casoId()" [doc]="doc" [desdeAdmision]="desdeAdmision()" />
+            @if (!desdeAdmision()) {
+              <app-analizar-documento-boton [casoId]="casoId()" [doc]="doc" />
+            }
 
             @if (textoAbiertoId() === doc.id) {
               <div class="doc-texto">
