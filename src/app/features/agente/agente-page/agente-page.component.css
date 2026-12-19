@@ -5,7 +5,7 @@
 .ap-fondo { display: none; }
 
 @media (min-width: 769px) {
-  .ap-pagina.ap-plegada { grid-template-columns: 0 minmax(0, 1fr); gap: 0; }
+  .ap-pagina.ap-plegada { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .ap-pagina.ap-plegada .ap-lista { display: none; }
 }
 
