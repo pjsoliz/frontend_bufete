@@ -120,6 +120,36 @@
           </div>
         </div>
 
+        <!-- Datos personales -->
+        <div class="card detail-card">
+          <div class="card-header card-header-gold">
+            <div class="card-title-group">
+              <i-lucide name="user" [size]="18"></i-lucide>
+              <h2 class="card-title">Datos Personales</h2>
+            </div>
+          </div>
+
+          <div class="metadata-list">
+            <div class="meta-row"><span class="label">Cédula de identidad</span><span class="value">{{ cedula() }}</span></div>
+            <div class="meta-row"><span class="label">Fecha de nacimiento</span><span class="value">{{ nacimiento() }}</span></div>
+            <div class="meta-row"><span class="label">Estado civil</span><span class="value">{{ estadoCivil() || 'No registrado' }}</span></div>
+            <div class="meta-row"><span class="label">Ocupación</span><span class="value">{{ c.ocupacion || 'No registrada' }}</span></div>
+            <div class="meta-row"><span class="label">Dirección</span><span class="value">{{ c.direccion || 'No registrada' }}</span></div>
+          </div>
+        </div>
+
+        @if (c.notas) {
+          <div class="card detail-card">
+            <div class="card-header card-header-gold">
+              <div class="card-title-group">
+                <i-lucide name="file-text" [size]="18"></i-lucide>
+                <h2 class="card-title">Notas internas</h2>
+              </div>
+            </div>
+            <p class="notas-texto">{{ c.notas }}</p>
+          </div>
+        }
+
         <!-- Información de Plataforma -->
         <div class="card detail-card">
           <div class="card-header card-header-gold">

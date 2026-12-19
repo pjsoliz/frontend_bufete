@@ -14,24 +14,20 @@
       <p>{{ isEditMode() ? 'Actualice los datos personales y de contacto del cliente' : 'Complete el formulario para abrir un nuevo expediente de cliente' }}</p>
     </div>
   </header>
-
   @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
       <p class="loading-text">{{ isEditMode() ? 'Cargando información del cliente...' : 'Guardando expediente...' }}</p>
     </div>
   }
-
   <!-- Formulario -->
   <form [formGroup]="clienteForm" (ngSubmit)="onSubmit()" class="cliente-form">
-
     @if (errorMessage()) {
       <div class="alert alert-danger">
         <i-lucide name="alert-triangle" [size]="18"></i-lucide>
         <span>{{ errorMessage() }}</span>
       </div>
     }
-
     <!-- Sección: Información Personal -->
     <div class="card form-section-card">
       <div class="card-header card-header-gold">
@@ -40,7 +36,6 @@
           <h2 class="card-title">Datos Personales</h2>
         </div>
       </div>
-
       <div class="form-grid">
         <!-- Nombre Completo -->
         <div class="form-group full-width">
@@ -63,7 +58,6 @@
             </div>
           }
         </div>
-
         <!-- Teléfono -->
         <div class="form-group">
           <label class="form-label" for="telefono">
@@ -86,7 +80,6 @@
             </div>
           }
         </div>
-
         <!-- Email -->
         <div class="form-group">
           <label class="form-label" for="email">
@@ -110,7 +103,60 @@
         </div>
       </div>
     </div>
-
+    <!-- Sección: Identificación y perfil -->
+    <div class="card form-section-card">
+      <div class="card-header card-header-gold">
+        <div class="card-title-group">
+          <i-lucide name="user" [size]="18"></i-lucide>
+          <h2 class="card-title">Identificación y Perfil</h2>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="ci"><span>Cédula de identidad</span></label>
+          <input type="text" id="ci" formControlName="ci" maxlength="20" placeholder="Ej: 1234567" class="form-control"
+            [class.is-invalid]="clienteForm.get('ci')?.invalid && clienteForm.get('ci')?.touched" />
+          @if (clienteForm.get('ci')?.invalid && clienteForm.get('ci')?.touched) {
+            <div class="invalid-feedback"><i-lucide name="alert-circle" [size]="13"></i-lucide><span>{{ getErrorMessage('ci') }}</span></div>
+          }
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ciExtension"><span>Extensión</span></label>
+          <select id="ciExtension" formControlName="ciExtension" class="form-control">
+            <option value="">Sin extensión</option>
+            @for (ext of extensiones; track ext) { <option [value]="ext">{{ ext }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fechaNacimiento"><span>Fecha de nacimiento</span></label>
+          <input type="date" id="fechaNacimiento" formControlName="fechaNacimiento" [min]="nacimientoMinimo" [max]="hoy" class="form-control"
+            [class.is-invalid]="clienteForm.get('fechaNacimiento')?.invalid" />
+          @if (clienteForm.get('fechaNacimiento')?.invalid) {
+            <div class="invalid-feedback"><i-lucide name="alert-circle" [size]="13"></i-lucide><span>{{ getErrorMessage('fechaNacimiento') }}</span></div>
+          }
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="estadoCivil"><span>Estado civil</span></label>
+          <select id="estadoCivil" formControlName="estadoCivil" class="form-control">
+            <option value="">Sin indicar</option>
+            @for (e of estadosCiviles; track e.valor) { <option [value]="e.valor">{{ e.etiqueta }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ocupacion"><span>Ocupación</span></label>
+          <input type="text" id="ocupacion" formControlName="ocupacion" maxlength="100" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="direccion"><span>Dirección</span></label>
+          <input type="text" id="direccion" formControlName="direccion" maxlength="255" class="form-control" />
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label" for="notas"><span>Notas internas</span></label>
+          <textarea id="notas" formControlName="notas" rows="3" maxlength="5000" class="form-control"
+            placeholder="Solo las ve el abogado responsable y el administrador."></textarea>
+        </div>
+      </div>
+    </div>
     <!-- Sección: Canal de Ingreso -->
     <div class="card form-section-card">
       <div class="card-header card-header-gold">
@@ -119,7 +165,6 @@
           <h2 class="card-title">Canal de Contacto & Plataforma</h2>
         </div>
       </div>
-
       <div class="form-grid">
         <div class="form-group">
           <label class="form-label" for="plataforma">
@@ -136,7 +181,6 @@
             }
           </select>
         </div>
-
         <div class="form-group">
           <label class="form-label" for="userIdPlataforma">
             <i-lucide name="hash" [size]="14"></i-lucide>
@@ -152,7 +196,6 @@
         </div>
       </div>
     </div>
-
     @if (esAdmin) {
       <div class="card form-section-card">
         <div class="card-header card-header-gold">
@@ -161,7 +204,6 @@
             <h2 class="card-title">Abogado Responsable</h2>
           </div>
         </div>
-
         <div class="form-grid">
           <div class="form-group">
             <label class="form-label" for="abogadoId">Solo él y el administrador verán a este cliente. Al cambiarlo, sus casos abiertos y citas pendientes pasan al nuevo abogado.</label>
@@ -175,7 +217,6 @@
         </div>
       </div>
     }
-
     <!-- Acciones -->
     <div class="form-actions-bar">
       <button type="button" class="btn btn-secondary btn-lg" (click)="cancelar()" [disabled]="loading()">
@@ -191,6 +232,5 @@
         }
       </button>
     </div>
-
   </form>
 </div>

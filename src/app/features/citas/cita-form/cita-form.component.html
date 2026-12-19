@@ -64,6 +64,11 @@
           }
         </div>
 
+        <!-- Caso (opcional) -->
+        <div class="form-group">
+          <app-caso-select [control]="casoControl" [clienteId]="clienteElegido()" [abogadoId]="esAdmin ? abogadoElegido() : ''" />
+        </div>
+
         @if (esAdmin) {
           <!-- Abogado -->
           <div class="form-group">
@@ -196,63 +201,7 @@
       </div>
 
       <div class="form-grid">
-        <!-- Fecha -->
-        <div class="form-group">
-          <label class="form-label" for="fecha">
-            <i-lucide name="calendar" [size]="14"></i-lucide>
-            <span>Fecha Hábil *</span>
-          </label>
-          <input 
-            type="date" 
-            id="fecha" 
-            formControlName="fecha" 
-            [min]="getFechaMinima()" 
-            [max]="getFechaMaxima()"
-            class="form-control"
-            [class.is-invalid]="citaForm.get('fecha')?.invalid && citaForm.get('fecha')?.touched"
-          />
-          @if (citaForm.get('fecha')?.errors?.['required'] && citaForm.get('fecha')?.touched) {
-            <div class="invalid-feedback">
-              <i-lucide name="alert-circle" [size]="13"></i-lucide>
-              <span>La fecha es obligatoria</span>
-            </div>
-          }
-          @if (citaForm.get('fecha')?.errors?.['finDeSemana'] && citaForm.get('fecha')?.touched) {
-            <div class="invalid-feedback">
-              <i-lucide name="alert-circle" [size]="13"></i-lucide>
-              <span>Seleccione un día hábil (lunes a viernes)</span>
-            </div>
-          }
-        </div>
-
-        <!-- Hora -->
-        <div class="form-group">
-          <label class="form-label" for="hora">
-            <i-lucide name="clock" [size]="14"></i-lucide>
-            <span>Horario Disponible *</span>
-          </label>
-          <select id="hora" formControlName="hora" class="form-control"
-            [class.is-invalid]="citaForm.get('hora')?.invalid && citaForm.get('hora')?.touched">
-            <option value="">Seleccione un turno</option>
-            <optgroup label="Turno Mañana">
-              <option value="08:00">08:00 AM</option>
-              <option value="09:00">09:00 AM</option>
-              <option value="10:00">10:00 AM</option>
-              <option value="11:00">11:00 AM</option>
-            </optgroup>
-            <optgroup label="Turno Tarde">
-              <option value="14:00">02:00 PM</option>
-              <option value="15:00">03:00 PM</option>
-              <option value="16:00">04:00 PM</option>
-            </optgroup>
-          </select>
-          @if (citaForm.get('hora')?.invalid && citaForm.get('hora')?.touched) {
-            <div class="invalid-feedback">
-              <i-lucide name="alert-circle" [size]="13"></i-lucide>
-              <span>Seleccione un horario válido</span>
-            </div>
-          }
-        </div>
+        <app-cita-horario [min]="getFechaMinima()" [max]="getFechaMaxima()" />
       </div>
     </div>
 

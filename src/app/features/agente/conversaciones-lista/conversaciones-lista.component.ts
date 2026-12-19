@@ -8,7 +8,7 @@ import { SwalService } from '../../../core/services/swal.service';
 import { ConversacionResumen } from '../../../core/models/agente.model';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
 
-/** Lista de conversaciones del abogado (las 50 más recientes). */
+/** Lista de conversaciones del abogado (las 50 más recientes). El plegado y el cajón móvil los resuelve la pantalla. */
 @Component({
   standalone: true,
   selector: 'app-conversaciones-lista',

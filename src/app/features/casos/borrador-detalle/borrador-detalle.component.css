@@ -43,3 +43,4 @@
   font: inherit;
   text-decoration: underline;
 }
+.bd-previa { margin: 0; padding: var(--spacing-sm); max-height: 50vh; overflow: auto; white-space: pre-wrap; background: var(--color-fondo-secundario, var(--color-superficie)); border: 1px solid var(--color-borde); border-radius: var(--radius-md); font-size: var(--font-size-sm); }

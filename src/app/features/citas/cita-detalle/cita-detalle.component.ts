@@ -2,6 +2,7 @@ import { Component, OnInit, inject, input, output, signal, computed, ChangeDetec
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { CitasService, Cita } from '../../../core/services/citas.service';
+import { Caso, CasosService } from '../../../core/services/casos.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
@@ -48,6 +49,7 @@ export class CitaDetalleComponent implements OnInit {
   readonly router = inject(Router);
   private citasService = inject(CitasService);
   private swal = inject(SwalService);
+  private casosService = inject(CasosService);
 
   /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
   readonly id = input<string | undefined>(undefined);
@@ -60,6 +62,8 @@ export class CitaDetalleComponent implements OnInit {
   readonly cita = signal<Cita | null>(null);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+  /** Caso vinculado a la cita (si tiene y se pudo leer). */
+  readonly caso = signal<Caso | null>(null);
 
   readonly esPasada = computed(() => {
     const c = this.cita();
@@ -89,11 +93,18 @@ export class CitaDetalleComponent implements OnInit {
     this.citasService.getCitaById(id).subscribe({
       next: (cita) => {
         this.cita.set(cita ?? null);
+        this.cargarCaso(cita?.casoId);
         if (!cita) this.errorMessage.set('Cita no encontrada');
         this.loading.set(false);
       },
       error: () => { this.errorMessage.set('Error al cargar la cita'); this.loading.set(false); }
     });
+  }
+
+  private cargarCaso(casoId: string | null | undefined): void {
+    this.caso.set(null);
+    if (!casoId) return;
+    this.casosService.getCasoById(casoId).subscribe({ next: (c) => this.caso.set(c), error: () => this.caso.set(null) });
   }
 
   volver(): void {

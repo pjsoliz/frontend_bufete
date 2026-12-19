@@ -1,34 +1,27 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
-import { AVISO_IA, AccionSugerida, CitaMensaje, MensajeVista, TipoAccionSugerida, TipoVinculo } from '../../../core/models/agente.model';
-import { EstadoCita } from '../../../core/models/redaccion.model';
+import { AVISO_IA, AccionSugerida, MensajeVista, TipoAccionSugerida } from '../../../core/models/agente.model';
 import { mensajeErrorTarea } from '../../../core/utils/ia-errores';
-
-const ESTADO_CITA: Record<EstadoCita, { etiqueta: string; clase: string; icono: string }> = {
-  verificada: { etiqueta: 'Verificada', clase: 'badge-success', icono: 'check-circle' },
-  no_verificada: { etiqueta: 'NO VERIFICADO', clase: 'badge-danger', icono: 'x-circle' },
-  derogada: { etiqueta: 'Derogada', clase: 'badge-warning', icono: 'alert-triangle' }
-};
+import { CitasFundamentoComponent } from '../../../shared/citas-fundamento/citas-fundamento.component';
+import { AgenteUiService } from '../agente-ui.service';
+import { TarjetaAccionComponent } from '../tarjetas/tarjeta-accion.component';
 
 const ETIQUETA_ACCION: Record<TipoAccionSugerida, string> = {
   ninguna: '',
   analizar_documento: 'Analizar un documento',
-  redactar: 'Elaborar este escrito',
-  admision: 'Crear asunto desde un documento'
+  redactar: 'Preparar este escrito',
+  admision: 'Crear asunto desde un documento',
+  revision_critica: 'Pedir revisión crítica',
+  dictamen: 'Preparar dictamen',
+  informe_cliente: 'Preparar informe para el cliente',
+  estrategia_probatoria: 'Preparar estrategia probatoria'
 };
 
-const ETIQUETA_VINCULO: Record<TipoVinculo, string> = {
-  analisis: 'Se analizó un documento',
-  flujo: 'Se inició un borrador',
-  borrador: 'Se creó un borrador',
-  admision: 'Se creó un asunto'
-};
-
-/** Un mensaje del hilo: pregunta del abogado, respuesta del especialista o acción realizada. */
+/** Un mensaje del hilo: pregunta del abogado, respuesta del especialista o tarjeta con el resultado de una acción. */
 @Component({
   standalone: true,
   selector: 'app-chat-mensaje',
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, CitasFundamentoComponent, TarjetaAccionComponent],
   styleUrl: './chat-mensaje.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -38,9 +31,7 @@ const ETIQUETA_VINCULO: Record<TipoVinculo, string> = {
         <div class="cm-fila cm-derecha"><div class="cm-burbuja cm-abogado"><p class="ag-pre">{{ m.texto }}</p></div></div>
       }
       @case ('accion') {
-        <div class="cm-fila"><p class="cm-accion"><i-lucide name="check-circle" [size]="15"></i-lucide>
-          {{ m.referencia ? etiquetaVinculo(m.referencia.tipo) : 'Acción realizada' }}
-          @if (m.referencia?.estado === 'eliminado') { (ya no existe) }</p></div>
+        <div class="cm-fila"><app-tarjeta-accion class="cm-tarjeta" [referencia]="m.referencia" [casoId]="casoId()" /></div>
       }
       @default {
         <div class="cm-fila"><div class="cm-burbuja cm-asistente">
@@ -50,30 +41,11 @@ const ETIQUETA_VINCULO: Record<TipoVinculo, string> = {
             <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ errorTexto() }}</span></div>
           } @else if (m.respuesta; as r) {
             <p class="ag-pre">{{ r.texto }}</p>
-            @if (m.citas.length > 0) {
-              <section aria-label="Citas legales">
-                <h4 class="ag-titulo-seccion">Citas</h4>
-                <ul class="ag-lista">
-                  @for (c of m.citas; track $index) {
-                    <li class="cm-cita">
-                      <span class="badge" [class]="estadoCita(c).clase">{{ estadoCita(c).etiqueta }}</span>
-                      <span [class.ag-peligro]="c.estado === 'no_verificada'">{{ c.cita }}</span>
-                      @if (c.motivo) { <small class="ag-muted">{{ c.motivo }}</small> }
-                    </li>
-                  }
-                </ul>
-              </section>
-            }
+            <app-citas-fundamento [citas]="m.citas" [aCuidar]="m.citasACuidar" [otras]="r.fuentesNoVerificables" />
             @if (r.faltantes.length > 0) {
               <section aria-label="Datos que faltan">
                 <h4 class="ag-titulo-seccion">Faltan datos</h4>
                 <ul class="ag-lista-puntos">@for (f of r.faltantes; track $index) {<li>{{ f }}</li>}</ul>
-              </section>
-            }
-            @if (r.fuentesNoVerificables.length > 0) {
-              <section aria-label="Fuentes no verificables">
-                <h4 class="ag-titulo-seccion"><span class="ag-peligro">NO VERIFICABLE</span> · compruébalo tú</h4>
-                <ul class="ag-lista-puntos">@for (f of r.fuentesNoVerificables; track $index) {<li>{{ f }}</li>}</ul>
               </section>
             }
             @for (a of m.advertencias; track $index) {
@@ -81,7 +53,7 @@ const ETIQUETA_VINCULO: Record<TipoVinculo, string> = {
             }
             @if (accion(); as a) {
               <div class="ag-fila">
-                <button type="button" class="btn btn-primary btn-sm" (click)="accionElegida.emit(a)">
+                <button type="button" class="btn btn-primary btn-sm" (click)="elegir(a)">
                   <i-lucide name="sparkles" [size]="15"></i-lucide><span>{{ etiquetaAccion(a) }}</span>
                 </button>
               </div>
@@ -94,8 +66,11 @@ const ETIQUETA_VINCULO: Record<TipoVinculo, string> = {
   `
 })
 export class ChatMensajeComponent {
+  private ui = inject(AgenteUiService);
+
   readonly mensaje = input.required<MensajeVista>();
-  readonly accionElegida = output<AccionSugerida>();
+  /** Caso de la conversación: los resultados de análisis, borradores y revisiones pertenecen a él. */
+  readonly casoId = input<string | null>(null);
   readonly aviso = AVISO_IA;
 
   readonly accion = computed(() => {
@@ -104,15 +79,21 @@ export class ChatMensajeComponent {
   });
   readonly errorTexto = computed(() => mensajeErrorTarea(this.mensaje().errorCodigo));
 
-  estadoCita(c: CitaMensaje): { etiqueta: string; clase: string; icono: string } {
-    return ESTADO_CITA[c.estado];
-  }
-
   etiquetaAccion(a: AccionSugerida): string {
     return ETIQUETA_ACCION[a.tipo];
   }
 
-  etiquetaVinculo(tipo: TipoVinculo): string {
-    return ETIQUETA_VINCULO[tipo];
+  /** La sugerencia del especialista se lleva a la caja de mensaje: el abogado la ve y la lanza. */
+  elegir(a: AccionSugerida): void {
+    switch (a.tipo) {
+      case 'analizar_documento': this.ui.pedir({ intencion: 'analizar' }); break;
+      case 'admision': this.ui.pedir({ intencion: 'nuevo_asunto' }); break;
+      case 'redactar': this.ui.pedir({ intencion: 'redactar', tipoEscrito: a.tipoEscrito ?? 'memorial', texto: a.puntosClave.join('\n') }); break;
+      case 'revision_critica': this.ui.pedir({ intencion: 'revisar' }); break;
+      case 'dictamen': this.ui.pedir({ intencion: 'dictamen', texto: a.puntosClave.join('\n') }); break;
+      case 'informe_cliente': this.ui.pedir({ intencion: 'informe_cliente', texto: a.puntosClave.join('\n') }); break;
+      case 'estrategia_probatoria': this.ui.pedir({ intencion: 'estrategia', texto: a.puntosClave.join('\n') }); break;
+      default: break;
+    }
   }
 }

@@ -1,16 +1,24 @@
 import { Component, OnInit, input, output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ClientesService, ClienteCreate } from '../../../core/services/clientes.service';
 import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { ESTADOS_CIVILES, EXTENSIONES_CI } from '../../../core/models/cliente.model';
+import { hoyIso } from '../../../core/utils/fechas';
 
 interface HttpErrorResponse {
   status: number;
   error?: { message?: string | string[] };
+}
+
+/** YYYY-MM-DD, entre 1900 y hoy. Vacío es válido (el dato es opcional). */
+function fechaNacimientoInvalida(valor: string | null): ValidationErrors | null {
+  if (!valor) return null;
+  return valor >= '1900-01-01' && valor <= hoyIso() ? null : { fechaInvalida: true };
 }
 
 @Component({
@@ -43,6 +51,11 @@ export class ClienteFormComponent implements OnInit {
 
   private clienteId: string | null = null;
 
+  readonly extensiones = EXTENSIONES_CI;
+  readonly estadosCiviles = ESTADOS_CIVILES;
+  readonly hoy = hoyIso();
+  readonly nacimientoMinimo = '1900-01-01';
+
   readonly plataformas = [
     { value: 'whatsapp', label: 'WhatsApp' },
     { value: 'telegram', label: 'Telegram' },
@@ -55,7 +68,14 @@ export class ClienteFormComponent implements OnInit {
     email: ['', [Validators.email]],
     plataforma: ['panel_web', Validators.required],
     userIdPlataforma: [''],
-    abogadoId: ['']
+    abogadoId: [''],
+    ci: ['', [Validators.pattern(/^[0-9A-Za-z-]{3,20}$/)]],
+    ciExtension: [''],
+    fechaNacimiento: ['', [(c: AbstractControl): ValidationErrors | null => fechaNacimientoInvalida(c.value)]],
+    estadoCivil: [''],
+    ocupacion: ['', [Validators.maxLength(100)]],
+    direccion: ['', [Validators.maxLength(255)]],
+    notas: ['', [Validators.maxLength(5000)]]
   });
 
   ngOnInit(): void {
@@ -84,7 +104,14 @@ export class ClienteFormComponent implements OnInit {
             email: cliente.email ?? '',
             plataforma: cliente.plataforma ?? 'panel_web',
             userIdPlataforma: cliente.userIdPlataforma ?? '',
-            abogadoId: cliente.abogadoId ?? ''
+            abogadoId: cliente.abogadoId ?? '',
+            ci: cliente.ci ?? '',
+            ciExtension: cliente.ciExtension ?? '',
+            fechaNacimiento: cliente.fechaNacimiento ?? '',
+            estadoCivil: cliente.estadoCivil ?? '',
+            ocupacion: cliente.ocupacion ?? '',
+            direccion: cliente.direccion ?? '',
+            notas: cliente.notas ?? ''
           });
         }
         this.loading.set(false);
@@ -112,6 +139,7 @@ export class ClienteFormComponent implements OnInit {
         if (formValue.abogadoId) clienteData.abogadoId = formValue.abogadoId;
         else if (this.isEditMode()) clienteData.abogadoId = null;
       }
+      Object.assign(clienteData, this.datosAdicionales(formValue));
       if (formValue.email?.trim()) clienteData.email = formValue.email.trim();
       if (formValue.userIdPlataforma?.trim()) clienteData.userIdPlataforma = formValue.userIdPlataforma.trim();
 
@@ -146,6 +174,18 @@ export class ClienteFormComponent implements OnInit {
     }
   }
 
+  /** Al editar, un campo vacío se envía como null para borrarlo; al crear simplemente se omite. */
+  private datosAdicionales(v: Record<string, string | null>): Partial<ClienteCreate> {
+    const campos = ['ci', 'ciExtension', 'fechaNacimiento', 'estadoCivil', 'ocupacion', 'direccion', 'notas'] as const;
+    const salida: Record<string, string | null> = {};
+    for (const campo of campos) {
+      const valor = (v[campo] ?? '').trim();
+      if (valor) salida[campo] = valor;
+      else if (this.isEditMode()) salida[campo] = null;
+    }
+    return salida;
+  }
+
   cancelar(): void {
     if (this.clienteForm.dirty) {
       this.swal.confirm('¿Cancelar cambios?', 'Se perderán los cambios no guardados.')
@@ -167,6 +207,9 @@ export class ClienteFormComponent implements OnInit {
     if (control?.hasError('minlength')) return `Mínimo ${control.errors?.['minlength'].requiredLength} caracteres`;
     if (control?.hasError('email')) return 'Email inválido';
     if (control?.hasError('pattern') && fieldName === 'telefono') return 'El teléfono debe tener 8 dígitos';
+    if (control?.hasError('pattern') && fieldName === 'ci') return 'Solo letras, números y guion (3 a 20 caracteres)';
+    if (control?.hasError('fechaInvalida')) return 'La fecha no puede ser futura ni anterior a 1900';
+    if (control?.hasError('maxlength')) return `Máximo ${control.errors?.['maxlength'].requiredLength} caracteres`;
     return '';
   }
 

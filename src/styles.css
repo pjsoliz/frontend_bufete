@@ -906,6 +906,19 @@ body:has(dialog.modal-centrado[open]) { overflow: hidden; }
 @media (max-width: 640px) { .ag-rejilla { grid-template-columns: 1fr; } }
 .ag-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* Chips del Agente (contexto, adjuntos y acciones rápidas). */
+.chip { display: inline-flex; align-items: center; gap: var(--spacing-xs); max-width: 100%; min-height: 32px; padding: 0 var(--spacing-md); font: inherit; font-size: var(--font-size-sm); color: var(--color-texto-principal); background: var(--color-superficie); border: 1px solid var(--color-borde-fuerte); border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; transition: background var(--transition-fast), border-color var(--transition-fast); }
+.chip:hover { background: var(--color-superficie-hover); border-color: var(--color-acento-dorado-border); }
+.chip:focus-visible, .chip:focus-within { outline: 2px solid var(--color-acento-dorado); outline-offset: 2px; }
+.chip[disabled], .chip:disabled { opacity: 0.55; cursor: not-allowed; }
+.chip-activo { background: var(--color-acento-dorado-light); border-color: var(--color-acento-dorado); font-weight: 600; }
+.chip-ok { color: var(--color-exito); border-color: var(--color-exito-border); background: var(--color-exito-bg); }
+.chip-aviso { color: var(--color-advertencia); border-color: var(--color-advertencia-border); background: var(--color-advertencia-bg); }
+.chip-error { color: var(--color-peligro); border-color: var(--color-peligro); }
+.chip > span, .chip > select { overflow: hidden; text-overflow: ellipsis; }
+.chip-select select { border: 0; background: transparent; font: inherit; color: inherit; max-width: 16rem; cursor: pointer; padding: 0; }
+.chip-select select:focus { outline: none; }
+
 /* Las alertas (SweetAlert2) lanzadas desde un modal se montan dentro del <dialog>: deben cubrir la pantalla */
 dialog > .swal2-container { position: fixed; inset: 0; z-index: 2147483647; }
 

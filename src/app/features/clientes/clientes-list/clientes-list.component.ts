@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { ModalComponent } from '../../../shared/modal/modal.component';
@@ -10,6 +11,8 @@ import { ClientesService, Cliente } from '../../../core/services/clientes.servic
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { FiltroEstadoCliente } from '../../../core/models/cliente.model';
+import { fechaRelativa } from '../../../core/utils/fechas';
 
 type Plataforma = 'whatsapp' | 'telegram' | 'panel_web';
 
@@ -47,12 +50,19 @@ export class ClientesListComponent implements OnInit {
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cliente', 'el'));
   readonly tamanoModal = computed(() => tamanoFicha(this.ficha()));
   private swal = inject(SwalService);
+  private carga: Subscription | null = null;
   readonly esAdmin = inject(AuthService).isAdmin();
 
   readonly clientes = signal<Cliente[]>([]);
   readonly loading = signal(true);
   readonly filtroBusqueda = signal('');
   readonly filtroPlatforma = signal('todos');
+  readonly filtroEstado = signal<FiltroEstadoCliente>('todos');
+  readonly estados: ReadonlyArray<{ valor: FiltroEstadoCliente; etiqueta: string }> = [
+    { valor: 'todos', etiqueta: 'Todos' },
+    { valor: 'activos', etiqueta: 'Activos' },
+    { valor: 'inactivos', etiqueta: 'Inactivos' }
+  ];
 
   readonly stats = computed<ClienteStats>(() => {
     const list = this.clientes();
@@ -67,16 +77,15 @@ export class ClientesListComponent implements OnInit {
   readonly clientesFiltrados = computed(() => {
     const busqueda = this.filtroBusqueda().toLowerCase().trim();
     const plataforma = this.filtroPlatforma();
-    const marca = (c: Cliente): number => new Date(c.updatedAt ?? c.createdAt ?? 0).getTime() || 0;
     return this.clientes().filter(c => {
       const cumplePlataforma = plataforma === 'todos' || c.plataforma === plataforma;
       const cumpleBusqueda = !busqueda ||
         c.nombreCompleto.toLowerCase().includes(busqueda) ||
         (c.telefono?.includes(busqueda) ?? false) ||
-        (c.email?.toLowerCase().includes(busqueda) ?? false);
+        (c.email?.toLowerCase().includes(busqueda) ?? false) ||
+        (c.ci?.toLowerCase().includes(busqueda) ?? false);
       return cumplePlataforma && cumpleBusqueda;
-    // Más reciente primero: la lista no trae casos ni actividad, la última modificación es lo más cercano.
-    }).sort((a, b) => marca(b) - marca(a));
+    });  // El orden lo da el servidor: activos primero y, dentro de cada grupo, la actividad más reciente.
   });
 
   ngOnInit(): void {
@@ -85,7 +94,8 @@ export class ClientesListComponent implements OnInit {
 
   cargarClientes(): void {
     this.loading.set(true);
-    this.clientesService.getClientes().subscribe({
+    this.carga?.unsubscribe();
+    this.carga = this.clientesService.getClientes(this.filtroEstado()).subscribe({
       next: (data) => {
         this.clientes.set(data);
         this.loading.set(false);
@@ -99,6 +109,21 @@ export class ClientesListComponent implements OnInit {
 
   onFiltroBusquedaChange(value: string): void {
     this.filtroBusqueda.set(value);
+  }
+
+  /** El filtro Activos/Inactivos lo resuelve el servidor, así que se vuelve a pedir la lista. */
+  onFiltroEstadoChange(valor: FiltroEstadoCliente): void {
+    if (valor === this.filtroEstado()) return;
+    this.filtroEstado.set(valor);
+    this.cargarClientes();
+  }
+
+  esActivo(c: Cliente): boolean {
+    return c.activo ?? (this.filtroEstado() === 'activos' || (c.casosActivos ?? 0) > 0);
+  }
+
+  actividad(c: Cliente): string {
+    return fechaRelativa(c.ultimaActividad);
   }
 
   onFiltroPlatformaChange(value: string): void {

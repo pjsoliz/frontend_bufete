@@ -38,6 +38,8 @@ export interface Oficina {
 
 export interface Cita {
   id: string;
+  /** Caso al que está vinculada la cita; null si no tiene. */
+  casoId?: string | null;
   fecha: Date;
   hora: string;
   cliente: Cliente;
@@ -72,6 +74,8 @@ export interface CitaCreate {
   urgencia: 'alta' | 'media' | 'baja';
   origen?: 'chatbot' | 'panel_web' | 'presencial';
   telefonoContacto?: string;
+  /** Opcional al crear; al editar, `null` desliga la cita del caso. */
+  casoId?: string | null;
 }
 
 interface PersonaRaw {

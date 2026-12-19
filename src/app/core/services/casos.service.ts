@@ -66,10 +66,11 @@ export class CasosService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/casos`;
 
-  getCasos(filtros?: { estado?: string; prioridad?: string; busqueda?: string }): Observable<Caso[]> {
+  getCasos(filtros?: { estado?: string; prioridad?: string; busqueda?: string; clienteId?: string }): Observable<Caso[]> {
     let params = new HttpParams();
     if (filtros?.estado && filtros.estado !== 'todos') params = params.set('estado', filtros.estado);
     if (filtros?.prioridad && filtros.prioridad !== 'todos') params = params.set('prioridad', filtros.prioridad);
+    if (filtros?.clienteId) params = params.set('clienteId', filtros.clienteId);
     if (filtros?.busqueda?.trim()) params = params.set('busqueda', filtros.busqueda.trim());
     return this.http.get<Caso[]>(this.apiUrl, { params });
   }

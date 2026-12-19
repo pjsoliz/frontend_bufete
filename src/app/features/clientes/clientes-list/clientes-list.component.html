@@ -23,7 +23,7 @@
       <div class="form-group filtro-item search-item">
         <label class="form-label" for="busqueda-clientes">
           <i-lucide name="search" [size]="14"></i-lucide>
-          <span>Buscar por nombre, teléfono o email</span>
+          <span>Buscar por nombre, teléfono, email o CI</span>
         </label>
         <div class="input-group">
           <i-lucide name="search" class="input-icon" [size]="16"></i-lucide>
@@ -35,6 +35,16 @@
             (ngModelChange)="onFiltroBusquedaChange($event)"
             class="form-control"
           />
+        </div>
+      </div>
+
+      <div class="form-group filtro-item">
+        <span class="form-label" id="estado-clientes"><i-lucide name="filter" [size]="14"></i-lucide><span>Estado</span></span>
+        <div class="segmentado" role="group" aria-labelledby="estado-clientes">
+          @for (e of estados; track e.valor) {
+            <button type="button" class="btn btn-sm" [class.btn-primary]="filtroEstado() === e.valor" [class.btn-secondary]="filtroEstado() !== e.valor"
+              [attr.aria-pressed]="filtroEstado() === e.valor" (click)="onFiltroEstadoChange(e.valor)">{{ e.etiqueta }}</button>
+          }
         </div>
       </div>
 
@@ -91,7 +101,8 @@
                   <th>Teléfono</th>
                   <th>Correo Electrónico</th>
                   <th>Canal</th>
-                  <th>Fecha de Registro</th>
+                  <th>Estado</th>
+                  <th>Última actividad</th>
                   <th class="text-right">Acciones</th>
                 </tr>
               </thead>
@@ -139,11 +150,21 @@
                       </span>
                     </td>
 
-                    <!-- Fecha -->
+                    <!-- Estado -->
+                    <td>
+                      @if (esActivo(cliente)) {
+                        <span class="badge badge-success">Activo</span>
+                        @if (cliente.casosActivos) { <small class="text-muted"> {{ cliente.casosActivos }} {{ cliente.casosActivos === 1 ? 'caso' : 'casos' }}</small> }
+                      } @else {
+                        <span class="badge badge-neutral">Inactivo</span>
+                      }
+                    </td>
+
+                    <!-- Última actividad -->
                     <td>
                       <div class="cell-date">
                         <i-lucide name="calendar" [size]="13"></i-lucide>
-                        <span>{{ formatearFecha(cliente.createdAt) }}</span>
+                        <span>{{ actividad(cliente) }}</span>
                       </div>
                     </td>
 

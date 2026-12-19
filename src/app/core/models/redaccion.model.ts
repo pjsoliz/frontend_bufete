@@ -2,7 +2,16 @@ import { RiesgoAnonimizacion } from './anonimizacion.model';
 
 /** Tipos de la Fase 7 (redacción con IA). Todo campo que el servidor pueda omitir es opcional. */
 
-export type TipoEscrito = 'demanda' | 'contestacion' | 'memorial' | 'recurso' | 'otro';
+export type TipoEscrito =
+  | 'demanda'
+  | 'contestacion'
+  | 'memorial'
+  | 'recurso'
+  | 'otro'
+  | 'dictamen'
+  | 'informe_cliente'
+  | 'conciliacion'
+  | 'estrategia_probatoria';
 export type EstadoFlujo = 'en_curso' | 'completado' | 'fallido';
 export type PasoFlujo = 'redactor' | 'contraparte' | 'juez';
 export type EstadoBorrador = 'borrador' | 'aprobado' | 'descartado';
@@ -131,8 +140,19 @@ export const TIPOS_ESCRITO: ReadonlyArray<{ valor: TipoEscrito; etiqueta: string
   { valor: 'contestacion', etiqueta: 'Contestación' },
   { valor: 'memorial', etiqueta: 'Memorial' },
   { valor: 'recurso', etiqueta: 'Recurso' },
-  { valor: 'otro', etiqueta: 'Otro' }
+  { valor: 'otro', etiqueta: 'Otro' },
+  { valor: 'dictamen', etiqueta: 'Dictamen interno' },
+  { valor: 'informe_cliente', etiqueta: 'Informe para el cliente' },
+  { valor: 'conciliacion', etiqueta: 'Propuesta de conciliación' },
+  { valor: 'estrategia_probatoria', etiqueta: 'Estrategia probatoria' }
 ];
+
+/** Escritos que se presentan ante un juzgado (llevan el formato forense al exportar). Los demás son documentos de trabajo. */
+export const ESCRITOS_JUDICIALES: ReadonlyArray<TipoEscrito> = ['demanda', 'contestacion', 'memorial', 'recurso', 'otro'];
+
+export function etiquetaEscrito(tipo: TipoEscrito): string {
+  return TIPOS_ESCRITO.find((t) => t.valor === tipo)?.etiqueta ?? 'Escrito';
+}
 
 export const CRITERIOS_JUEZ: ReadonlyArray<{ clave: keyof PuntuacionesJuez; etiqueta: string; maximo: number }> = [
   { clave: 'requisitosFormales', etiqueta: 'Requisitos formales', maximo: 20 },

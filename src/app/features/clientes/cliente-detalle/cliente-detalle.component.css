@@ -181,3 +181,4 @@
     grid-template-columns: 1fr;
   }
 }
+.notas-texto { margin: 0; padding: var(--spacing-md); white-space: pre-wrap; overflow-wrap: anywhere; }

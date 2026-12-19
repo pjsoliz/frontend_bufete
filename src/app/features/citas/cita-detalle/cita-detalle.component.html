@@ -155,6 +155,26 @@
                 </div>
               </div>
 
+              @if (caso(); as caso) {
+                <div class="party-box">
+                  <div class="party-avatar">
+                    <i-lucide name="folder" [size]="20"></i-lucide>
+                  </div>
+                  <div class="party-info">
+                    <span class="party-role">Caso vinculado</span>
+                    <strong class="party-name">{{ caso.codigoCaso }} · {{ caso.titulo }}</strong>
+                  </div>
+                </div>
+              } @else if (c.casoId) {
+                <div class="party-box">
+                  <div class="party-avatar"><i-lucide name="folder" [size]="20"></i-lucide></div>
+                  <div class="party-info">
+                    <span class="party-role">Caso vinculado</span>
+                    <strong class="party-name">Caso no disponible</strong>
+                  </div>
+                </div>
+              }
+
               @if (c.abogado) {
                 <div class="party-box">
                   <div class="party-avatar party-avatar-lawyer">

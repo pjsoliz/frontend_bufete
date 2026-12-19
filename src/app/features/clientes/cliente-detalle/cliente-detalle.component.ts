@@ -5,6 +5,8 @@ import { ClientesService, Cliente } from '../../../core/services/clientes.servic
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { etiquetaEstadoCivil } from '../../../core/models/cliente.model';
+import { fechaParaMostrar } from '../../../core/utils/fechas';
 
 const PLATAFORMA_TEXTOS: Record<string, string> = {
   whatsapp: 'WhatsApp',
@@ -52,6 +54,16 @@ export class ClienteDetalleComponent implements OnInit {
       ? palabras[0].charAt(0).toUpperCase() + palabras[1].charAt(0).toUpperCase()
       : c.nombreCompleto.charAt(0).toUpperCase();
   });
+
+  readonly cedula = computed(() => {
+    const c = this.cliente();
+    return c?.ci ? `${c.ci}${c.ciExtension ? ' ' + c.ciExtension : ''}` : 'No registrada';
+  });
+  readonly nacimiento = computed(() => {
+    const f = this.cliente()?.fechaNacimiento;
+    return f ? fechaParaMostrar(f).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }) : 'No registrada';
+  });
+  readonly estadoCivil = computed(() => etiquetaEstadoCivil(this.cliente()?.estadoCivil));
 
   readonly clienteIdCorto = computed(() => this.cliente()?.id?.substring(0, 8) ?? '');
 

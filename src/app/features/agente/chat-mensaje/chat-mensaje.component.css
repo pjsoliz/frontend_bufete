@@ -1,7 +1,7 @@
+:host { display: block; }
 .cm-fila { display: flex; }
 .cm-derecha { justify-content: flex-end; }
-.cm-burbuja { max-width: min(46rem, 92%); padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.cm-burbuja { max-width: min(46rem, 92%); padding: var(--spacing-sm) var(--spacing-base); border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .cm-abogado { background: var(--color-primario); color: var(--color-texto-invertido); }
 .cm-asistente { background: var(--color-superficie); border: 1px solid var(--color-borde); }
-.cm-cita { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xs); }
-.cm-accion { display: inline-flex; align-items: center; gap: var(--spacing-xs); margin: 0; font-size: var(--font-size-sm); color: var(--color-exito); }
+.cm-tarjeta { width: 100%; }

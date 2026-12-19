@@ -7,31 +7,25 @@ import { Subscription, catchError, forkJoin, of } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { RedaccionService } from '../../../core/services/redaccion.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { BorradorDetalle, CitaVerificada, FlujoRedaccion, EstadoCita, VersionBorrador } from '../../../core/models/redaccion.model';
+import { BorradorDetalle, CitaVerificada, ESCRITOS_JUDICIALES, FlujoRedaccion, VersionBorrador, etiquetaEscrito } from '../../../core/models/redaccion.model';
 import { ESTADO_BORRADOR, RIESGO, mensajeDelServidor } from '../../../core/utils/redaccion';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
-import { BorradorContraparteComponent } from './borrador-contraparte.component';
-import { BorradorJuezComponent } from './borrador-juez.component';
+import { descargarBlob } from '../../../core/utils/descargar';
+import { CitasFundamentoComponent } from '../../../shared/citas-fundamento/citas-fundamento.component';
+import { BorradorRevisionComponent } from './borrador-revision.component';
 
-type Pestana = 'borrador' | 'contraparte' | 'juez' | 'historial';
+type Pestana = 'texto' | 'revision' | 'versiones';
 
 const PESTANAS: ReadonlyArray<{ clave: Pestana; etiqueta: string }> = [
-  { clave: 'borrador', etiqueta: 'Borrador' },
-  { clave: 'contraparte', etiqueta: 'Contraparte' },
-  { clave: 'juez', etiqueta: 'Juez' },
-  { clave: 'historial', etiqueta: 'Historial' }
+  { clave: 'texto', etiqueta: 'Texto' },
+  { clave: 'revision', etiqueta: 'Revisión crítica' },
+  { clave: 'versiones', etiqueta: 'Versiones' }
 ];
-
-const ESTADO_CITA: Record<EstadoCita, { etiqueta: string; icono: string }> = {
-  verificada: { etiqueta: 'Verificada', icono: 'check-circle' },
-  no_verificada: { etiqueta: 'NO VERIFICADO', icono: 'x-circle' },
-  derogada: { etiqueta: 'Derogada', icono: 'alert-triangle' }
-};
 
 @Component({
   standalone: true,
   selector: 'app-borrador-detalle',
-  imports: [FormsModule, LucideAngularModule, BorradorContraparteComponent, BorradorJuezComponent],
+  imports: [FormsModule, LucideAngularModule, BorradorRevisionComponent, CitasFundamentoComponent],
   templateUrl: './borrador-detalle.component.html',
   styleUrls: ['./borrador-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -43,7 +37,6 @@ export class BorradorDetalleComponent {
   private destroyRef = inject(DestroyRef);
 
   readonly pestanas = PESTANAS;
-  readonly estadosCita = ESTADO_CITA;
   readonly estados = ESTADO_BORRADOR;
   readonly riesgos = RIESGO;
 
@@ -57,7 +50,7 @@ export class BorradorDetalleComponent {
   readonly borrador = signal<BorradorDetalle | null>(null);
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);
-  readonly pestana = signal<Pestana>('borrador');
+  readonly pestana = signal<Pestana>('texto');
   readonly editando = signal(false);
   readonly textoEdicion = signal('');
   readonly ocupado = signal(false);
@@ -69,6 +62,8 @@ export class BorradorDetalleComponent {
   readonly puedeEditar = computed(() => this.borrador()?.estado === 'borrador' && !this.flujoEnCurso());
   readonly puedeAprobar = computed(() => this.borrador()?.estado === 'borrador' && !this.flujoEnCurso());
   readonly citas = computed<CitaVerificada[]>(() => this.borrador()?.citas ?? []);
+  readonly esJudicial = computed(() => ESCRITOS_JUDICIALES.includes(this.borrador()?.tipoEscrito ?? 'otro'));
+  readonly tipoEtiqueta = computed(() => etiquetaEscrito(this.borrador()?.tipoEscrito ?? 'otro'));
   readonly hayNoVerificadas = computed(() => this.citas().some((c) => c.estado !== 'verificada'));
   readonly contenido = computed(() => this.borrador()?.contenido ?? null);
   readonly riesgo = computed(() => {
@@ -225,14 +220,7 @@ export class BorradorDetalleComponent {
     this.redaccion.descargarDocx(this.casoId(), b.id, formato).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
         this.ocupado.set(false);
-        const url = URL.createObjectURL(blob);
-        const enlace = document.createElement('a');
-        enlace.href = url;
-        enlace.download = `${formato === 'forense' ? 'escrito-juzgado' : 'borrador'}-v${b.version}.docx`;
-        document.body.appendChild(enlace);
-        enlace.click();
-        enlace.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        descargarBlob(blob, `${formato === 'forense' ? 'escrito-juzgado' : 'borrador'}-v${b.version}.docx`);
       },
       error: (err: HttpErrorResponse) => {
         this.ocupado.set(false);

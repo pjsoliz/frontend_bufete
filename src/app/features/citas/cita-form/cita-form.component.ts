@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
@@ -13,6 +14,8 @@ import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
 import { aFechaIso, hoyIso, normalizarFecha } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
+import { CasoSelectComponent } from './caso-select.component';
+import { CitaHorarioComponent } from './cita-horario.component';
 
 interface Abogado { id: string; nombre: string; }
 interface AreaDerecho { id: string; nombre: string; }
@@ -43,7 +46,7 @@ function validarDiaLaboral(control: AbstractControl): ValidationErrors | null {
 @Component({
   standalone: true,
   selector: 'app-cita-form',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule, CasoSelectComponent, CitaHorarioComponent],
   templateUrl: './cita-form.component.html',
   styleUrls: ['./cita-form.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -57,6 +60,7 @@ export class CitaFormComponent implements OnInit {
   private http = inject(HttpClient);
   private router = inject(Router);
   private swal = inject(SwalService);
+  private destroyRef = inject(DestroyRef);
   readonly esAdmin = inject(AuthService).isAdmin();
 
   /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
@@ -78,6 +82,9 @@ export class CitaFormComponent implements OnInit {
   readonly tiposCaso = signal<TipoCaso[]>([]);
   readonly tiposCita = signal<TipoCita[]>([]);
   readonly oficinas = signal<Oficina[]>([]);
+  /** Cliente y abogado elegidos: alimentan el selector «Caso (opcional)». */
+  readonly clienteElegido = signal('');
+  readonly abogadoElegido = signal('');
 
   readonly urgencias = [
     { value: 'baja', label: 'Baja' },
@@ -96,12 +103,20 @@ export class CitaFormComponent implements OnInit {
     oficinaId: ['', Validators.required],
     descripcion: [''],
     urgencia: ['media', Validators.required],
-    telefonoContacto: ['']
+    telefonoContacto: [''],
+    casoId: ['']
   });
+
+  get casoControl(): FormControl<string | null> {
+    return this.citaForm.get('casoId') as FormControl<string | null>;
+  }
 
   ngOnInit(): void {
     // Un abogado no elige responsable: el backend lo toma de su sesión
     if (!this.esAdmin) this.citaForm.get('abogadoId')?.disable();
+    for (const [campo, destino] of [['clienteId', this.clienteElegido], ['abogadoId', this.abogadoElegido]] as const) {
+      this.citaForm.get(campo)?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((v: string | null) => destino.set(v ?? ''));
+    }
     this.cargarDatos();
     const id = this.id();
     if (id) {
@@ -159,7 +174,8 @@ export class CitaFormComponent implements OnInit {
             oficinaId: cita.oficina?.id ?? '',
             descripcion: cita.descripcion ?? '',
             urgencia: cita.urgencia,
-            telefonoContacto: cita.telefonoContacto ?? ''
+            telefonoContacto: cita.telefonoContacto ?? '',
+            casoId: cita.casoId ?? ''
           });
         }
         this.loading.set(false);
@@ -172,7 +188,7 @@ export class CitaFormComponent implements OnInit {
     if (this.citaForm.valid) {
       this.loading.set(true);
       this.errorMessage.set('');
-      const formValue = this.citaForm.value;
+      const formValue = this.citaForm.getRawValue();
 
       if (this.isEditMode() && this.citaId) {
         const updateData: Record<string, unknown> = {
@@ -185,6 +201,7 @@ export class CitaFormComponent implements OnInit {
           oficinaId: formValue.oficinaId,
           urgencia: formValue.urgencia
         };
+        updateData['casoId'] = formValue.casoId || null;
         if (formValue.descripcion?.trim()) updateData['descripcion'] = formValue.descripcion.trim();
         if (formValue.telefonoContacto?.trim()) updateData['telefonoContacto'] = formValue.telefonoContacto.trim();
 
@@ -205,6 +222,7 @@ export class CitaFormComponent implements OnInit {
           origen: 'panel_web',
           urgencia: formValue.urgencia
         };
+        if (formValue.casoId) citaData.casoId = formValue.casoId;
         if (formValue.descripcion?.trim()) citaData.descripcion = formValue.descripcion.trim();
         if (formValue.telefonoContacto?.trim()) citaData.telefonoContacto = formValue.telefonoContacto.trim();
 
@@ -250,8 +268,9 @@ export class CitaFormComponent implements OnInit {
       if (error.error?.message) {
         return Array.isArray(error.error.message) ? error.error.message.join(', ') : error.error.message;
       }
-      return 'Datos inválidos. Verifica los campos del formulario.';
+      return 'Datos inválidos. Verifica los campos del formulario (el caso debe ser del mismo cliente y abogado).';
     }
+    if (error.status === 404) return 'El caso, el cliente o la cita ya no existe. Actualiza la lista e inténtalo de nuevo.';
     if (error.status === 409) return 'Ya existe una cita en ese horario.';
     if (error.status === 0) return 'No se pudo conectar con el servidor.';
     return 'Error al guardar la cita. Intenta de nuevo.';

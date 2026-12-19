@@ -1,0 +1,15 @@
+:host { display: flex; flex-direction: column; gap: var(--spacing-xs); position: relative; }
+.ca-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xs); }
+.ca-doc { cursor: default; padding-right: var(--spacing-xs); }
+.ca-nombre { overflow: hidden; text-overflow: ellipsis; max-width: 14rem; }
+.ca-estado { font-weight: 600; }
+.ca-accion { border: 0; border-radius: var(--radius-pill); padding: 2px var(--spacing-sm); font: inherit; font-size: var(--font-size-xs); font-weight: 600; cursor: pointer; background: var(--color-advertencia); color: var(--color-texto-invertido); }
+.ca-accion:disabled { opacity: 0.6; cursor: wait; }
+.ca-quitar { display: inline-flex; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px; border-radius: var(--radius-full); }
+.ca-quitar:hover { background: var(--color-superficie-hover); }
+.ca-menu { position: absolute; bottom: calc(100% + var(--spacing-xs)); left: 0; z-index: 20; width: min(26rem, 88vw); display: flex; flex-direction: column; gap: var(--spacing-sm); padding: var(--spacing-md); border: 1px solid var(--color-borde); border-radius: var(--radius-md); background: var(--color-superficie); box-shadow: var(--sombra-md); max-height: 16rem; overflow-y: auto; }
+.ca-subir { align-self: flex-start; cursor: pointer; }
+.ca-fila { display: flex; align-items: center; gap: var(--spacing-sm); width: 100%; padding: var(--spacing-xs) var(--spacing-sm); font: inherit; text-align: left; color: inherit; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer; }
+.ca-fila:hover { background: var(--color-superficie-hover); }
+.ca-fila:focus-visible { outline: 2px solid var(--color-acento-dorado); }
+.ca-fila .ca-nombre { flex: 1; max-width: none; }

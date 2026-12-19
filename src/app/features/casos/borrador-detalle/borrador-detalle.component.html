@@ -18,6 +18,7 @@
       <div class="card-body bd-pagina">
         <div class="bd-cabecera">
           <h1>{{ contenido()?.titulo || 'Borrador' }}</h1>
+          <span class="badge badge-info">{{ tipoEtiqueta() }}</span>
           <span class="badge badge-secondary">Versión {{ b.version }}</span>
           <span class="badge" [class]="estados[b.estado]?.clase ?? 'badge-neutral'">{{ estados[b.estado]?.etiqueta ?? b.estado }}</span>
           @if (riesgo(); as r) { <span class="badge" [class]="r.clase">{{ r.etiqueta }}</span> }
@@ -45,11 +46,13 @@
             <i-lucide name="trash-2" [size]="15"></i-lucide><span>Descartar</span>
           </button>
           <button type="button" class="btn btn-secondary btn-sm" (click)="exportar()" [disabled]="ocupado()">
-            <i-lucide name="download" [size]="15"></i-lucide><span>Exportar a Word</span>
+            <i-lucide name="download" [size]="15"></i-lucide><span>Descargar Word</span>
           </button>
-          <button type="button" class="btn btn-primary btn-sm" (click)="exportar('forense')" [disabled]="ocupado()">
-            <i-lucide name="download" [size]="15"></i-lucide><span>Descargar para juzgado (Word)</span>
-          </button>
+          @if (esJudicial()) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="exportar('forense')" [disabled]="ocupado()">
+              <i-lucide name="download" [size]="15"></i-lucide><span>Descargar para juzgado (Word)</span>
+            </button>
+          }
         </div>
 
         <div class="bd-tabs" role="tablist" aria-label="Secciones del borrador">
@@ -63,7 +66,7 @@
 
         <div role="tabpanel" [id]="'bd-panel-' + pestana()" [attr.aria-labelledby]="'bd-tab-' + pestana()">
           @switch (pestana()) {
-            @case ('borrador') {
+            @case ('texto') {
               @if (editando()) {
                 <label class="form-label" for="bd-editor">Texto completo del borrador</label>
                 <textarea id="bd-editor" class="form-control bd-editor" [ngModel]="textoEdicion()"
@@ -101,20 +104,15 @@
                 @if (citas().length === 0) {
                   <p class="text-muted">Sin citas.</p>
                 } @else {
-                  <ul class="bd-citas">
-                    @for (c of citas(); track $index) {
-                      <li class="bd-cita" [class]="'bd-cita bd-cita-' + c.estado">
-                        <i-lucide [name]="estadosCita[c.estado]?.icono ?? 'info'" [size]="15"></i-lucide>
-                        <span>{{ c.norma }}, art. {{ c.articulo }}: {{ estadosCita[c.estado]?.etiqueta ?? c.estado }}@if (c.motivo) { ({{ c.motivo }}) }</span>
-                      </li>
-                    }
-                  </ul>
+                  <app-citas-fundamento [citas]="citas()" />
                 }
               }
             }
-            @case ('contraparte') { <app-borrador-contraparte [informe]="b.informeContraparte" /> }
-            @case ('juez') { <app-borrador-juez [evaluacion]="b.evaluacionJuez" /> }
-            @case ('historial') {
+            @case ('revision') {
+              <app-borrador-revision [casoId]="b.casoId || casoId()" [borradorId]="b.id" [informe]="b.informeContraparte" [evaluacion]="b.evaluacionJuez"
+                [puedePedir]="b.estado !== 'descartado' && !flujoEnCurso()" />
+            }
+            @case ('versiones') {
               @if (versiones().length === 0) {
                 <p class="text-muted">Sin otras versiones.</p>
               } @else {

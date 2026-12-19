@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { FiltroEstadoCliente } from '../models/cliente.model';
 
 export interface Cliente {
   id: string;
@@ -14,6 +15,20 @@ export interface Cliente {
   abogadoId?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
+  ci?: string | null;
+  ciExtension?: string | null;
+  direccion?: string | null;
+  /** YYYY-MM-DD */
+  fechaNacimiento?: string | null;
+  estadoCivil?: string | null;
+  ocupacion?: string | null;
+  /** Solo llega en `GET /clientes/:id`. */
+  notas?: string | null;
+  /** Solo en la lista: casos que no están cerrados ni archivados. */
+  casosActivos?: number;
+  activo?: boolean;
+  /** Solo en la lista: lo más reciente entre el cliente, sus casos, actuaciones y citas (ISO). */
+  ultimaActividad?: string | null;
 }
 
 export interface ClienteCreate {
@@ -23,6 +38,13 @@ export interface ClienteCreate {
   plataforma?: string;
   userIdPlataforma?: string;
   abogadoId?: string | null;
+  ci?: string | null;
+  ciExtension?: string | null;
+  direccion?: string | null;
+  fechaNacimiento?: string | null;
+  estadoCivil?: string | null;
+  ocupacion?: string | null;
+  notas?: string | null;
 }
 
 type ClienteRaw = Omit<Cliente, 'nombreCompleto'> & {
@@ -51,8 +73,9 @@ export class ClientesService {
     };
   }
 
-  getClientes(): Observable<Cliente[]> {
-    return this.http.get<ClienteRaw[]>(this.apiUrl).pipe(
+  /** El servidor ordena: activos primero y, dentro de cada grupo, la actividad más reciente primero. */
+  getClientes(estado: FiltroEstadoCliente = 'todos'): Observable<Cliente[]> {
+    return this.http.get<ClienteRaw[]>(this.apiUrl, { params: { estado } }).pipe(
       map(clientes => clientes.map(cliente => this.transformarCliente(cliente)))
     );
   }

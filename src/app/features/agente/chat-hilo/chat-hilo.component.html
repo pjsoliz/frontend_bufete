@@ -1,23 +1,42 @@
 <section class="ch-hilo" aria-label="Conversación con el agente">
+  <header class="ch-cabecera">
+    <button type="button" class="btn btn-secondary btn-icon-only" (click)="alternarLista.emit()"
+      [attr.aria-label]="listaVisible() ? 'Ocultar conversaciones' : 'Mostrar conversaciones'" [attr.aria-expanded]="listaVisible()" [attr.title]="listaVisible() ? 'Ocultar conversaciones' : 'Mostrar conversaciones'">
+      <i-lucide [name]="listaVisible() ? 'panel-left-close' : 'panel-left-open'" [size]="18"></i-lucide>
+    </button>
+    <h1 class="ch-titulo">{{ titulo() }}</h1>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="nueva.emit()"><i-lucide name="plus" [size]="15"></i-lucide><span>Nueva</span></button>
+  </header>
+
   <div #lista class="ch-mensajes" aria-live="polite">
-    @if (cargando()) {
-      <div class="ag-centro" role="status"><div class="spinner spinner-gold"></div></div>
-    } @else if (error()) {
-      <div class="ag-centro"><i-lucide name="alert-circle" [size]="26"></i-lucide><p>No se pudo cargar la conversación.</p></div>
-    } @else if (mensajes().length === 0) {
-      <div class="ag-centro">
-        <i-lucide name="bot" [size]="30"></i-lucide>
-        <p>Pregunta lo que necesites sobre Derecho de Familia. Si vinculas un caso, el agente usa sus documentos revisados.</p>
-      </div>
-    } @else {
-      @for (m of mensajes(); track m.id) {
-        <app-chat-mensaje [mensaje]="m" (accionElegida)="alElegirAccion($event)" />
+    <div class="ch-columna">
+      @if (cargando()) {
+        <div class="ag-centro" role="status"><div class="spinner spinner-gold"></div></div>
+      } @else if (error()) {
+        <div class="ag-centro"><i-lucide name="alert-circle" [size]="26"></i-lucide><p>No se pudo cargar la conversación.</p></div>
+      } @else if (mensajes().length === 0) {
+        <div class="ch-vacio">
+          <i-lucide name="bot" [size]="34"></i-lucide>
+          <h2 class="ch-vacio-titulo">¿En qué te ayudo hoy?</h2>
+          <p class="ag-muted">Pregunta sobre Derecho de Familia o usa las acciones de abajo. Si eliges un caso, uso sus documentos revisados.</p>
+          <div class="ch-sugerencias">
+            @for (s of sugerencias; track s.texto; let i = $index) {
+              <button type="button" class="chip" (click)="sugerir(i)">{{ s.texto }}</button>
+            }
+          </div>
+        </div>
+      } @else {
+        @for (m of mensajes(); track m.id) {
+          <app-chat-mensaje [mensaje]="m" [casoId]="casoDeConversacion()" />
+        }
       }
-    }
+    </div>
   </div>
   <div class="ch-entrada">
-    <app-chat-entrada [conversacionId]="conversacionId()" [casoDeConversacion]="conversacion()?.casoId ?? null"
-      [ocupado]="hayProcesando()" (conversacionCreada)="conversacionCreada.emit($event)" (enviado)="alEnviar()" />
-    <small class="ag-muted">{{ aviso }}</small>
+    <div class="ch-columna">
+      <app-chat-entrada [conversacionId]="conversacionId()" [casoDeConversacion]="casoDeConversacion()"
+        [ocupado]="hayProcesando()" (conversacionCreada)="conversacionCreada.emit($event)" (enviado)="alEnviar()" />
+      <small class="ag-muted ch-aviso">{{ aviso }}</small>
+    </div>
   </div>
 </section>

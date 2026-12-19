@@ -1,21 +1,6 @@
 <form class="ce-form" (ngSubmit)="enviar()">
-  @if (!conversacionId()) {
-    <app-selector-caso [casoId]="casoElegido()" (casoIdChange)="casoElegido.set($event)" etiqueta="Vincular a un caso (opcional)" />
-  }
-  @if (!conversacionId() && esAdmin && !casoElegido()) {
-    <app-selector-abogado [(abogadoId)]="abogadoElegido" etiqueta="Abogado dueño de la consulta" />
-  }
-  @if (!caso()) {
-    <p class="ag-muted"><i-lucide name="info" [size]="14"></i-lucide> {{ avisoSinCaso }}</p>
-  }
-  @if (revisados().length > 0) {
-    <fieldset class="ce-docs">
-      <legend class="ag-muted">Adjuntar documentos revisados (máx. 3)</legend>
-      @for (d of revisados(); track d.id) {
-        <label class="ag-fila"><input type="checkbox" [checked]="adjuntos().has(d.id)" (change)="alternar(d.id)" /><span>{{ d.nombreArchivo }}</span></label>
-      }
-    </fieldset>
-  }
+  <app-chat-acciones [(intencion)]="intencion" [(tipoEscrito)]="tipoEscrito" [problema]="problema()" [bloqueos]="bloqueos()" [avisos]="avisos()" />
+
   @if (confirmacion(); as c) {
     <div class="alert alert-warning ce-confirmar" role="alert">
       <div class="ag-columna">
@@ -31,13 +16,24 @@
   @if (error(); as e) {
     <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ e }}</span></div>
   }
-  <label class="ag-oculto" for="ce-texto">Tu mensaje</label>
-  <div class="ce-caja">
-    <textarea #caja id="ce-texto" class="form-control" [class.ce-resaltado]="resaltado()" rows="3" [maxlength]="max" placeholder="Escribe tu consulta… (Ctrl + Enter para enviar)"
-      [ngModel]="texto()" (ngModelChange)="cambioTexto($event)" name="texto" (keydown)="alTeclear($event)"></textarea>
-    <button type="submit" class="btn btn-primary" [disabled]="!puedeEnviar()" aria-label="Enviar mensaje">
-      <i-lucide name="send" [size]="16"></i-lucide><span>{{ enviando() ? 'Enviando…' : 'Enviar' }}</span>
-    </button>
+
+  <div class="ce-caja" [class.ce-resaltado]="resaltado()">
+    <label class="ag-oculto" for="ce-texto">Tu mensaje</label>
+    <textarea #caja id="ce-texto" class="ce-texto" rows="2" [maxlength]="max" [placeholder]="accion()?.placeholder ?? 'Escribe tu consulta… (Enter para enviar, Shift + Enter para otra línea)'"
+      [ngModel]="texto()" (ngModelChange)="cambioTexto($event)" name="texto" (keydown)="alTeclear($event)" [disabled]="!!accion() && !accion()?.usaTexto"></textarea>
+    <div class="ce-barra">
+      <app-chat-adjuntos class="ce-adjuntos" [ambito]="ambito()" [habilitado]="!!ambito()" [motivo]="motivoAdjuntar()" [max]="maxAdjuntos()" [esAdmision]="esAdmision()"
+        (seleccionCambio)="seleccion.set($event)" (documentosCambio)="documentosAmbito.set($event)" />
+      <app-chat-contexto [conversacionId]="conversacionId()" [casoFijo]="casoDeConversacion()" [ocultarCaso]="esAdmision()" [resaltar]="!!accion()?.necesitaCaso"
+        [(casoId)]="casoElegido" [(abogadoId)]="abogadoElegido" />
+      <button type="submit" class="btn btn-primary ce-enviar" [disabled]="!puedeEnviar()" [attr.aria-label]="accion()?.boton ?? 'Enviar mensaje'">
+        <i-lucide [name]="accion() ? 'sparkles' : 'send'" [size]="16"></i-lucide><span>{{ enviando() ? 'Enviando…' : accion()?.boton ?? 'Enviar' }}</span>
+      </button>
+    </div>
   </div>
-  @if (ocupado()) { <small class="ag-muted">Espera a que termine la respuesta anterior.</small> }
+  @if (!accion() && problema(); as p) { <small class="ag-muted">{{ p }}</small> }
+  @if (!caso() && !esAdmision()) {
+    <small class="ag-muted"><i-lucide name="info" [size]="13"></i-lucide> {{ avisoSinCaso }}</small>
+  }
+  @if (ocupado() && !accion()) { <small class="ag-muted">Espera a que termine la respuesta anterior.</small> }
 </form>

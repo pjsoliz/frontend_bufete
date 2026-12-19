@@ -1,0 +1,10 @@
+:host { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.cf-bloque { display: flex; flex-direction: column; gap: var(--spacing-xs); padding: var(--spacing-sm) var(--spacing-md); border: 1px solid var(--color-borde); border-radius: var(--radius-md); background: var(--color-superficie); }
+.cf-titulo { margin: 0; display: inline-flex; align-items: center; gap: var(--spacing-xs); font-size: var(--font-size-sm); font-weight: 600; }
+.cf-titulo-ok { color: var(--color-exito); }
+.cf-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2xs); font-size: var(--font-size-sm); }
+.cf-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xs); }
+.cf-ok { color: var(--color-exito); }
+.cf-dudoso { border-style: dashed; }
+.cf-resumen { cursor: pointer; display: inline-flex; align-items: center; gap: var(--spacing-xs); font-size: var(--font-size-sm); font-weight: 600; color: var(--color-advertencia); }
+.cf-resumen:focus-visible { outline: 2px solid var(--color-acento-dorado); outline-offset: 2px; border-radius: var(--radius-sm); }

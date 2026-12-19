@@ -5,8 +5,16 @@ import { RiesgoAnonimizacion } from './anonimizacion.model';
 
 export type RolMensaje = 'abogado' | 'asistente' | 'accion';
 export type EstadoMensaje = 'listo' | 'procesando' | 'fallido';
-export type TipoVinculo = 'analisis' | 'flujo' | 'borrador' | 'admision';
-export type TipoAccionSugerida = 'ninguna' | 'analizar_documento' | 'redactar' | 'admision';
+export type TipoVinculo = 'analisis' | 'flujo' | 'borrador' | 'admision' | 'revision';
+export type TipoAccionSugerida =
+  | 'ninguna'
+  | 'analizar_documento'
+  | 'redactar'
+  | 'admision'
+  | 'revision_critica'
+  | 'dictamen'
+  | 'informe_cliente'
+  | 'estrategia_probatoria';
 export type Confianza = 'baja' | 'media' | 'alta';
 
 export interface NormaEspecialidad {
@@ -73,6 +81,8 @@ export interface MensajeVista {
   /** Mensajes del asistente: respuesta estructurada. */
   respuesta: RespuestaAsistente | null;
   citas: CitaMensaje[];
+  /** Las citas no verificadas o derogadas: no se toman como fundamento y se listan aparte («A comprobar»). */
+  citasACuidar: CitaMensaje[];
   referencia: ReferenciaMensaje | null;
   advertencias: string[];
 }

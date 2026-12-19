@@ -1,38 +1,58 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Observable, catchError, of, switchMap, tap } from 'rxjs';
+import { EMPTY, Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
+import { AdmisionesService } from '../../../core/services/admisiones.service';
 import { AgenteService } from '../../../core/services/agente.service';
-import { DocumentosService } from '../../../core/services/documentos.service';
-import { AVISO_SIN_CASO, ConfirmarAnonimizacion } from '../../../core/models/agente.model';
-import { DocumentoResumen } from '../../../core/models/documento.model';
-import { mensajeErrorChat } from '../agente-errores';
 import { AuthService } from '../../../core/services/auth.service';
-import { SelectorAbogadoComponent } from '../compartido/selector-abogado.component';
-import { SelectorCasoComponent } from '../compartido/selector-caso.component';
+import { mensajeErrorRevision } from '../../../core/services/revisiones.service';
+import { AVISO_SIN_CASO, ConfirmarAnonimizacion, RequisitosEscrito } from '../../../core/models/agente.model';
+import { DocumentoResumen } from '../../../core/models/documento.model';
+import { NuevoFlujo, TipoEscrito } from '../../../core/models/redaccion.model';
+import { mensajeErrorAccion, mensajeErrorChat } from '../agente-errores';
+import { AccionRapida, ES_REDACCION, Intencion, accionDe } from '../acciones-rapidas';
+import { AgenteUiService } from '../agente-ui.service';
+import { ChatAccionesService } from '../chat-acciones.service';
+import { ChatAccionesComponent } from '../chat-acciones/chat-acciones.component';
+import { ChatAdjuntosComponent } from '../chat-adjuntos/chat-adjuntos.component';
+import { ChatContextoComponent } from '../chat-contexto/chat-contexto.component';
 
 const MAX_TEXTO = 4000;
-const MAX_DOCS = 3;
+const MSG_RIESGO = 'Las indicaciones contienen posibles datos personales: escríbelas sin nombres ni números.';
+type Resultado = 'hecho' | 'confirmar';
 
-/** Caja de escritura del chat: caso opcional, documentos revisados y confirmación de anonimización. */
+/** Valores al pulsar enviar: la conversación puede cambiar de caso en pantalla mientras la petición sigue en curso. */
+interface Contexto {
+  caso: string;
+  admision: string;
+  documentoIds: string[];
+  tipo: TipoEscrito;
+  texto: string;
+}
+
+/**
+ * Caja de mensaje única del Agente: texto, clip para adjuntar, chip de caso y acciones rápidas.
+ * Sin acción elegida envía un mensaje al chat; con una acción elegida, el mismo botón la lanza.
+ */
 @Component({
   standalone: true,
   selector: 'app-chat-entrada',
-  imports: [FormsModule, LucideAngularModule, SelectorCasoComponent, SelectorAbogadoComponent],
+  imports: [FormsModule, LucideAngularModule, ChatAccionesComponent, ChatAdjuntosComponent, ChatContextoComponent],
   templateUrl: './chat-entrada.component.html',
   styleUrl: './chat-entrada.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChatEntradaComponent {
   private agente = inject(AgenteService);
-  private documentosService = inject(DocumentosService);
+  private acciones = inject(ChatAccionesService);
+  private admisiones = inject(AdmisionesService);
+  private ui = inject(AgenteUiService);
   private destroyRef = inject(DestroyRef);
   readonly esAdmin = inject(AuthService).isAdmin();
-  readonly abogadoElegido = signal('');
-  readonly resaltado = signal(false);
   private readonly caja = viewChild<ElementRef<HTMLTextAreaElement>>('caja');
+  private readonly adjuntos = viewChild(ChatAdjuntosComponent);
 
   /** Conversación abierta; null = todavía no existe (se crea al enviar). */
   readonly conversacionId = input<string | null>(null);
@@ -45,44 +65,99 @@ export class ChatEntradaComponent {
   readonly max = MAX_TEXTO;
   readonly avisoSinCaso = AVISO_SIN_CASO;
   readonly texto = signal('');
+  readonly intencion = signal<Intencion | null>(null);
+  readonly tipoEscrito = signal<TipoEscrito>('memorial');
   readonly casoElegido = signal('');
-  readonly documentos = signal<DocumentoResumen[]>([]);
-  readonly adjuntos = signal<ReadonlySet<string>>(new Set());
+  readonly abogadoElegido = signal('');
+  readonly admisionId = signal('');
+  readonly seleccion = signal<DocumentoResumen[]>([]);
+  readonly documentosAmbito = signal<DocumentoResumen[]>([]);
+  readonly requisitos = signal<RequisitosEscrito | null>(null);
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
   readonly confirmacion = signal<ConfirmarAnonimizacion | null>(null);
+  readonly resaltado = signal(false);
   private creadaAqui: string | null = null;
+  private tuvoConversacion = false;
+  private creandoAdmision = false;
+  private admisionUsada = false;
 
-  readonly caso = computed(() => (this.conversacionId() ? this.casoDeConversacion() ?? '' : this.casoElegido()));
-  readonly revisados = computed(() => this.documentos().filter((d) => d.estadoAnonimizacion === 'revisado'));
-  /** El admin necesita indicar el abogado cuando la conversación nueva no tiene caso. */
-  readonly falta = computed(() => !this.conversacionId() && this.esAdmin && !this.casoElegido() && !this.abogadoElegido());
-  readonly puedeEnviar = computed(() => this.texto().trim().length > 0 && !this.enviando() && !this.ocupado() && !this.falta());
+  readonly accion = computed<AccionRapida | null>(() => accionDe(this.intencion()));
+  readonly esAdmision = computed(() => this.intencion() === 'nuevo_asunto');
+  readonly tipoEfectivo = computed<TipoEscrito>(() => this.accion()?.tipoEscrito ?? this.tipoEscrito());
+  readonly caso = computed(() => (this.conversacionId() ? this.casoDeConversacion() ?? '' : this.esAdmision() ? '' : this.casoElegido()));
+  readonly ambito = computed(() => (this.esAdmision() ? this.admisionId() : this.caso()));
+  readonly listos = computed(() => this.seleccion().filter((d) => d.estadoAnonimizacion === 'revisado'));
+  readonly maxAdjuntos = computed(() => (this.accion()?.documentos === 'uno' ? 1 : 3));
+  readonly bloqueos = computed(() => (this.requisitos()?.faltantes ?? []).filter((f) => f.gravedad === 'bloquea').map((f) => f.mensaje));
+  readonly avisos = computed(() => (this.requisitos()?.faltantes ?? []).filter((f) => f.gravedad === 'aviso').map((f) => f.mensaje));
+  readonly motivoAdjuntar = computed(() => {
+    if (this.esAdmision()) return 'Preparando el asunto…';
+    return this.conversacionId() ? 'Esta conversación es una consulta general. Empieza una nueva y elige un caso.' : 'Elige un caso para adjuntar documentos.';
+  });
+  readonly faltaAbogado = computed(() => !this.conversacionId() && this.esAdmin && !this.caso() && !this.abogadoElegido());
+
+  /** Lo siguiente que debe hacer el abogado antes de enviar; null si ya puede. */
+  readonly problema = computed<string | null>(() => {
+    const a = this.accion();
+    const sel = this.seleccion();
+    const sinListos = sel.length > this.listos().length ? 'Espera a que el documento esté «Listo» (o pulsa «Revisar» en su chip).' : null;
+    if (!a) return sinListos;
+    if (a.necesitaCaso && !this.caso()) {
+      return this.conversacionId() ? 'Esta conversación es una consulta general: empieza una nueva y elige un caso.' : 'Elige un caso en el chip de abajo.';
+    }
+    if (this.esAdmision() && this.faltaAbogado()) return 'Elige el abogado dueño del asunto en el chip de abajo.';
+    if (a.documentos === 'uno' && sel.length === 0) return 'Adjunta el documento con el clip.';
+    return sinListos;
+  });
+
+  readonly puedeEnviar = computed(() => {
+    if (this.enviando()) return false;
+    if (this.accion()) return !this.problema() && this.bloqueos().length === 0 && (!this.esAdmision() || !!this.admisionId());
+    return this.texto().trim().length > 0 && !this.ocupado() && !this.faltaAbogado() && !this.problema();
+  });
+
+  constructor() {
+    toObservable(computed(() => ({ caso: this.caso(), tipo: this.tipoEfectivo(), activo: ES_REDACCION(this.intencion()), r: this.ui.refrescoDocumentos(), n: this.documentosAmbito().length }))).pipe(
+      switchMap(({ caso, tipo, activo }) => {
+        this.requisitos.set(null);
+        return activo && caso ? this.agente.requisitos(caso, tipo).pipe(catchError(() => EMPTY)) : EMPTY;
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((r) => this.requisitos.set(r));
+
+    // «Nuevo asunto»: los documentos se suben a una admisión que se prepara al elegir la acción.
+    effect(() => {
+      if (this.esAdmision() && !this.admisionId() && !(this.esAdmin && !this.abogadoElegido())) untracked(() => this.prepararAdmision());
+    });
+    // Peticiones de otras piezas (sugerencias, botón del asistente, tarjetas).
+    effect(() => {
+      const s = this.ui.solicitud();
+      if (!s) return;
+      untracked(() => {
+        this.intencion.set(s.intencion);
+        if (s.tipoEscrito) this.tipoEscrito.set(s.tipoEscrito);
+        if (s.texto !== undefined) this.texto.set(s.texto.slice(0, MAX_TEXTO));
+        this.ui.solicitud.set(null);
+        this.enfocar();
+      });
+    });
+    // Al pulsar «Nueva» (id vuelve a null) se olvida la conversación creada aquí para no reutilizarla.
+    effect(() => {
+      const id = this.conversacionId();
+      untracked(() => {
+        if (!id && this.tuvoConversacion) this.creadaAqui = null;
+        this.tuvoConversacion = !!id;
+      });
+    });
+    this.destroyRef.onDestroy(() => this.descartarAdmisionVacia());
+  }
 
   /** Pone el foco en la caja de texto con un resaltado breve. */
   enfocar(): void {
-    this.caja()?.nativeElement.focus();
+    setTimeout(() => this.caja()?.nativeElement.focus());
     this.resaltado.set(true);
     setTimeout(() => this.resaltado.set(false), 1500);
-  }
-
-  constructor() {
-    toObservable(this.caso).pipe(
-      tap(() => {
-        this.adjuntos.set(new Set());
-        this.documentos.set([]);
-      }),
-      switchMap((caso) => (caso ? this.documentosService.listar(caso).pipe(catchError(() => of([] as DocumentoResumen[]))) : of([] as DocumentoResumen[]))),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe((d) => this.documentos.set(d));
-  }
-
-  alternar(id: string): void {
-    this.adjuntos.update((s) => {
-      const copia = new Set(s);
-      if (!copia.delete(id) && copia.size < MAX_DOCS) copia.add(id);
-      return copia;
-    });
   }
 
   cambioTexto(valor: string): void {
@@ -91,34 +166,10 @@ export class ChatEntradaComponent {
   }
 
   alTeclear(evento: KeyboardEvent): void {
-    if (evento.key === 'Enter' && (evento.ctrlKey || evento.metaKey)) {
+    if (evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing) {
       evento.preventDefault();
       this.enviar();
     }
-  }
-
-  enviar(huella?: string): void {
-    if (!this.puedeEnviar()) return;
-    this.enviando.set(true);
-    this.error.set(null);
-    const documentoIds = [...this.adjuntos()];
-    this.asegurarConversacion().pipe(
-      switchMap((id) => this.agente.enviarMensaje(id, {
-        texto: this.texto().trim(),
-        ...(huella ? { huella } : {}),
-        ...(documentoIds.length > 0 ? { documentoIds } : {})
-      })),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: () => {
-        this.enviando.set(false);
-        this.texto.set('');
-        this.confirmacion.set(null);
-        this.creadaAqui = null;
-        this.enviado.emit();
-      },
-      error: (err: HttpErrorResponse) => this.alFallar(err)
-    });
   }
 
   confirmar(): void {
@@ -126,27 +177,121 @@ export class ChatEntradaComponent {
     if (c) this.enviar(c.huella);
   }
 
+  enviar(huella?: string): void {
+    if (!this.puedeEnviar()) return;
+    this.enviando.set(true);
+    this.error.set(null);
+    const a = this.accion();
+    const ctx: Contexto = { caso: this.caso(), admision: this.admisionId(), documentoIds: this.listos().map((d) => d.id), tipo: this.tipoEfectivo(), texto: this.texto().trim() };
+    this.asegurarConversacion().pipe(
+      switchMap((id) => (a ? this.lanzar(id, a, ctx, huella) : this.enviarChat(id, ctx, huella))),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (r) => {
+        this.enviando.set(false);
+        if (r === 'hecho') this.terminar();
+      },
+      error: (err: unknown) => this.alFallar(err, a)
+    });
+  }
+
+  private enviarChat(id: string, ctx: Contexto, huella?: string): Observable<Resultado> {
+    return this.agente.enviarMensaje(id, {
+      texto: ctx.texto,
+      ...(huella ? { huella } : {}),
+      ...(ctx.documentoIds.length > 0 ? { documentoIds: ctx.documentoIds } : {})
+    }).pipe(map((): Resultado => 'hecho'));
+  }
+
+  private lanzar(id: string, a: AccionRapida, ctx: Contexto, huella?: string): Observable<Resultado> {
+    const hecho = map((): Resultado => 'hecho');
+    switch (a.clave) {
+      case 'analizar': return this.acciones.analizar(id, ctx.caso, ctx.documentoIds[0]).pipe(hecho);
+      case 'revisar': return this.acciones.revisar(id, ctx.caso, ctx.documentoIds[0]).pipe(hecho);
+      case 'nuevo_asunto':
+        return this.acciones.nuevoAsunto(id, ctx.admision, ctx.documentoIds).pipe(map((): Resultado => {
+          this.admisionUsada = true;
+          return 'hecho';
+        }));
+      default: return this.redactar(id, ctx, huella);
+    }
+  }
+
+  /** Las indicaciones se anonimizan primero; si cambian, se muestran al abogado y se confirman con la huella. */
+  private redactar(id: string, ctx: Contexto, huella?: string): Observable<Resultado> {
+    const base: NuevoFlujo = { tipoEscrito: ctx.tipo, documentoIds: ctx.documentoIds };
+    const crear = (h?: string): Observable<Resultado> =>
+      this.acciones.redactar(id, ctx.caso, ctx.texto && h ? { ...base, instrucciones: ctx.texto, instruccionesHuella: h } : base).pipe(map((): Resultado => 'hecho'));
+    if (!ctx.texto) return crear();
+    if (huella) return crear(huella);
+    return this.acciones.previsualizar(ctx.caso, ctx.texto).pipe(switchMap((p) => {
+      if (p.riesgos.length > 0) return throwError(() => new Error('riesgo_instrucciones'));
+      if (p.textoAnonimo.trim() === ctx.texto) return crear(p.huella);
+      this.confirmacion.set({ codigo: 'confirmar_anonimizacion', textoAnonimo: p.textoAnonimo, riesgos: p.riesgos, huella: p.huella });
+      return of<Resultado>('confirmar');
+    }));
+  }
+
+  private terminar(): void {
+    this.texto.set('');
+    this.confirmacion.set(null);
+    this.intencion.set(null);
+    this.adjuntos()?.limpiar();
+    if (this.admisionUsada) {
+      this.admisionId.set('');
+      this.admisionUsada = false;
+    }
+    this.creadaAqui = null;
+    this.enviado.emit();
+  }
+
   private asegurarConversacion(): Observable<string> {
     const existente = this.conversacionId() ?? this.creadaAqui;
     if (existente) return of(existente);
-    const casoId = this.casoElegido();
+    const casoId = this.caso();
     return this.agente.crearConversacion(casoId ? { casoId } : this.esAdmin ? { abogadoId: this.abogadoElegido() } : {}).pipe(
-      switchMap((c) => {
+      map((c) => {
         this.creadaAqui = c.id;
         this.conversacionCreada.emit(c.id);
-        return of(c.id);
+        return c.id;
       })
     );
   }
 
-  private alFallar(err: HttpErrorResponse): void {
+  private prepararAdmision(): void {
+    if (this.creandoAdmision) return;
+    this.creandoAdmision = true;
+    this.admisiones.crear(this.esAdmin ? this.abogadoElegido() : undefined).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (a) => {
+        this.creandoAdmision = false;
+        this.admisionId.set(a.id);
+      },
+      error: () => {
+        this.creandoAdmision = false;
+        this.intencion.set(null);
+        this.error.set('No se pudo preparar el asunto nuevo. Inténtalo de nuevo.');
+      }
+    });
+  }
+
+  /** Una admisión sin documentos no sirve de nada: se borra al salir de la pantalla. */
+  private descartarAdmisionVacia(): void {
+    const id = this.admisionId();
+    if (id && !this.admisionUsada && this.documentosAmbito().length === 0) this.admisiones.descartar(id).subscribe({ error: () => undefined });
+  }
+
+  private alFallar(err: unknown, a: AccionRapida | null): void {
     this.enviando.set(false);
-    const cuerpo = err.error as Partial<ConfirmarAnonimizacion> & { codigo?: string } | null;
+    if (!(err instanceof HttpErrorResponse)) {
+      this.error.set(err instanceof Error && err.message === 'riesgo_instrucciones' ? MSG_RIESGO : 'No se pudo completar la acción. Inténtalo de nuevo.');
+      return;
+    }
+    const cuerpo = err.error as Partial<ConfirmarAnonimizacion> | null;
     if (err.status === 409 && cuerpo?.codigo === 'confirmar_anonimizacion' && cuerpo.textoAnonimo && cuerpo.huella) {
       this.confirmacion.set({ codigo: 'confirmar_anonimizacion', textoAnonimo: cuerpo.textoAnonimo, riesgos: cuerpo.riesgos ?? [], huella: cuerpo.huella });
       return;
     }
     this.confirmacion.set(null);
-    this.error.set(mensajeErrorChat(err));
+    this.error.set(!a ? mensajeErrorChat(err) : a.clave === 'revisar' ? mensajeErrorRevision(err) : mensajeErrorAccion(err));
   }
 }

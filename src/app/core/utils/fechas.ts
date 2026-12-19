@@ -52,3 +52,15 @@ export function fechaHoraLegible(valor: string | null): string {
   const fecha = new Date(valor);
   return Number.isNaN(fecha.getTime()) ? '' : fecha.toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 }
+
+/** «hoy», «ayer», «hace 3 días»… hasta 30 días; más allá, la fecha corta. `null` es «sin actividad». */
+export function fechaRelativa(valor: string | null | undefined, ahora: Date = new Date()): string {
+  if (!valor) return 'Sin actividad';
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return 'Sin actividad';
+  const dias = Math.floor((parsearFecha(aFechaIso(ahora)).getTime() - parsearFecha(aFechaIso(fecha)).getTime()) / 86_400_000);
+  if (dias <= 0) return 'Hoy';
+  if (dias === 1) return 'Ayer';
+  if (dias <= 30) return `Hace ${dias} días`;
+  return fecha.toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' });
+}

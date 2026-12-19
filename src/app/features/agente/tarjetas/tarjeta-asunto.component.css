@@ -1,0 +1,6 @@
+.tas-seccion { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.tas-seccion + .tas-seccion { padding-top: var(--spacing-sm); border-top: 1px solid var(--color-borde); }
+.tas-titulo { margin: 0; font-size: var(--font-size-sm); font-weight: 600; color: var(--color-texto-secundario); text-transform: uppercase; letter-spacing: 0.04em; }
+.tas-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--spacing-sm); }
+.tas-ancha { grid-column: 1 / -1; }
+.tas-nota { margin: 0; font-size: var(--font-size-sm); color: var(--color-texto-secundario); }
