@@ -1,6 +1,6 @@
 import { TipoEscrito } from '../../core/models/redaccion.model';
 
-export type Intencion = 'analizar' | 'redactar' | 'preguntar' | 'revisar' | 'dictamen' | 'informe_cliente' | 'estrategia' | 'nuevo_asunto';
+export type Intencion = 'analizar' | 'redactar' | 'preguntar' | 'revisar' | 'dictamen' | 'informe_cliente' | 'estrategia';
 
 /** Cuántos documentos hacen falta: `uno` exacto (el primero que se elija), `opcional` o `ninguno`. */
 export type DocumentosNecesarios = 'uno' | 'opcional' | 'ninguno';
@@ -26,8 +26,8 @@ export interface AccionRapida {
 const TODAS_LAS_ACCIONES: ReadonlyArray<AccionRapida> = [
   {
     clave: 'analizar', etiqueta: 'Analizar documento', icono: 'file-search', boton: 'Analizar',
-    ayuda: 'Adjunta (clip) el documento que recibiste y pulsa Analizar. Busco plazos, errores y cómo responder.',
-    necesitaCaso: true, documentos: 'uno', usaTexto: false, placeholder: 'No hace falta escribir nada: adjunta el documento y pulsa Analizar.'
+    ayuda: 'Adjunta (clip) el documento que recibiste y pulsa Analizar. Busco plazos, errores y normas aplicables. Sin caso, después te propongo guardar el cliente, el caso o una cita, uno por uno.',
+    necesitaCaso: false, documentos: 'uno', usaTexto: false, placeholder: 'No hace falta escribir nada: adjunta el documento y pulsa Analizar.'
   },
   {
     clave: 'redactar', etiqueta: 'Redactar escrito', icono: 'pen-line', boton: 'Redactar',
@@ -53,11 +53,6 @@ const TODAS_LAS_ACCIONES: ReadonlyArray<AccionRapida> = [
     clave: 'estrategia', etiqueta: 'Estrategia probatoria', icono: 'clipboard-list', boton: 'Preparar estrategia', tipoEscrito: 'estrategia_probatoria',
     ayuda: 'Qué probar, con qué medios, riesgos y lista de comprobación. Adjunta los documentos del caso que ya tengas.',
     necesitaCaso: true, documentos: 'opcional', usaTexto: true, placeholder: 'Indicaciones para la estrategia (opcional).'
-  },
-  {
-    clave: 'nuevo_asunto', etiqueta: 'Nuevo asunto', icono: 'file-plus', boton: 'Analizar',
-    ayuda: 'Adjunta la demanda o el documento del asunto. Preparo cliente, caso y cita para que los confirmes con un clic.',
-    necesitaCaso: false, documentos: 'uno', usaTexto: false, placeholder: 'No hace falta escribir nada: adjunta el documento y pulsa Analizar.'
   },
   {
     clave: 'preguntar', etiqueta: 'Preguntar', icono: 'message-square', boton: 'Preguntar',

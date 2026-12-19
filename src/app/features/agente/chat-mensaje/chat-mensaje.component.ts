@@ -10,7 +10,7 @@ const ETIQUETA_ACCION: Record<TipoAccionSugerida, string> = {
   ninguna: '',
   analizar_documento: 'Analizar un documento',
   redactar: 'Preparar este escrito',
-  admision: 'Crear asunto desde un documento',
+  admision: 'Analizar un documento sin caso',
   revision_critica: 'Pedir revisión crítica',
   dictamen: 'Preparar dictamen',
   informe_cliente: 'Preparar informe para el cliente',
@@ -87,7 +87,10 @@ export class ChatMensajeComponent {
   elegir(a: AccionSugerida): void {
     switch (a.tipo) {
       case 'analizar_documento': this.ui.pedir({ intencion: 'analizar' }); break;
-      case 'admision': this.ui.pedir({ intencion: 'nuevo_asunto' }); break;
+      case 'admision':
+        if (this.ui.admisionPendiente()) this.ui.enfocarAdmision.update((n) => n + 1);
+        else this.ui.pedir({ intencion: 'analizar' });
+        break;
       case 'redactar': this.ui.pedir({ intencion: 'redactar', tipoEscrito: a.tipoEscrito ?? 'memorial', texto: a.puntosClave.join('\n') }); break;
       case 'revision_critica': this.ui.pedir({ intencion: 'revisar' }); break;
       case 'dictamen': this.ui.pedir({ intencion: 'dictamen', texto: a.puntosClave.join('\n') }); break;

@@ -24,7 +24,7 @@
     <div class="ce-barra">
       <app-chat-adjuntos class="ce-adjuntos" [ambito]="ambito()" [habilitado]="!!ambito()" [motivo]="motivoAdjuntar()" [max]="maxAdjuntos()" [esAdmision]="esAdmision()"
         (seleccionCambio)="seleccion.set($event)" (documentosCambio)="documentosAmbito.set($event)" />
-      <app-chat-contexto [conversacionId]="conversacionId()" [casoFijo]="casoDeConversacion()" [ocultarCaso]="esAdmision()" [resaltar]="!!accion()?.necesitaCaso"
+      <app-chat-contexto [conversacionId]="conversacionId()" [casoFijo]="casoDeConversacion()" [resaltar]="!!accion()?.necesitaCaso"
         [(casoId)]="casoElegido" [(abogadoId)]="abogadoElegido" />
       <button type="submit" class="btn btn-primary ce-enviar" [disabled]="!puedeEnviar()" [attr.aria-label]="accion()?.boton ?? 'Enviar mensaje'">
         <i-lucide [name]="accion() ? 'sparkles' : 'send'" [size]="16"></i-lucide><span>{{ enviando() ? 'Enviando…' : accion()?.boton ?? 'Enviar' }}</span>

@@ -12,3 +12,5 @@
 .ah-cita-verificada { color: var(--color-exito); }
 .ah-cita-no_verificada { color: var(--color-peligro); font-weight: 700; }
 .ah-cita-derogada { color: var(--color-advertencia); font-weight: 600; }
+.ah-cita { flex-wrap: wrap; }
+.ah-explicacion { flex-basis: 100%; margin: 0; padding-left: 1.5rem; font-size: var(--font-size-sm); font-weight: 400; color: var(--color-texto-secundario); }

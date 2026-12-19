@@ -4,7 +4,7 @@ import { TipoEscrito } from '../../core/models/redaccion.model';
 import { Intencion } from './acciones-rapidas';
 
 export type VistaModal =
-  | { tipo: 'analisis'; casoId: string; documentoId: string; analisisId: string }
+  | { tipo: 'analisis'; casoId: string; documentoId: string; analisisId: string; esAdmision?: boolean }
   | { tipo: 'borrador'; casoId: string; borradorId: string }
   | { tipo: 'revision'; revision: RevisionVista }
   | { tipo: 'anonimizacion'; casoId: string; documentoId: string; volver?: 'admision' };
@@ -26,6 +26,10 @@ export class AgenteUiService {
   readonly solicitud = signal<SolicitudComposer | null>(null);
   /** Sube cada vez que se cierra una revisión de anonimización: los documentos deben recargarse. */
   readonly refrescoDocumentos = signal(0);
+  /** Admisión cuya tarjeta de pasos espera al abogado (null si no hay ninguna). */
+  readonly admisionPendiente = signal<string | null>(null);
+  /** Sube cada vez que se pide enfocar la tarjeta de pasos de la admisión pendiente. */
+  readonly enfocarAdmision = signal(0);
 
   abrir(vista: VistaModal): void {
     this.pila.update((p) => [...p, vista]);
@@ -44,5 +48,7 @@ export class AgenteUiService {
   reiniciar(): void {
     this.pila.set([]);
     this.solicitud.set(null);
+    this.admisionPendiente.set(null);
+    this.enfocarAdmision.set(0);
   }
 }

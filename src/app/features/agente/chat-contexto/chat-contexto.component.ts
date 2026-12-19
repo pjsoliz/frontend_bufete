@@ -20,12 +20,12 @@ import { Caso, CasosService } from '../../../core/services/casos.service';
       <span class="chip chip-activo" [title]="casoFijo() ? 'El caso no se cambia en una conversación creada' : 'Consulta general'">
         <i-lucide name="briefcase" [size]="14"></i-lucide><span>{{ etiquetaFija() }}</span>
       </span>
-    } @else if (!ocultarCaso()) {
+    } @else {
       <label class="chip chip-select" [class.chip-activo]="!!casoId()" [class.chip-aviso]="resaltar() && !casoId()">
         <i-lucide name="briefcase" [size]="14"></i-lucide>
         <span class="ag-oculto">Caso de la conversación</span>
         <select [ngModel]="casoId()" (ngModelChange)="casoId.set($event)" [disabled]="cargando()" aria-label="Caso de la conversación">
-          <option value="">Sin caso (consulta general)</option>
+          <option value="">Sin caso</option>
           @for (c of casos(); track c.id) { <option [value]="c.id">{{ c.codigoCaso }} · {{ c.titulo }}</option> }
         </select>
       </label>
@@ -51,8 +51,6 @@ export class ChatContextoComponent {
   /** Conversación ya creada: el contexto queda fijo. */
   readonly conversacionId = input<string | null>(null);
   readonly casoFijo = input<string | null>(null);
-  /** En «Nuevo asunto» no hay caso todavía. */
-  readonly ocultarCaso = input(false);
   /** Resalta el chip de caso cuando la acción elegida lo necesita. */
   readonly resaltar = input(false);
   readonly casoId = model('');
@@ -63,7 +61,7 @@ export class ChatContextoComponent {
   readonly cargando = signal(true);
   readonly error = signal(false);
   readonly bloqueado = computed(() => !!this.conversacionId());
-  readonly pideAbogado = computed(() => this.esAdmin && !this.bloqueado() && (!this.casoId() || this.ocultarCaso()));
+  readonly pideAbogado = computed(() => this.esAdmin && !this.bloqueado() && !this.casoId());
   readonly etiquetaFija = computed(() => {
     const id = this.casoFijo();
     const caso = id ? this.casos().find((c) => c.id === id) : null;

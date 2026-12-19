@@ -40,6 +40,8 @@ export class AnalisisDocumentoComponent {
   readonly analisisId = input<string | undefined>(undefined);
   /** En el panel lateral no se navega: «volver» y «ver borrador» se emiten. */
   readonly enPanel = input(false);
+  /** Documento de una admisión (sin caso): no hay respuesta propuesta que mostrar. */
+  readonly esAdmision = input(false);
   readonly cerrar = output<void>();
   readonly abrirBorrador = output<string>();
   private readonly elegido = signal<string | null>(null);
@@ -73,7 +75,7 @@ export class AnalisisDocumentoComponent {
   readonly hayRespuesta = computed(() => {
     const a = this.analisis();
     const t = a?.resultado?.respuestaSugerida.tipoEscrito;
-    return !!a && ((!!t && t !== 'ninguna') || mensajeRespuestaCodigo(a.respuestaCodigo) !== null || !!a.borradorId);
+    return !this.esAdmision() && !!a && ((!!t && t !== 'ninguna') || mensajeRespuestaCodigo(a.respuestaCodigo) !== null || !!a.borradorId);
   });
 
   constructor() {

@@ -65,7 +65,7 @@ export interface PropuestaCita {
   tipoCasoId: string | null;
 }
 
-export type MotivoDuplicado = 'telefono' | 'correo' | 'nombre';
+export type MotivoDuplicado = 'ci' | 'telefono' | 'correo' | 'nombre';
 
 export interface DuplicadoCliente {
   id: string;
@@ -73,6 +73,22 @@ export interface DuplicadoCliente {
   telefono: string | null;
   email: string | null;
   motivo: MotivoDuplicado;
+}
+
+/** Caso activo del cliente coincidente (se puede agregar el documento a él). */
+export interface CasoCandidato {
+  id: string;
+  codigoCaso: string;
+  titulo: string;
+  estado: string;
+  prioridad: string;
+  tipoCaso: string | null;
+  createdAt: string;
+}
+
+export interface CandidatosAdmision {
+  cliente: DuplicadoCliente | null;
+  casos: CasoCandidato[];
 }
 
 export interface PropuestaCliente {
@@ -105,13 +121,17 @@ export interface PropuestaAdmision {
   confianza: { tipoProceso: number; partes: number; hechos: number };
   advertencias: string[];
   duplicados: DuplicadoCliente[];
+  /** Cliente que más coincide y sus casos activos. */
+  candidatos: CandidatosAdmision;
   /** Fase 9: cita de primera atención sugerida (siempre presente). */
   cita: PropuestaCita;
 }
 
-export type ClienteConfirmar =
-  | { id: string }
-  | { nuevo: { nombreCompleto: string; telefono?: string; email?: string } };
+export interface ClienteNuevoDatos {
+  nombreCompleto: string;
+  telefono?: string;
+  email?: string;
+}
 
 export interface CasoConfirmar {
   titulo: string;
@@ -123,11 +143,6 @@ export interface CasoConfirmar {
   nurej?: string;
 }
 
-export interface ConfirmarAdmision {
-  cliente: ClienteConfirmar;
-  caso: CasoConfirmar;
-}
-
 export interface CitaConfirmar {
   fecha: string;
   hora: string;
@@ -135,23 +150,27 @@ export interface CitaConfirmar {
   oficinaId?: string;
   descripcion?: string;
   urgencia?: string;
+  /** Solo se exigen cuando el caso se omite. */
+  areaDerechoId?: string;
+  tipoCasoId?: string;
 }
 
-/** Cuerpo de POST /admisiones/:id/confirmar-todo (Fase 9). */
-export interface ConfirmarTodo {
-  cliente: ClienteConfirmar;
-  clientesAdicionales?: ClienteConfirmar[];
-  caso: CasoConfirmar;
-  cita?: CitaConfirmar;
+export type PasoCliente = { modo: 'existente'; clienteId: string } | { modo: 'nuevo'; datos: ClienteNuevoDatos };
+export type PasoCaso = { modo: 'existente'; casoId: string } | { modo: 'nuevo'; datos: CasoConfirmar } | { modo: 'omitir' };
+
+/** Cuerpo de POST /admisiones/:id/confirmar-pasos. */
+export interface ConfirmarPasos {
+  cliente: PasoCliente;
+  caso?: PasoCaso;
+  cita?: { datos: CitaConfirmar } | null;
 }
 
-export interface ConfirmarTodoRespuesta {
-  caso: { id: string };
-  clientes: { id: string; nombreCompleto: string; nuevo: boolean; principal: boolean }[];
+export interface ConfirmarPasosRespuesta {
+  /** `confirmada`: caso nuevo o documentos pasados a un caso existente; `cerrada`: solo cliente (sin caso). */
+  admision: 'confirmada' | 'cerrada';
+  cliente: { id: string; nombreCompleto: string; nuevo: boolean };
+  caso: { id: string; codigoCaso: string; titulo: string; estado: string; nuevo: boolean } | null;
   cita: { id: string; fecha: string; hora: string } | null;
-}
-
-/** El caso creado al confirmar; solo se necesita el id. */
-export interface CasoConfirmado {
-  id: string;
+  documentosMovidos: number;
+  documentosDescartados: number;
 }

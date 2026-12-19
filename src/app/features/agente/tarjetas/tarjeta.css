@@ -10,3 +10,4 @@
 .ta-acciones { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
 .ta-estado { display: flex; align-items: center; gap: var(--spacing-sm); color: var(--color-texto-secundario); font-size: var(--font-size-sm); }
 .ta-vacia { margin: 0; display: inline-flex; align-items: center; gap: var(--spacing-xs); font-size: var(--font-size-sm); color: var(--color-texto-secundario); }
+.ta-plazos .ta-explicacion { flex-basis: 100%; color: var(--color-texto-secundario); }

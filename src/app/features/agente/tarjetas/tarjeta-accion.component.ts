@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { ReferenciaMensaje, TipoVinculo } from '../../../core/models/agente.model';
 import { TarjetaAnalisisComponent } from './tarjeta-analisis.component';
-import { TarjetaAsuntoComponent } from './tarjeta-asunto.component';
+import { TarjetaAdmisionComponent } from './tarjeta-admision.component';
 import { TarjetaBorradorComponent } from './tarjeta-borrador.component';
 import { TarjetaRevisionComponent } from './tarjeta-revision.component';
 
@@ -10,7 +10,7 @@ const ETIQUETA: Record<TipoVinculo, string> = {
   analisis: 'Análisis de un documento',
   flujo: 'Borrador',
   borrador: 'Borrador',
-  admision: 'Asunto nuevo',
+  admision: 'Documento sin caso',
   revision: 'Revisión crítica'
 };
 
@@ -18,7 +18,7 @@ const ETIQUETA: Record<TipoVinculo, string> = {
 @Component({
   standalone: true,
   selector: 'app-tarjeta-accion',
-  imports: [LucideAngularModule, TarjetaAnalisisComponent, TarjetaAsuntoComponent, TarjetaBorradorComponent, TarjetaRevisionComponent],
+  imports: [LucideAngularModule, TarjetaAnalisisComponent, TarjetaAdmisionComponent, TarjetaBorradorComponent, TarjetaRevisionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './tarjeta.css',
   template: `
@@ -32,7 +32,7 @@ const ETIQUETA: Record<TipoVinculo, string> = {
         @case ('analisis') { <app-tarjeta-analisis [casoId]="casoId() ?? ''" [analisisId]="r.id" /> }
         @case ('flujo') { <app-tarjeta-borrador [casoId]="casoId() ?? ''" [flujoId]="r.id" /> }
         @case ('borrador') { <app-tarjeta-borrador [casoId]="casoId() ?? ''" [borradorId]="r.id" /> }
-        @case ('admision') { <app-tarjeta-asunto [admisionId]="r.id" /> }
+        @case ('admision') { <app-tarjeta-admision [admisionId]="r.id" [estado]="r.estado" /> }
         @case ('revision') { <app-tarjeta-revision [casoId]="casoId() ?? ''" [revisionId]="r.id" /> }
       }
     }

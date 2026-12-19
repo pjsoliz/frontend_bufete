@@ -83,19 +83,18 @@ export class ChatEntradaComponent {
   private admisionUsada = false;
 
   readonly accion = computed<AccionRapida | null>(() => accionDe(this.intencion()));
-  readonly esAdmision = computed(() => this.intencion() === 'nuevo_asunto');
+  /** Caso al que apunta la caja: el de la conversación abierta o el que se elige en el chip. */
+  readonly caso = computed(() => (this.conversacionId() ? this.casoDeConversacion() ?? '' : this.casoElegido()));
+  /** Analizar sin caso: el documento va a una admisión y, tras el análisis, se decide qué guardar. */
+  readonly esAdmision = computed(() => this.intencion() === 'analizar' && !this.caso());
   readonly esPregunta = computed(() => this.intencion() === 'preguntar');
   readonly tipoEfectivo = computed<TipoEscrito>(() => this.accion()?.tipoEscrito ?? this.tipoEscrito() ?? 'memorial');
-  readonly caso = computed(() => (this.conversacionId() ? this.casoDeConversacion() ?? '' : this.esAdmision() ? '' : this.casoElegido()));
   readonly ambito = computed(() => (this.esAdmision() ? this.admisionId() : this.caso()));
   readonly listos = computed(() => this.seleccion().filter((d) => d.estadoAnonimizacion === 'revisado'));
   readonly maxAdjuntos = computed(() => (this.accion()?.documentos === 'uno' ? 1 : 3));
   readonly bloqueos = computed(() => (this.requisitos()?.faltantes ?? []).filter((f) => f.gravedad === 'bloquea').map((f) => f.mensaje));
   readonly avisos = computed(() => (this.requisitos()?.faltantes ?? []).filter((f) => f.gravedad === 'aviso').map((f) => f.mensaje));
-  readonly motivoAdjuntar = computed(() => {
-    if (this.esAdmision()) return 'Preparando el asunto…';
-    return this.conversacionId() ? 'Esta conversación es una consulta general. Empieza una nueva y elige un caso.' : 'Elige un caso para adjuntar documentos.';
-  });
+  readonly motivoAdjuntar = computed(() => (this.esAdmision() ? 'Preparando el documento…' : 'Elige un caso, o usa «Analizar documento» para adjuntar uno sin caso.'));
   readonly faltaAbogado = computed(() => !this.conversacionId() && this.esAdmin && !this.caso() && !this.abogadoElegido());
 
   /** Lo siguiente que debe hacer el abogado antes de enviar; null si ya puede. */
@@ -108,7 +107,7 @@ export class ChatEntradaComponent {
     if (a.necesitaCaso && !this.caso()) {
       return this.conversacionId() ? 'Esta conversación es una consulta general: empieza una nueva y elige un caso.' : 'Elige un caso en el chip de abajo.';
     }
-    if (this.esAdmision() && this.faltaAbogado()) return 'Elige el abogado dueño del asunto en el chip de abajo.';
+    if (this.esAdmision() && this.faltaAbogado()) return 'Elige el abogado dueño del documento en el chip de abajo.';
     if (a.documentos === 'uno' && sel.length === 0) return 'Adjunta el documento con el clip.';
     return sinListos;
   });
@@ -128,9 +127,11 @@ export class ChatEntradaComponent {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe((r) => this.requisitos.set(r));
 
-    // «Nuevo asunto»: los documentos se suben a una admisión que se prepara al elegir la acción.
+    // Analizar sin caso: los documentos se suben a una admisión que se prepara al elegir la acción.
+    // Si el abogado cambia de idea (elige un caso u otra acción), la admisión sin usar se descarta.
     effect(() => {
       if (this.esAdmision() && !this.admisionId() && !(this.esAdmin && !this.abogadoElegido())) untracked(() => this.prepararAdmision());
+      else if (!this.esAdmision() && this.admisionId()) untracked(() => this.descartarAdmision(false));
     });
     // Peticiones de otras piezas (sugerencias, botón del asistente, tarjetas).
     effect(() => {
@@ -152,7 +153,7 @@ export class ChatEntradaComponent {
         this.tuvoConversacion = !!id;
       });
     });
-    this.destroyRef.onDestroy(() => this.descartarAdmisionVacia());
+    this.destroyRef.onDestroy(() => this.descartarAdmision(true));
   }
 
   /** Pone el foco en la caja de texto con un resaltado breve. */
@@ -198,23 +199,22 @@ export class ChatEntradaComponent {
   }
 
   private enviarChat(id: string, ctx: Contexto, huella?: string): Observable<Resultado> {
-    return this.agente.enviarMensaje(id, {
-      texto: ctx.texto,
-      ...(huella ? { huella } : {}),
-      ...(ctx.documentoIds.length > 0 ? { documentoIds: ctx.documentoIds } : {})
-    }).pipe(map((): Resultado => 'hecho'));
+    const documentoIds = ctx.documentoIds.length > 0 ? { documentoIds: ctx.documentoIds } : {};
+    return this.agente.enviarMensaje(id, { texto: ctx.texto, ...(huella ? { huella } : {}), ...documentoIds }).pipe(map((): Resultado => 'hecho'));
   }
 
   private lanzar(id: string, a: AccionRapida, ctx: Contexto, huella?: string): Observable<Resultado> {
     const hecho = map((): Resultado => 'hecho');
     switch (a.clave) {
-      case 'analizar': return this.acciones.analizar(id, ctx.caso, ctx.documentoIds[0]).pipe(hecho);
-      case 'revisar': return this.acciones.revisar(id, ctx.caso, ctx.documentoIds[0]).pipe(hecho);
-      case 'nuevo_asunto':
-        return this.acciones.nuevoAsunto(id, ctx.admision, ctx.documentoIds).pipe(map((): Resultado => {
-          this.admisionUsada = true;
+      case 'analizar': {
+        const sinCaso = this.esAdmision();
+        const lanzada = sinCaso ? this.acciones.analizarSinCaso(id, ctx.admision, ctx.documentoIds[0]) : this.acciones.analizar(id, ctx.caso, ctx.documentoIds[0]);
+        return lanzada.pipe(map((): Resultado => {
+          this.admisionUsada = sinCaso;
           return 'hecho';
         }));
+      }
+      case 'revisar': return this.acciones.revisar(id, ctx.caso, ctx.documentoIds[0]).pipe(hecho);
       default: return this.redactar(id, ctx, huella);
     }
   }
@@ -239,10 +239,7 @@ export class ChatEntradaComponent {
     this.confirmacion.set(null);
     this.intencion.set(null);
     this.adjuntos()?.limpiar();
-    if (this.admisionUsada) {
-      this.admisionId.set('');
-      this.admisionUsada = false;
-    }
+    if (this.admisionUsada) { this.admisionId.set(''); this.admisionUsada = false; }
     this.creadaAqui = null;
     this.enviado.emit();
   }
@@ -271,15 +268,17 @@ export class ChatEntradaComponent {
       error: () => {
         this.creandoAdmision = false;
         this.intencion.set(null);
-        this.error.set('No se pudo preparar el asunto nuevo. Inténtalo de nuevo.');
+        this.error.set('No se pudo preparar el documento sin caso. Inténtalo de nuevo.');
       }
     });
   }
 
-  /** Una admisión sin documentos no sirve de nada: se borra al salir de la pantalla. */
-  private descartarAdmisionVacia(): void {
+  /** Elimina la admisión sin usar: al salir (solo si está vacía) o cuando el abogado deja de analizar sin caso. */
+  private descartarAdmision(soloVacia: boolean): void {
     const id = this.admisionId();
-    if (id && !this.admisionUsada && this.documentosAmbito().length === 0) this.admisiones.descartar(id).subscribe({ error: () => undefined });
+    if (!id || this.admisionUsada || this.enviando() || (soloVacia && this.documentosAmbito().length > 0)) return;
+    this.admisionId.set('');
+    this.admisiones.descartar(id).subscribe({ error: () => undefined });
   }
 
   private alFallar(err: unknown, a: AccionRapida | null): void {

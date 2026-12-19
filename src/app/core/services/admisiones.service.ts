@@ -6,10 +6,8 @@ import {
   AdmisionCreada,
   AdmisionDetalle,
   AdmisionResumen,
-  CasoConfirmado,
-  ConfirmarAdmision,
-  ConfirmarTodo,
-  ConfirmarTodoRespuesta,
+  ConfirmarPasos,
+  ConfirmarPasosRespuesta,
   PropuestaAdmision
 } from '../models/admision.model';
 
@@ -36,13 +34,9 @@ export class AdmisionesService {
     return this.http.get<PropuestaAdmision>(`${this.base}/${id}/propuesta`, { params });
   }
 
-  confirmar(id: string, cuerpo: ConfirmarAdmision): Observable<CasoConfirmado> {
-    return this.http.post<CasoConfirmado>(`${this.base}/${id}/confirmar`, cuerpo);
-  }
-
-  /** Fase 9: crea cliente(s), caso y cita en una sola operación. */
-  confirmarTodo(id: string, cuerpo: ConfirmarTodo): Observable<ConfirmarTodoRespuesta> {
-    return this.http.post<ConfirmarTodoRespuesta>(`${this.base}/${id}/confirmar-todo`, cuerpo);
+  /** Cliente, caso y cita por pasos independientes; consume la admisión. */
+  confirmarPasos(id: string, cuerpo: ConfirmarPasos): Observable<ConfirmarPasosRespuesta> {
+    return this.http.post<ConfirmarPasosRespuesta>(`${this.base}/${id}/confirmar-pasos`, cuerpo);
   }
 
   descartar(id: string): Observable<unknown> {

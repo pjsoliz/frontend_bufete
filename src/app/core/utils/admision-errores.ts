@@ -19,3 +19,15 @@ export function mensajeErrorAdmision(err: HttpErrorResponse): string {
     default: return 'No se pudo completar la operación. Inténtalo de nuevo.';
   }
 }
+
+/** Errores de POST /admisiones/:id/confirmar-pasos y de DELETE /admisiones/:id. */
+export function mensajeErrorPasos(err: HttpErrorResponse): string {
+  switch (err.status) {
+    case 400: return mensajeDelServidor(err) ?? 'Los datos enviados no son válidos.';
+    case 404: return 'Esta admisión ya no existe o no es tuya.';
+    case 409: return (err.error as { codigo?: string } | null)?.codigo === 'cita_no_disponible'
+      ? 'Ese horario ya está ocupado. No se creó nada: elige otra fecha u hora.'
+      : mensajeDelServidor(err) ?? 'No se pudo guardar. Revisa los datos e inténtalo de nuevo.';
+    default: return 'No se pudo completar la operación. Inténtalo de nuevo.';
+  }
+}

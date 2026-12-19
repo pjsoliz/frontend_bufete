@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, switchMap } from 'rxjs';
 import { AgenteService } from '../../core/services/agente.service';
 import { AnalisisService } from '../../core/services/analisis.service';
-import { IaService } from '../../core/services/ia.service';
 import { RedaccionService } from '../../core/services/redaccion.service';
 import { RevisionesService } from '../../core/services/revisiones.service';
 import { MensajeVista } from '../../core/models/agente.model';
@@ -18,7 +17,6 @@ export class ChatAccionesService {
   private analisis = inject(AnalisisService);
   private redaccion = inject(RedaccionService);
   private revisiones = inject(RevisionesService);
-  private ia = inject(IaService);
 
   analizar(conversacionId: string, casoId: string, documentoId: string): Observable<MensajeVista> {
     return this.analisis.crear(casoId, documentoId, false).pipe(
@@ -42,9 +40,12 @@ export class ChatAccionesService {
     );
   }
 
-  /** Nuevo asunto: la tarea `admision` analiza los documentos subidos a la admisión y la tarjeta muestra la propuesta. */
-  nuevoAsunto(conversacionId: string, admisionId: string, documentoIds: string[]): Observable<MensajeVista> {
-    return this.ia.crearTarea(admisionId, 'admision', documentoIds).pipe(
+  /**
+   * Documento sin caso: se analiza con las rutas de análisis usando la admisión como `casoId` (sin respuesta propuesta)
+   * y la conversación guarda el vínculo con la admisión; su tarjeta muestra el análisis y los pasos.
+   */
+  analizarSinCaso(conversacionId: string, admisionId: string, documentoId: string): Observable<MensajeVista> {
+    return this.analisis.crear(admisionId, documentoId, false).pipe(
       switchMap(() => this.agente.vincular(conversacionId, 'admision', admisionId))
     );
   }

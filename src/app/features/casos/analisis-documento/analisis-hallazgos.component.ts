@@ -27,4 +27,9 @@ export class AnalisisHallazgosComponent {
   readonly peticiones = computed(() => this.resultado().peticiones);
   readonly vicios = computed(() => this.resultado().vicios);
   readonly normasSinVerificar = computed(() => this.resultado().normasCitadas);
+
+  /** Explicación breve de por qué aplica una norma (la trae el análisis junto a cada norma citada). */
+  explicacionDe(norma: string, articulo: string): string | null {
+    return this.resultado().normasCitadas.find((n) => n.norma === norma && n.articulo === articulo)?.explicacion ?? null;
+  }
 }

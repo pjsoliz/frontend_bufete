@@ -24,7 +24,7 @@ const TITULO: Record<VistaModal['tipo'], string> = {
       <app-modal [abierto]="true" [titulo]="titulo(v)" tamano="xl" (cerrado)="ui.cerrarUltima()">
         @switch (v.tipo) {
           @case ('analisis') {
-            <app-analisis-documento [casoId]="v.casoId" [documentoId]="v.documentoId" [analisisId]="v.analisisId" [enPanel]="true"
+            <app-analisis-documento [casoId]="v.casoId" [documentoId]="v.documentoId" [analisisId]="v.analisisId" [esAdmision]="v.esAdmision ?? false" [enPanel]="true"
               (cerrar)="ui.cerrarUltima()" (abrirBorrador)="ui.abrir({ tipo: 'borrador', casoId: v.casoId, borradorId: $event })" />
           }
           @case ('borrador') {

@@ -24,7 +24,7 @@ export interface SalidaAnalista {
   resumen: string;
   peticiones: string[];
   plazos: { descripcion: string; plazo: string; fundamento: string | null }[];
-  normasCitadas: { norma: string; articulo: string }[];
+  normasCitadas: { norma: string; articulo: string; explicacion?: string }[];
   vicios: { descripcion: string; gravedad: Gravedad }[];
   perspectivas: {
     abogado: { fortalezas: string[]; debilidades: string[]; estrategia: string[] };
