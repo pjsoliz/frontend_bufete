@@ -32,21 +32,7 @@
     <!-- Métricas Operativas Clave (Apple Tactile Stat Cards) -->
     <section class="estadisticas-grid">
       @for (stat of estadisticas(); track stat.titulo) {
-        <div class="stat-card card-interactive" [attr.data-color]="stat.color">
-          <div class="stat-top">
-            <div class="stat-icon-wrapper">
-              <i-lucide [name]="getIconName(stat.icon)" [size]="24"></i-lucide>
-            </div>
-            <span class="stat-trend badge badge-info">
-              <i-lucide name="trending-up" [size]="12"></i-lucide>
-              <span>En vivo</span>
-            </span>
-          </div>
-          <div class="stat-meta">
-            <div class="stat-value">{{ stat.valor }}</div>
-            <div class="stat-label">{{ stat.titulo }}</div>
-          </div>
-        </div>
+        <app-tarjeta-metrica [icono]="stat.icono" [valor]="stat.valor" [etiqueta]="stat.titulo" [tono]="stat.tono" />
       }
     </section>
 
@@ -70,28 +56,14 @@
             </div>
           </div>
 
-          <div class="chart-container">
-            @if (citasPorMes().length > 0) {
-              <div class="apple-bar-chart">
-                @for (item of citasPorMes(); track item.mes) {
-                  <div class="bar-slot">
-                    <div class="bar-value-bubble">{{ item.citas }}</div>
-                    <div class="bar-track">
-                      <div class="bar-pillar" 
-                           [style.height.%]="(item.citas / maxCitas()) * 100">
-                      </div>
-                    </div>
-                    <div class="bar-caption">{{ item.mes }}</div>
-                  </div>
-                }
-              </div>
-            } @else {
-              <div class="empty-chart">
-                <i-lucide name="info" [size]="24"></i-lucide>
-                <p>No se registran datos para el periodo seleccionado</p>
-              </div>
-            }
-          </div>
+          @if (citasPorMes().length > 0) {
+            <app-grafica tipo="barras" [etiquetas]="etiquetasMes()" [series]="serieMes()" descripcion="Citas por mes" />
+          } @else {
+            <div class="empty-chart">
+              <i-lucide name="info" [size]="24"></i-lucide>
+              <p>No se registran datos para el periodo seleccionado</p>
+            </div>
+          }
         </div>
 
         <!-- Distribución de Citas por Estado -->
@@ -114,15 +86,12 @@
               @for (estado of citasPorEstado(); track estado.tipo) {
                 <div class="estado-row">
                   <div class="estado-info">
-                    <span class="estado-dot" [style.background]="estado.color"></span>
+                    <span class="estado-dot" [attr.data-estado]="estado.clave"></span>
                     <span class="estado-label">{{ estado.tipo }}</span>
                   </div>
                   <div class="estado-meter">
                     <div class="meter-track">
-                      <div class="meter-bar" 
-                           [style.width.%]="getPorcentaje(estado.cantidad)"
-                           [style.background]="estado.color">
-                      </div>
+                      <progress class="meter-bar" max="100" [value]="getPorcentaje(estado.cantidad)" [attr.data-estado]="estado.clave"></progress>
                     </div>
                     <div class="estado-figures">
                       <span class="count">{{ estado.cantidad }}</span>
@@ -184,143 +153,8 @@
       </div>
 
       <!-- Columna Lateral Derecha -->
-      <div class="grid-column right-column">
-
-        <!-- Próximas Citas Judiciales -->
-        <div class="card agenda-card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-title-icon">
-                <i-lucide name="calendar-days" [size]="19"></i-lucide>
-              </div>
-              <div>
-                <h2 class="card-title">Agenda Inmediata</h2>
-                <span class="card-subtitle">Próximos compromisos</span>
-              </div>
-            </div>
-            <button class="btn btn-secondary btn-sm" (click)="navegarA('/citas')">
-              <span>Agenda</span>
-            </button>
-          </div>
-
-          @if (citasProximas().length > 0) {
-            <div class="agenda-items">
-              @for (cita of citasProximas(); track cita.id) {
-                <div class="agenda-item card-interactive" 
-                     (click)="verCita(cita.id)"
-                     [class.is-today]="esHoy(cita.fecha)">
-                  <div class="date-chip">
-                    <span class="day">{{ cita.fecha | date:'dd' }}</span>
-                    <span class="month">{{ cita.fecha | date:'MMM' }}</span>
-                  </div>
-                  <div class="agenda-info">
-                    <div class="title">{{ cita.titulo }}</div>
-                    <div class="client-meta">
-                      <i-lucide name="user-check" [size]="13"></i-lucide>
-                      <span>{{ cita.cliente }}</span>
-                    </div>
-                    <div class="time-meta">
-                      <i-lucide name="clock" [size]="13"></i-lucide>
-                      <span>{{ cita.hora }}</span>
-                      <span class="dot">·</span>
-                      <span class="type-badge">{{ cita.tipo }}</span>
-                    </div>
-                  </div>
-                  <div class="agenda-status">
-                    @if (cita.estado === 'confirmada') {
-                      <span class="badge badge-success">Confirmada</span>
-                    } @else {
-                      <span class="badge badge-warning">Programada</span>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          } @else {
-            <div class="empty-state">
-              <p>No hay citas próximas agendadas</p>
-            </div>
-          }
-
-          <button class="btn btn-primary btn-block mt-base" (click)="nuevaCita()">
-            <i-lucide name="calendar" [size]="16"></i-lucide>
-            <span>Agendar Nueva Cita</span>
-          </button>
-        </div>
-
-        <!-- Acciones Rápidas (Direct Manipulation) -->
-        <div class="card quick-actions-card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <i-lucide name="sparkles" [size]="18"></i-lucide>
-              <h2 class="card-title">Acciones Rápidas</h2>
-            </div>
-          </div>
-          <div class="actions-grid">
-            <button class="action-tile" (click)="navegarA('/usuarios')">
-              <div class="tile-icon-box">
-                <i-lucide name="users" [size]="22"></i-lucide>
-              </div>
-              <span class="tile-label">Usuarios</span>
-            </button>
-
-            <button class="action-tile" (click)="navegarA('/clientes')">
-              <div class="tile-icon-box">
-                <i-lucide name="user-check" [size]="22"></i-lucide>
-              </div>
-              <span class="tile-label">Clientes</span>
-            </button>
-
-            <button class="action-tile" (click)="navegarA('/citas')">
-              <div class="tile-icon-box">
-                <i-lucide name="calendar" [size]="22"></i-lucide>
-              </div>
-              <span class="tile-label">Citas</span>
-            </button>
-
-            <button class="action-tile" (click)="navegarA('/reportes')">
-              <div class="tile-icon-box">
-                <i-lucide name="bar-chart-2" [size]="22"></i-lucide>
-              </div>
-              <span class="tile-label">Analíticas</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Resumen del Equipo Legal -->
-        <div class="card team-summary-card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <i-lucide name="users" [size]="18"></i-lucide>
-              <h2 class="card-title">Personal del Bufete</h2>
-            </div>
-          </div>
-          <div class="team-rows">
-            <div class="team-row">
-              <div class="team-icon-circle">
-                <i-lucide name="scale" [size]="18"></i-lucide>
-              </div>
-              <div class="team-info">
-                <span class="role-name">Cuerpo de Abogados</span>
-                <span class="role-detail">Titulares y asociados</span>
-              </div>
-              <span class="badge badge-primary">{{ totalAbogados() }} activos</span>
-            </div>
-
-            <div class="team-row">
-              <div class="team-icon-circle">
-                <i-lucide name="user-check" [size]="18"></i-lucide>
-              </div>
-              <div class="team-info">
-                <span class="role-name">Administradores</span>
-                <span class="role-detail">Control del sistema</span>
-              </div>
-              <span class="badge badge-neutral">{{ totalAdmins() }} activos</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
+      <app-dashboard-lateral class="grid-column right-column" [citas]="citasProximas()" [totalAbogados]="totalAbogados()" [totalAdmins]="totalAdmins()"
+        (verCita)="verCita($event)" (nuevaCita)="nuevaCita()" (navegar)="navegarA($event)" />
 
     </div>
   }

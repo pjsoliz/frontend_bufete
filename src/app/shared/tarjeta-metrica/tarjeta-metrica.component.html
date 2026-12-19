@@ -1,0 +1,18 @@
+<article class="metrica" [attr.data-tono]="tono()">
+  <div class="metrica-cabecera">
+    <span class="metrica-icono"><i-lucide [name]="icono()" [size]="20"></i-lucide></span>
+    @if (insignia()) {
+      <span class="metrica-insignia">{{ insignia() }}</span>
+    } @else if (variacion() !== null) {
+      <span class="metrica-variacion" [class.baja]="!sube()">
+        <i-lucide [name]="sube() ? 'trending-up' : 'trending-down'" [size]="12"></i-lucide>
+        <span>{{ variacion() }}%</span>
+      </span>
+    }
+  </div>
+  <div class="metrica-valor" [attr.title]="valor()">{{ valor() }}</div>
+  <div class="metrica-etiqueta">{{ etiqueta() }}</div>
+  @if (detalle()) {
+    <div class="metrica-detalle">{{ detalle() }}</div>
+  }
+</article>

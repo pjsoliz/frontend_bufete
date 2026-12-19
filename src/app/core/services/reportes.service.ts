@@ -14,6 +14,31 @@ export interface EstadisticasMes {
   citasPorUrgencia: Array<{ urgencia: string; total: string }>;
 }
 
+export type NivelRecomendacion = 'info' | 'atencion' | 'alerta';
+
+export interface MiDesempeno {
+  abogado: { id: string; nombreCompleto: string };
+  periodo: { desde: string; hasta: string; meses: number };
+  resumen: {
+    casosActivos: number;
+    casosNuevosPeriodo: number;
+    casosCerradosPeriodo: number;
+    citasPeriodo: number;
+    citasAtendidas: number;
+    citasCanceladas: number;
+    tasaAsistencia: number | null;
+    clientesActivos: number;
+    clientesNuevosPeriodo: number;
+    documentosPendientesRevision: number;
+    usoIa: { analisis: number; borradores: number; revisiones: number };
+  };
+  citasPorMes: Array<{ mes: string; total: number; atendidas: number; canceladas: number }>;
+  casosPorEstado: Array<{ estado: string; total: number }>;
+  casosPorTipo: Array<{ tipo: string; total: number }>;
+  proximasCitas: Array<{ id: string; fecha: string; hora: string; cliente: string; tipoCita: string | null; casoCodigo: string | null }>;
+  recomendaciones: Array<{ nivel: NivelRecomendacion; titulo: string; detalle: string; enlace: string | null }>;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -47,6 +72,13 @@ export class ReportesService {
     if (mes) params = params.set('mes', mes.toString());
     if (anio) params = params.set('anio', anio.toString());
     return this.http.get<AreaDerechoReporte[]>(`${this.apiUrl}/areas-mas-solicitadas`, { params });
+  }
+
+  /** Métricas del abogado autenticado; el admin debe indicar `abogadoId`. */
+  getMiDesempeno(meses: number, abogadoId?: string): Observable<MiDesempeno> {
+    let params = new HttpParams().set('meses', meses.toString());
+    if (abogadoId) params = params.set('abogadoId', abogadoId);
+    return this.http.get<MiDesempeno>(`${this.apiUrl}/mi-desempeno`, { params });
   }
 
   getReporteClientes(): Observable<Record<string, unknown>> {

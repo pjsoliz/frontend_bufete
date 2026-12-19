@@ -20,6 +20,8 @@ export const roleGuard: CanActivateFn = (route) => {
     return true;
   }
 
-  router.navigate(['/dashboard']);
-  return false;
+  // Cada rol vuelve a su pantalla de inicio. Un rol desconocido va al login (evita bucles de redirección).
+  if (userRole === 'admin' || userRole === 'administrador') return router.parseUrl('/dashboard');
+  if (userRole === 'abogado') return router.parseUrl('/desempeno');
+  return router.parseUrl('/auth/login');
 };

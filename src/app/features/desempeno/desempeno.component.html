@@ -1,0 +1,193 @@
+<div class="desempeno fade-in">
+  <header class="cabecera-pagina">
+    <div>
+      <div class="cabecera-ceja">
+        <i-lucide name="trending-up" [size]="14"></i-lucide>
+        <span>{{ esAdmin ? 'Desempeño por abogado' : 'Mi práctica jurídica' }}</span>
+      </div>
+      <h1>Mi desempeño</h1>
+      <p>
+        @if (datos(); as d) { {{ d.abogado.nombreCompleto }} · }
+        Casos, citas y uso del asistente en los últimos {{ meses() }} meses.
+      </p>
+    </div>
+    <div class="cabecera-acciones">
+      @if (esAdmin) {
+        <label class="filtro-pildora">
+          <i-lucide name="scale" [size]="15"></i-lucide>
+          <select [ngModel]="abogadoId()" (ngModelChange)="cambiarAbogado($event)" aria-label="Abogado">
+            @for (a of abogados(); track a.id) { <option [value]="a.id">{{ a.nombreCompleto }}</option> }
+          </select>
+        </label>
+      }
+      <label class="filtro-pildora">
+        <i-lucide name="calendar" [size]="15"></i-lucide>
+        <select [ngModel]="meses()" (ngModelChange)="cambiarPeriodo($event)" aria-label="Periodo">
+          @for (p of periodos; track p) { <option [ngValue]="p">Últimos {{ p }} meses</option> }
+        </select>
+      </label>
+      <button type="button" class="btn btn-primary btn-sm" (click)="cargar()" [disabled]="cargando()">
+        <i-lucide name="refresh-cw" [size]="14" [class.giro]="cargando()"></i-lucide>
+        <span>Actualizar</span>
+      </button>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <div class="estado-pagina"><div class="spinner spinner-gold"></div><p>Calculando tus métricas...</p></div>
+  } @else if (error()) {
+    <div class="estado-pagina">
+      <i-lucide name="alert-triangle" [size]="28"></i-lucide>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (datos(); as d) {
+    <section class="rejilla-metricas">
+      <app-tarjeta-metrica icono="briefcase" [valor]="d.resumen.casosActivos" etiqueta="Casos activos"
+        [detalle]="'+' + d.resumen.casosNuevosPeriodo + ' nuevos · ' + d.resumen.casosCerradosPeriodo + ' cerrados'" />
+      <app-tarjeta-metrica icono="calendar-check" tono="dorado" [valor]="d.resumen.citasPeriodo" etiqueta="Citas del periodo"
+        [detalle]="d.resumen.citasAtendidas + ' atendidas · ' + d.resumen.citasCanceladas + ' canceladas'" />
+      <app-tarjeta-metrica icono="check-circle" tono="exito" [valor]="tasa()" etiqueta="Tasa de asistencia" />
+      <app-tarjeta-metrica icono="users" tono="info" [valor]="d.resumen.clientesActivos" etiqueta="Clientes activos"
+        [detalle]="'+' + d.resumen.clientesNuevosPeriodo + ' nuevos'" />
+    </section>
+
+    <section class="seccion-pagina">
+      <div class="seccion-cabecera">
+        <div>
+          <h2 class="titulo-icono"><i-lucide name="bar-chart-2" [size]="20"></i-lucide>Citas y audiencias por mes</h2>
+          <p>Atendidas, canceladas y pendientes en el periodo</p>
+        </div>
+        <span class="seccion-etiqueta">{{ d.periodo.desde }} a {{ d.periodo.hasta }}</span>
+      </div>
+      <div class="card tarjeta">
+        @if (hayCitas()) {
+          <app-grafica tipo="barras-apiladas" tamano="lg" [etiquetas]="etiquetasMes()" [series]="serieCitas()" descripcion="Citas por mes: atendidas, otras y canceladas" />
+        } @else {
+          <div class="vacio"><i-lucide name="calendar" [size]="24"></i-lucide><p>Aún no hay citas en este periodo.</p></div>
+        }
+      </div>
+    </section>
+
+    <section class="seccion-pagina">
+      <div class="seccion-cabecera">
+        <div>
+          <h2 class="titulo-icono"><i-lucide name="folder-open" [size]="20"></i-lucide>Cartera de casos</h2>
+          <p>Cómo se reparten tus expedientes por estado y por tipo</p>
+        </div>
+      </div>
+      <div class="rejilla-2">
+        <div class="card tarjeta">
+          <div class="card-header"><div class="card-title-group"><i-lucide name="pie-chart" [size]="18"></i-lucide><h3 class="card-title">Casos por estado</h3></div></div>
+          @if (d.casosPorEstado.length > 0) {
+            <app-grafica tipo="dona" [etiquetas]="etiquetasEstado()" [series]="serieEstado()" descripcion="Casos por estado" />
+          } @else { <div class="vacio"><p>Sin casos registrados.</p></div> }
+        </div>
+        <div class="card tarjeta">
+          <div class="card-header"><div class="card-title-group"><i-lucide name="tag" [size]="18"></i-lucide><h3 class="card-title">Casos por tipo</h3></div></div>
+          @if (d.casosPorTipo.length > 0) {
+            <app-grafica tipo="barras-horizontales" [etiquetas]="etiquetasTipo()" [series]="serieTipo()" descripcion="Casos por tipo" />
+          } @else { <div class="vacio"><p>Sin casos registrados.</p></div> }
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion-pagina">
+      <div class="seccion-cabecera">
+        <div>
+          <h2 class="titulo-icono"><i-lucide name="calendar-days" [size]="20"></i-lucide>Agenda y seguimiento</h2>
+          <p>Lo próximo y lo que conviene atender</p>
+        </div>
+      </div>
+      <div class="rejilla-2">
+        <div class="card tarjeta">
+          <div class="card-header">
+            <div class="card-title-group"><i-lucide name="calendar-days" [size]="18"></i-lucide><h3 class="card-title">Próximas citas</h3></div>
+            <a routerLink="/citas" class="btn btn-secondary btn-sm">Agenda</a>
+          </div>
+          @if (proximas().length > 0) {
+            <ul class="lista">
+              @for (c of proximas(); track c.id) {
+                <li>
+                  <button type="button" class="fila-cita" (click)="verCita(c.id)">
+                    <span class="fecha-chip"><span class="dia">{{ c.dia | date:'dd' }}</span><span class="mes">{{ c.dia | date:'MMM' }}</span></span>
+                    <span class="fila-texto">
+                      <span class="fila-titulo">{{ c.cliente }}</span>
+                      <span class="fila-detalle">{{ c.hora }} · {{ c.tipoCita ?? 'Consulta' }}@if (c.casoCodigo) { · {{ c.casoCodigo }} }</span>
+                    </span>
+                    <i-lucide name="arrow-right" [size]="16"></i-lucide>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else { <div class="vacio"><i-lucide name="calendar" [size]="22"></i-lucide><p>No tienes citas próximas.</p></div> }
+        </div>
+
+        <div class="card tarjeta">
+          <div class="card-header"><div class="card-title-group"><i-lucide name="sparkles" [size]="18"></i-lucide><h3 class="card-title">Recomendaciones</h3></div></div>
+          @if (d.recomendaciones.length > 0) {
+            <ul class="lista">
+              @for (r of d.recomendaciones; track r.titulo) {
+                <li class="recomendacion" [attr.data-nivel]="r.nivel">
+                  <span class="recomendacion-icono"><i-lucide [name]="iconoNivel(r.nivel)" [size]="16"></i-lucide></span>
+                  <span class="fila-texto">
+                    <span class="fila-titulo">{{ r.titulo }}</span>
+                    <span class="fila-detalle">{{ r.detalle }}</span>
+                    @if (esRutaInterna(r.enlace)) { <a class="enlace" [routerLink]="r.enlace">Ver detalle</a> }
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else { <div class="vacio"><i-lucide name="check-circle" [size]="22"></i-lucide><p>Todo al día: no hay recomendaciones por ahora.</p></div> }
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion-pagina">
+      <div class="seccion-cabecera">
+        <div>
+          <h2 class="titulo-icono"><i-lucide name="bot" [size]="20"></i-lucide>Asistente de IA</h2>
+          <p>Tu uso del asistente y los documentos que esperan tu revisión</p>
+        </div>
+      </div>
+      <div class="rejilla-2">
+        <div class="card tarjeta">
+          <div class="card-header">
+            <div class="card-title-group"><i-lucide name="bot" [size]="18"></i-lucide><h3 class="card-title">Uso del asistente IA</h3></div>
+            <span class="badge badge-neutral">{{ totalIa() }} en total</span>
+          </div>
+          <div class="uso-ia">
+            <div class="uso-item"><i-lucide name="file-search" [size]="18"></i-lucide><strong>{{ d.resumen.usoIa.analisis }}</strong><span>Análisis</span></div>
+            <div class="uso-item"><i-lucide name="pen-line" [size]="18"></i-lucide><strong>{{ d.resumen.usoIa.borradores }}</strong><span>Borradores</span></div>
+            <div class="uso-item"><i-lucide name="eye" [size]="18"></i-lucide><strong>{{ d.resumen.usoIa.revisiones }}</strong><span>Revisiones</span></div>
+          </div>
+        </div>
+        <div class="card tarjeta">
+          <div class="card-header"><div class="card-title-group"><i-lucide name="file-text" [size]="18"></i-lucide><h3 class="card-title">Documentos por revisar</h3></div></div>
+          <div class="pendientes">
+            <strong class="pendientes-valor">{{ d.resumen.documentosPendientesRevision }}</strong>
+            <span class="fila-detalle">{{ d.resumen.documentosPendientesRevision === 1 ? 'documento pendiente' : 'documentos pendientes' }} de revisión</span>
+            @if (d.resumen.documentosPendientesRevision > 0) {
+              <a routerLink="/casos" class="btn btn-secondary btn-sm">Ir a mis casos <i-lucide name="arrow-right" [size]="14"></i-lucide></a>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <div class="estado-pagina">
+      <i-lucide name="users" [size]="28"></i-lucide>
+      <p>No hay abogados activos para mostrar métricas.</p>
+    </div>
+  }
+</div>
+
+<app-modal [abierto]="ficha() !== null" [titulo]="tituloModal()" [tamano]="tamanoModal()" (cerrado)="cerrarFicha()">
+  @if (ficha(); as f) {
+    @if (f.modo === 'ver') {
+      <app-cita-detalle [id]="f.id" [enModal]="true" (cerrar)="cerrarFicha()" (guardado)="alCambiar()" (editar)="ficha.set({ modo: 'editar', id: $event })" />
+    } @else {
+      <app-cita-form [id]="f.id" [enModal]="true" (cerrar)="cerrarFicha()" (guardado)="alCambiar()" />
+    }
+  }
+</app-modal>

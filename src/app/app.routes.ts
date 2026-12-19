@@ -24,7 +24,15 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
+        canActivate: [roleGuard],
+        data: { roles: ['admin', 'administrador'] },
         loadComponent: () => import('./features/dashboard/admin-dashboard/admin-dashboard.component').then(m => m.DashboardAdminComponent)
+      },
+      {
+        path: 'desempeno',
+        canActivate: [roleGuard],
+        data: { roles: ['admin', 'administrador', 'abogado'] },
+        loadComponent: () => import('./features/desempeno/desempeno.component').then(m => m.DesempenoComponent)
       },
       {
         path: 'clientes',

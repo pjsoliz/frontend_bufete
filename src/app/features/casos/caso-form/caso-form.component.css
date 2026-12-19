@@ -44,12 +44,10 @@
 }
 
 .form-section-card {
-  padding: 0;
-  overflow: hidden;
+  padding: 1.75rem;
 }
 
 .form-grid {
-  padding: 1.5rem;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.25rem;

@@ -1,13 +1,16 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { CitasService } from '../../../core/services/citas.service';
 import { UsuariosService } from '../../../core/services/usuarios.service';
 import { ClientesService } from '../../../core/services/clientes.service';
 import { AbogadosService } from '../../../core/services/abogados.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { CitaProximaResumen, DashboardLateralComponent } from './dashboard-lateral/dashboard-lateral.component';
+import { SerieGrafica } from '../../../core/utils/graficas';
+import { GraficaComponent } from '../../../shared/grafica/grafica.component';
+import { TarjetaMetricaComponent, TonoMetrica } from '../../../shared/tarjeta-metrica/tarjeta-metrica.component';
 import { ModalComponent } from '../../../shared/modal/modal.component';
 import { EstadoFicha, tituloFicha, tamanoFicha } from '../../../shared/modal/estado-ficha';
 import { CitaDetalleComponent } from '../../citas/cita-detalle/cita-detalle.component';
@@ -17,10 +20,8 @@ import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fecha
 interface Estadistica {
   titulo: string;
   valor: number;
-  icon: string;
-  color: string;
-  cambio: number;
-  tendencia: 'up' | 'down';
+  icono: string;
+  tono: TonoMetrica;
 }
 
 interface ActividadReciente {
@@ -33,18 +34,8 @@ interface ActividadReciente {
   color: string;
 }
 
-interface CitaProxima {
-  id: string;
-  titulo: string;
-  cliente: string;
-  fecha: Date;
-  hora: string;
-  tipo: string;
-  estado: string;
-}
-
 interface CitaPorMes { mes: string; citas: number; }
-interface CitaPorEstado { tipo: string; cantidad: number; color: string; }
+interface CitaPorEstado { tipo: string; clave: string; cantidad: number; }
 
 const ESTADO_COLOR: Record<string, string> = {
   pendiente: 'orange',
@@ -62,10 +53,6 @@ const ESTADO_TEXTO: Record<string, string> = {
   no_asistio: 'No Asistió'
 };
 
-const ICON_MAP: Record<string, string> = {
-  '📁': 'briefcase', '📅': 'calendar', '👥': 'users', '👤': 'user-check'
-};
-
 const ACTIVITY_ICON_MAP: Record<string, string> = {
   cita: 'calendar', cliente: 'user-plus', usuario: 'edit-3'
 };
@@ -77,7 +64,7 @@ type AbogadoRaw = { activo: boolean; };
 @Component({
   standalone: true,
   selector: 'app-dashboard-admin',
-  imports: [CommonModule, RouterModule, LucideAngularModule, ModalComponent, CitaDetalleComponent, CitaFormComponent],
+  imports: [DatePipe, DashboardLateralComponent, RouterModule, LucideAngularModule, ModalComponent, CitaDetalleComponent, CitaFormComponent, GraficaComponent, TarjetaMetricaComponent],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -88,57 +75,41 @@ export class DashboardAdminComponent implements OnInit {
   private usuariosService = inject(UsuariosService);
   private clientesService = inject(ClientesService);
   private abogadosService = inject(AbogadosService);
-  private authService = inject(AuthService);
 
   readonly loading = signal(true);
-  readonly isAdmin = signal(false);
   readonly fechaActual = new Date();
 
   readonly estadisticas = signal<Estadistica[]>([
-    { titulo: 'Total Citas', valor: 0, icon: '📅', color: 'blue', cambio: 0, tendencia: 'up' },
-    { titulo: 'Citas Hoy', valor: 0, icon: '📁', color: 'green', cambio: 0, tendencia: 'up' },
-    { titulo: 'Total Clientes', valor: 0, icon: '👥', color: 'purple', cambio: 0, tendencia: 'up' },
-    { titulo: 'Usuarios Sistema', valor: 0, icon: '👤', color: 'orange', cambio: 0, tendencia: 'up' }
+    { titulo: 'Total de citas', valor: 0, icono: 'calendar', tono: 'marino' },
+    { titulo: 'Citas de hoy', valor: 0, icono: 'calendar-check', tono: 'exito' },
+    { titulo: 'Total de clientes', valor: 0, icono: 'users', tono: 'info' },
+    { titulo: 'Usuarios del sistema', valor: 0, icono: 'user-check', tono: 'dorado' }
   ]);
 
   readonly actividadesRecientes = signal<ActividadReciente[]>([]);
-  readonly citasProximas = signal<CitaProxima[]>([]);
+  readonly citasProximas = signal<CitaProximaResumen[]>([]);
   readonly citasPorMes = signal<CitaPorMes[]>([]);
   readonly citasPorEstado = signal<CitaPorEstado[]>([]);
   readonly totalAdmins = signal(0);
   readonly totalAbogados = signal(0);
 
-  readonly maxCitas = computed(() => Math.max(...this.citasPorMes().map(c => c.citas), 1));
+  readonly etiquetasMes = computed(() => this.citasPorMes().map(c => c.mes));
+  readonly serieMes = computed<SerieGrafica[]>(() => [{ nombre: 'Citas', datos: this.citasPorMes().map(c => c.citas), tono: 'marino' }]);
   readonly citasTotal = computed(() => this.citasPorEstado().reduce((s, i) => s + i.cantidad, 0));
 
-  ngOnInit(): void {
-    const user = this.authService.getUser();
-    this.isAdmin.set(user?.rol === 'admin' || user?.rol === 'administrador');
-    this.cargarDatos();
-  }
+  ngOnInit(): void { this.cargarDatos(); }
 
   cargarDatos(): void {
     this.loading.set(true);
-
-    if (this.isAdmin()) {
-      forkJoin({
-        citas: this.citasService.getCitas(),
-        usuarios: this.usuariosService.getUsuarios(),
-        clientes: this.clientesService.getClientes(),
-        abogados: this.abogadosService.getAbogados()
-      }).subscribe({
-        next: (data) => { this.procesarDatosCompletos(data); this.loading.set(false); },
-        error: () => this.loading.set(false)
-      });
-    } else {
-      forkJoin({
-        citas: this.citasService.getCitas(),
-        clientes: this.clientesService.getClientes()
-      }).subscribe({
-        next: (data) => { this.procesarDatosAbogado(data); this.loading.set(false); },
-        error: () => this.loading.set(false)
-      });
-    }
+    forkJoin({
+      citas: this.citasService.getCitas(),
+      usuarios: this.usuariosService.getUsuarios(),
+      clientes: this.clientesService.getClientes(),
+      abogados: this.abogadosService.getAbogados()
+    }).subscribe({
+      next: (data) => { this.procesarDatos(data); this.loading.set(false); },
+      error: () => this.loading.set(false)
+    });
   }
 
   private calcularCitasHoy(citas: CitaRaw[]): CitaRaw[] {
@@ -146,7 +117,7 @@ export class DashboardAdminComponent implements OnInit {
     return citas.filter(c => normalizarFecha(c.fecha) === hoy);
   }
 
-  private buildProximas(citas: CitaRaw[]): CitaProxima[] {
+  private buildProximas(citas: CitaRaw[]): CitaProximaResumen[] {
     const ahora = new Date();
     return citas
       .filter(c => parsearFecha(c.fecha, c.hora ?? '00:00') >= ahora && c.estado !== 'cancelada')
@@ -178,13 +149,9 @@ export class DashboardAdminComponent implements OnInit {
       }));
   }
 
-  private procesarDatosCompletos(data: { citas: CitaRaw[]; usuarios: UsuarioRaw[]; clientes: unknown[]; abogados: AbogadoRaw[] }): void {
-    const stats = [...this.estadisticas()];
-    stats[0].valor = data.citas.length;
-    stats[1].valor = this.calcularCitasHoy(data.citas).length;
-    stats[2].valor = (data.clientes as unknown[]).length;
-    stats[3].valor = data.usuarios.filter(u => u.activo).length;
-    this.estadisticas.set(stats);
+  private procesarDatos(data: { citas: CitaRaw[]; usuarios: UsuarioRaw[]; clientes: unknown[]; abogados: AbogadoRaw[] }): void {
+    const valores = [data.citas.length, this.calcularCitasHoy(data.citas).length, data.clientes.length, data.usuarios.filter(u => u.activo).length];
+    this.estadisticas.update(lista => lista.map((e, i) => ({ ...e, valor: valores[i] })));
 
     this.citasProximas.set(this.buildProximas(data.citas));
     this.actividadesRecientes.set(this.buildActividades(data.citas));
@@ -193,20 +160,6 @@ export class DashboardAdminComponent implements OnInit {
 
     this.totalAdmins.set(data.usuarios.filter(u => u.rol === 'admin' && u.activo).length);
     this.totalAbogados.set(data.abogados.filter(a => a.activo).length);
-  }
-
-  private procesarDatosAbogado(data: { citas: CitaRaw[]; clientes: unknown[] }): void {
-    const stats = [...this.estadisticas()];
-    stats[0].valor = data.citas.length;
-    stats[1].valor = this.calcularCitasHoy(data.citas).length;
-    stats[2].valor = (data.clientes as unknown[]).length;
-    stats[3].valor = 0;
-    this.estadisticas.set(stats);
-
-    this.citasProximas.set(this.buildProximas(data.citas));
-    this.actividadesRecientes.set(this.buildActividades(data.citas));
-    this.calcularCitasPorMes(data.citas);
-    this.calcularCitasPorEstado(data.citas);
   }
 
   calcularCitasPorMes(citas: CitaRaw[]): void {
@@ -230,12 +183,11 @@ export class DashboardAdminComponent implements OnInit {
 
   calcularCitasPorEstado(citas: CitaRaw[]): void {
     const estados = ['pendiente','confirmada','completada','cancelada','no_asistio'];
-    const colores = ['#FFA500','#007BFF','#28A745','#DC3545','#6C757D'];
     this.citasPorEstado.set(
-      estados.map((estado, i) => ({
+      estados.map(estado => ({
         tipo: this.getEstadoTexto(estado),
-        cantidad: citas.filter(c => c.estado === estado).length,
-        color: colores[i]
+        clave: estado,
+        cantidad: citas.filter(c => c.estado === estado).length
       })).filter(item => item.cantidad > 0)
     );
   }
@@ -272,14 +224,5 @@ export class DashboardAdminComponent implements OnInit {
     this.cargarDatos();
   }
 
-  formatearFecha(fecha: Date): string {
-    return fecha.toLocaleDateString('es-ES', { weekday: 'short', month: 'short', day: 'numeric' });
-  }
-
-  esHoy(fecha: Date): boolean {
-    return new Date().toDateString() === fecha.toDateString();
-  }
-
-  getIconName(emoji: string): string { return ICON_MAP[emoji] ?? 'calendar'; }
   getActivityIcon(tipo: string): string { return ACTIVITY_ICON_MAP[tipo] ?? 'activity'; }
 }

@@ -12,7 +12,7 @@
   <nav class="sidebar-nav">
     <div class="nav-group">
       <span class="group-label">GESTIÓN PRINCIPAL</span>
-      @for (e of principal; track e.ruta) {
+      @for (e of principal(); track e.ruta) {
         <a [routerLink]="e.ruta" routerLinkActive="active" class="nav-item" [attr.title]="e.ayuda" (click)="navegado.emit()">
           <span class="nav-icon-wrapper"><i-lucide [name]="e.icono" [size]="20"></i-lucide></span>
           <span class="nav-text">{{ e.texto }}</span>

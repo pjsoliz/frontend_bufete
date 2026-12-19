@@ -88,6 +88,17 @@
   --color-blanco-puro: var(--color-superficie);
   --color-fondo-principal: var(--color-fondo-base);
 
+  /* ===== PALETA DE GRÁFICAS (derivada de la institucional; la lee core/utils/graficas.ts) ===== */
+  --grafica-marino: #1B2A4A;
+  --grafica-dorado: #B8860B;
+  --grafica-acero: #5B84A6;
+  --grafica-pizarra: #64748B;
+  --grafica-acero-claro: #9DB2C8;
+  --grafica-dorado-claro: #D8C48A;
+  --grafica-exito: #5E9E7A;
+  --grafica-peligro: #BC7373;
+  --grafica-alerta: #C9A55A;
+
   /* ===== TIPOGRAFÍA APPLE (Optical Sizing, Tracking & Leading) ===== */
   --font-family-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
                         "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
@@ -198,6 +209,16 @@
   --color-peligro-border: rgba(239, 68, 68, 0.35);
   --color-info-bg: rgba(3, 105, 161, 0.2);
   --color-info-border: rgba(56, 189, 248, 0.35);
+
+  --grafica-marino: #8FA6C7;
+  --grafica-dorado: #D4AF37;
+  --grafica-acero: #6F9BBE;
+  --grafica-pizarra: #94A3B8;
+  --grafica-acero-claro: #B7C6DA;
+  --grafica-dorado-claro: #9C8640;
+  --grafica-exito: #6FB38C;
+  --grafica-peligro: #D08585;
+  --grafica-alerta: #D9B866;
 
   --sombra-subtle: 0 1px 3px rgba(0, 0, 0, 0.3);
   --sombra-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -425,9 +446,9 @@ a:hover {
 }
 
 .card-interactive:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: var(--sombra-md);
-  border-color: var(--color-borde-fuerte);
+  border-color: var(--color-acento-dorado-border);
 }
 
 .card-interactive:active {
@@ -1068,3 +1089,87 @@ dialog.modal-centrado .modal-cuerpo .form-actions-bar .btn { padding: 0.55rem 1.
     padding-inline: var(--spacing-md);
   }
 }
+
+/* ==========================================================================
+   CABECERA DE PÁGINA PLANA (ceja dorada con icono, título, subtítulo y acciones a la derecha)
+   Misma pieza en Clientes, Casos, Analíticas y Mi desempeño. Sin caja ni fondo.
+   ========================================================================== */
+.cabecera-pagina {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.cabecera-ceja {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-acento-dorado);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+.cabecera-pagina h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--color-primario);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.25rem;
+}
+.cabecera-pagina p {
+  font-size: 0.875rem;
+  color: var(--color-texto-secundario);
+}
+.cabecera-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.filtro-pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  color: var(--color-acento-dorado);
+}
+.filtro-pildora select {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-texto-principal);
+  cursor: pointer;
+}
+.filtro-pildora select option { color: initial; }
+
+/* Sección de una página: título con icono dorado, subtítulo y contenido */
+.seccion-pagina { display: flex; flex-direction: column; gap: 1rem; }
+.seccion-cabecera {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-divisor);
+}
+.seccion-cabecera h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+.seccion-cabecera p { font-size: 0.8125rem; color: var(--color-texto-secundario); margin-top: 0.15rem; }
+.seccion-etiqueta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-acento-dorado);
+  background: var(--color-acento-dorado-light);
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+.giro { animation: giro-icono 1s linear infinite; }
+@keyframes giro-icono { to { transform: rotate(360deg); } }
