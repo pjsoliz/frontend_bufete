@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: 2rem 1.5rem;
-  background: radial-gradient(circle at 10% 20%, #F1F5F9 0%, #E2E8F0 100%);
+  background: radial-gradient(circle at 10% 20%, var(--color-superficie-hover) 0%, var(--color-fondo-base) 100%);
   gap: 3rem;
   position: relative;
   overflow: hidden;
@@ -43,7 +43,7 @@
 .login-card {
   width: 100%;
   max-width: 440px;
-  background: #FFFFFF;
+  background: var(--color-superficie);
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-borde);
   box-shadow: 0 20px 45px -10px rgba(27, 42, 74, 0.12),
@@ -193,10 +193,10 @@
 .showcase-card {
   padding: 2.75rem 2.25rem;
   border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--color-superficie-translucida);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--color-borde-vidrio);
   box-shadow: 0 16px 36px -10px rgba(27, 42, 74, 0.08);
 }
 

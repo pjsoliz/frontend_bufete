@@ -70,17 +70,6 @@
   padding: 1.75rem;
 }
 
-.card-title-group {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--color-primario);
-}
-
-.card-title-group i-lucide {
-  color: var(--color-acento-dorado);
-}
-
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

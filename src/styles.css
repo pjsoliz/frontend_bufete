@@ -166,10 +166,11 @@
   --color-superficie-translucida: rgba(30, 41, 59, 0.85);
   --color-superficie-hover: #293E59;
 
-  --color-primario: #38BDF8;            /* Azul Cielo Ejecutivo */
-  --color-primario-hover: #7DD3FC;
-  --color-primario-active: #0284C7;
-  --color-primario-light: rgba(56, 189, 248, 0.12);
+  --color-primario: #D4AF37;            /* Oro Fino: acento institucional sobre azul noche */
+  --color-primario-hover: #E5C358;
+  --color-primario-active: #B8860B;
+  --color-primario-light: rgba(212, 175, 55, 0.14);
+  --color-primario-border: rgba(212, 175, 55, 0.3);
 
   --color-secundario: #94A3B8;
   --color-secundario-hover: #CBD5E1;
@@ -182,6 +183,7 @@
   --color-texto-principal: #F1F5F9;     /* Blanco Humo */
   --color-texto-secundario: #94A3B8;
   --color-texto-muted: #64748B;
+  --color-texto-invertido: #0F172A;     /* texto sobre fondos dorados */
 
   --color-borde: #334155;
   --color-borde-fuerte: #475569;
@@ -305,6 +307,9 @@ a:hover {
   border-color: rgba(255, 255, 255, 0.1);
   box-shadow: 0 1px 3px rgba(27, 42, 74, 0.2), 0 2px 6px rgba(27, 42, 74, 0.12);
 }
+
+/* Modo noche: el primario es dorado, el texto del botón va en azul marino */
+[data-theme="dark"] .btn-primary { color: #0F172A; border-color: transparent; }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primario-hover);
@@ -590,7 +595,7 @@ a:hover {
 
 [data-theme="dark"] .form-control:focus {
   border-color: var(--color-primario);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
 }
 
 .form-control:disabled, .form-control[readonly] {
@@ -670,7 +675,7 @@ a:hover {
 }
 
 .table thead {
-  background-color: #F8FAFC;
+  background-color: var(--color-fondo-base);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -970,6 +975,63 @@ dialog > .swal2-container { position: fixed; inset: 0; z-index: 2147483647; }
   display: inline-flex;
 }
 .alert > i-lucide { margin-top: 0.1rem; }
+
+/* ----- Iconos uniformes: mismo tamaño, mismo hueco y mismo dorado institucional en todo el sistema ----- */
+/* Etiquetas de formulario y de filtros */
+.form-label,
+.label-icono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.form-label > i-lucide,
+.label-icono > i-lucide {
+  color: var(--color-acento-dorado);
+}
+.form-label > i-lucide > svg,
+.label-icono > i-lucide > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Título de tarjeta: icono en recuadro dorado (como las cabeceras del Dashboard) */
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+.card-title-group > i-lucide,
+.card-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-acento-dorado-light);
+  color: var(--color-acento-dorado);
+}
+.card-title-group > i-lucide > svg,
+.card-title-icon > i-lucide > svg {
+  width: 1.1875rem;
+  height: 1.1875rem;
+}
+
+/* Título de sección sin tarjeta: icono dorado junto al texto */
+.titulo-icono {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.titulo-icono > i-lucide {
+  color: var(--color-acento-dorado);
+}
+.titulo-icono > i-lucide > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
 /* Celdas con icono + texto: envolver el contenido en .celda-icono */
 .celda-icono { display: inline-flex; align-items: center; gap: var(--spacing-xs); }
 .celda-icono > i-lucide { display: inline-flex; flex-shrink: 0; }

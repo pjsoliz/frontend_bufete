@@ -38,6 +38,8 @@ export class SidebarComponent implements OnInit {
   /** Móvil: panel deslizante abierto. */
   readonly mobileOpen = input<boolean>(false);
   readonly navegado = output<void>();
+  /** Pide plegar o desplegar el menú (escritorio). */
+  readonly alternar = output<void>();
 
   readonly principal = PRINCIPAL;
   readonly administracion = ADMINISTRACION;

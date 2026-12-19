@@ -1,4 +1,14 @@
 <aside class="sidebar" [class.collapsed]="isCollapsed()" [class.mobile-open]="mobileOpen()" aria-label="Menú principal">
+  <div class="sidebar-top">
+    <button type="button" class="sidebar-toggle" (click)="alternar.emit()"
+            [attr.aria-label]="isCollapsed() ? 'Desplegar el menú' : 'Plegar el menú'"
+            [attr.aria-expanded]="!isCollapsed()"
+            [attr.title]="isCollapsed() ? 'Desplegar el menú' : 'Plegar el menú'">
+      <i-lucide [name]="isCollapsed() ? 'panel-left-open' : 'panel-left-close'" [size]="20"></i-lucide>
+      <span class="nav-text">Menú</span>
+    </button>
+  </div>
+
   <nav class="sidebar-nav">
     <div class="nav-group">
       <span class="group-label">GESTIÓN PRINCIPAL</span>

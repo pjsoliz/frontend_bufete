@@ -24,7 +24,7 @@ const MAX_INSTRUCCIONES = 2000;
   template: `
     <form class="nuevo-panel" (ngSubmit)="crear()">
       <div class="form-group">
-        <label class="form-label" for="bd-tipo">Tipo de escrito</label>
+        <label class="form-label" for="bd-tipo"><i-lucide name="tag" [size]="16"></i-lucide><span>Tipo de escrito</span></label>
         <select id="bd-tipo" name="tipo" class="form-control" [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
           @for (t of tipos; track t.valor) {
             <option [value]="t.valor">{{ t.etiqueta }}</option>
@@ -33,7 +33,7 @@ const MAX_INSTRUCCIONES = 2000;
       </div>
 
       <fieldset class="form-group nuevo-docs">
-        <legend class="form-label">Documentos revisados</legend>
+        <legend class="form-label"><i-lucide name="folder-open" [size]="16"></i-lucide><span>Documentos revisados</span></legend>
         @if (cargando()) {
           <div class="spinner spinner-sm spinner-gold"></div>
         } @else if (revisados().length === 0) {
@@ -52,7 +52,7 @@ const MAX_INSTRUCCIONES = 2000;
       </fieldset>
 
       <div class="form-group">
-        <label class="form-label" for="bd-instr">Instrucciones (opcional)</label>
+        <label class="form-label" for="bd-instr"><i-lucide name="pen-line" [size]="16"></i-lucide><span>Instrucciones (opcional)</span></label>
         <textarea id="bd-instr" name="instr" class="form-control" rows="3" [maxlength]="max"
           placeholder="Por ejemplo: enfatizar el interés superior de los hijos. Sin nombres ni números personales."
           [ngModel]="instrucciones()" (ngModelChange)="instrucciones.set($event)"></textarea>
@@ -61,7 +61,7 @@ const MAX_INSTRUCCIONES = 2000;
 
       @if (previa(); as p) {
         <div class="nuevo-previa" [attr.aria-live]="'polite'">
-          <strong class="form-label">Así verá la IA tus instrucciones</strong>
+          <strong class="form-label"><i-lucide name="pen-line" [size]="16"></i-lucide><span>Así verá la IA tus instrucciones</span></strong>
           <div class="nuevo-previa-texto" [class.nuevo-previa-vieja]="!previaVigente()">@for (s of segmentos(); track $index) {@if (s.riesgo) {<span class="nuevo-riesgo" [attr.title]="'Posible dato personal: ' + s.riesgo">{{ s.texto }}</span>} @else if (s.categoria) {<span class="nuevo-seudo">{{ s.texto }}</span>} @else {<span>{{ s.texto }}</span>}}</div>
           @if (!previaVigente()) {
             <p class="text-muted nuevo-nota">Cambiaste el texto: vuelve a revisar las instrucciones.</p>

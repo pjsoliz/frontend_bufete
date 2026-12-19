@@ -35,7 +35,7 @@
 
       @switch (pestana()) {
         @case ('perfil') {
-          <h2 class="config-subtitulo">Perfil de usuario</h2>
+          <h2 class="config-subtitulo titulo-icono"><i-lucide name="user-circle" [size]="20"></i-lucide><span>Perfil de usuario</span></h2>
           <p class="config-ayuda">Actualice su nombre completo y su correo institucional.</p>
           <div class="config-campos">
             <div class="form-group">
@@ -71,7 +71,7 @@
         }
 
         @case ('seguridad') {
-          <h2 class="config-subtitulo">Cambiar contraseña</h2>
+          <h2 class="config-subtitulo titulo-icono"><i-lucide name="lock" [size]="20"></i-lucide><span>Cambiar contraseña</span></h2>
           <p class="config-ayuda">Elija una contraseña segura y única.</p>
           <div class="config-campos">
             <div class="form-group">
@@ -125,10 +125,10 @@
         }
 
         @case ('preferencias') {
-          <h2 class="config-subtitulo">Preferencias de la interfaz</h2>
+          <h2 class="config-subtitulo titulo-icono"><i-lucide name="sliders-horizontal" [size]="20"></i-lucide><span>Preferencias de la interfaz</span></h2>
           <p class="config-ayuda">Se guardan en este navegador.</p>
 
-          <h3 class="config-grupo">Tema</h3>
+          <h3 class="config-grupo titulo-icono"><i-lucide name="sun" [size]="20"></i-lucide><span>Tema</span></h3>
           <div class="tema-opciones" role="radiogroup" aria-label="Tema">
             <button type="button" role="radio" class="tema-opcion" [class.activa]="preferencias.tema() === 'claro'"
               [attr.aria-checked]="preferencias.tema() === 'claro'" (click)="elegirTema('claro')">
@@ -142,7 +142,7 @@
             </button>
           </div>
 
-          <h3 class="config-grupo">Menú lateral</h3>
+          <h3 class="config-grupo titulo-icono"><i-lucide name="panel-left-close" [size]="20"></i-lucide><span>Menú lateral</span></h3>
           <label class="config-interruptor" for="menu-plegado">
             <input id="menu-plegado" type="checkbox" [checked]="preferencias.menuPlegado()"
               (change)="preferencias.fijarMenuPlegado(!preferencias.menuPlegado())" />

@@ -113,7 +113,7 @@
       </div>
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="ci"><span>Cédula de identidad</span></label>
+          <label class="form-label" for="ci"><i-lucide name="hash" [size]="16"></i-lucide><span>Cédula de identidad</span></label>
           <input type="text" id="ci" formControlName="ci" maxlength="20" placeholder="Ej: 1234567" class="form-control"
             [class.is-invalid]="clienteForm.get('ci')?.invalid && clienteForm.get('ci')?.touched" />
           @if (clienteForm.get('ci')?.invalid && clienteForm.get('ci')?.touched) {
@@ -121,14 +121,14 @@
           }
         </div>
         <div class="form-group">
-          <label class="form-label" for="ciExtension"><span>Extensión</span></label>
+          <label class="form-label" for="ciExtension"><i-lucide name="hash" [size]="16"></i-lucide><span>Extensión</span></label>
           <select id="ciExtension" formControlName="ciExtension" class="form-control">
             <option value="">Sin extensión</option>
             @for (ext of extensiones; track ext) { <option [value]="ext">{{ ext }}</option> }
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="fechaNacimiento"><span>Fecha de nacimiento</span></label>
+          <label class="form-label" for="fechaNacimiento"><i-lucide name="calendar" [size]="16"></i-lucide><span>Fecha de nacimiento</span></label>
           <input type="date" id="fechaNacimiento" formControlName="fechaNacimiento" [min]="nacimientoMinimo" [max]="hoy" class="form-control"
             [class.is-invalid]="clienteForm.get('fechaNacimiento')?.invalid" />
           @if (clienteForm.get('fechaNacimiento')?.invalid) {
@@ -136,22 +136,22 @@
           }
         </div>
         <div class="form-group">
-          <label class="form-label" for="estadoCivil"><span>Estado civil</span></label>
+          <label class="form-label" for="estadoCivil"><i-lucide name="user" [size]="16"></i-lucide><span>Estado civil</span></label>
           <select id="estadoCivil" formControlName="estadoCivil" class="form-control">
             <option value="">Sin indicar</option>
             @for (e of estadosCiviles; track e.valor) { <option [value]="e.valor">{{ e.etiqueta }}</option> }
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="ocupacion"><span>Ocupación</span></label>
+          <label class="form-label" for="ocupacion"><i-lucide name="briefcase" [size]="16"></i-lucide><span>Ocupación</span></label>
           <input type="text" id="ocupacion" formControlName="ocupacion" maxlength="100" class="form-control" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="direccion"><span>Dirección</span></label>
+          <label class="form-label" for="direccion"><i-lucide name="map-pin" [size]="16"></i-lucide><span>Dirección</span></label>
           <input type="text" id="direccion" formControlName="direccion" maxlength="255" class="form-control" />
         </div>
         <div class="form-group full-width">
-          <label class="form-label" for="notas"><span>Notas internas</span></label>
+          <label class="form-label" for="notas"><i-lucide name="clipboard-list" [size]="16"></i-lucide><span>Notas internas</span></label>
           <textarea id="notas" formControlName="notas" rows="3" maxlength="5000" class="form-control"
             placeholder="Solo las ve el abogado responsable y el administrador."></textarea>
         </div>

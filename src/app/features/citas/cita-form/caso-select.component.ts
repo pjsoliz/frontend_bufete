@@ -1,3 +1,4 @@
+import { LucideAngularModule } from 'lucide-angular';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -11,10 +12,10 @@ import { Caso, CasosService } from '../../../core/services/casos.service';
 @Component({
   standalone: true,
   selector: 'app-caso-select',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label class="form-label" for="casoId"><span>Caso (opcional)</span></label>
+    <label class="form-label" for="casoId"><i-lucide name="folder" [size]="16"></i-lucide><span>Caso (opcional)</span></label>
     <select id="casoId" class="form-control" [formControl]="control()">
       <option value="">{{ !clienteId() ? 'Elige primero un cliente' : cargando() ? 'Cargando casos…' : 'Sin caso vinculado' }}</option>
       @for (c of visibles(); track c.id) {

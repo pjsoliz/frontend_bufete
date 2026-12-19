@@ -100,7 +100,7 @@ export class AnonimizacionRevisionComponent implements OnInit {
     this.cargar();
   }
 
-  /** Con `?volver=admision` el «caso» es una admisión en curso y se vuelve a su asistente. */
+  /** Con `?volver=admision` el «caso» es una admisión en curso y se vuelve al Agente. */
   readonly desdeAdmision = signal(false);
 
   volver(): void {
@@ -109,7 +109,7 @@ export class AnonimizacionRevisionComponent implements OnInit {
       return;
     }
     if (this.desdeAdmision()) {
-      this.router.navigate(['/casos/admision', this.casoId()], { queryParams: { paso: 2 } });
+      this.router.navigate(['/agente']);
       return;
     }
     this.router.navigate(['/casos', this.casoId()]);

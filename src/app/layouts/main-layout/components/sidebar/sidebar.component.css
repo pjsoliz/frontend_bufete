@@ -23,6 +23,36 @@
   width: 68px;
 }
 
+/* Botón de plegar/desplegar (estilo acordeón) */
+.sidebar-top {
+  padding: 0.75rem 0.75rem 0;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  background: var(--color-fondo-base);
+  color: var(--color-secundario);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar-toggle:hover {
+  background: var(--color-acento-dorado-light);
+  border-color: var(--color-acento-dorado-border);
+  color: var(--color-acento-dorado);
+}
+
+.sidebar-toggle:active { transform: scale(0.98); }
+
 /* Navegación */
 .sidebar-nav {
   flex: 1;
@@ -188,6 +218,19 @@
     padding-inline: 0.5rem;
   }
 
+  .sidebar.collapsed .sidebar-top {
+    padding-inline: 0.5rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .sidebar.collapsed .sidebar-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
   .sidebar.collapsed .nav-item {
     width: 44px;
     height: 44px;
@@ -212,6 +255,8 @@
 
 /* Móvil: panel deslizante con fondo oscurecido (lo pinta el layout) */
 @media (max-width: 768px) {
+  .sidebar-top { display: none; }
+
   .sidebar,
   .sidebar.collapsed {
     position: fixed;

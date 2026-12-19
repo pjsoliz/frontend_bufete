@@ -68,7 +68,7 @@
           @switch (pestana()) {
             @case ('texto') {
               @if (editando()) {
-                <label class="form-label" for="bd-editor">Texto completo del borrador</label>
+                <label class="form-label" for="bd-editor"><i-lucide name="file-text" [size]="16"></i-lucide><span>Texto completo del borrador</span></label>
                 <textarea id="bd-editor" class="form-control bd-editor" [ngModel]="textoEdicion()"
                   (ngModelChange)="textoEdicion.set($event)"></textarea>
                 <div class="bd-editor-acciones">

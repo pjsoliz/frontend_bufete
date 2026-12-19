@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
-import { TIPOS_ESCRITO, TipoEscrito } from '../../../core/models/redaccion.model';
+import { TipoEscrito } from '../../../core/models/redaccion.model';
 import { ACCIONES_RAPIDAS, Intencion, accionDe } from '../acciones-rapidas';
 
 /** Acciones rápidas como chips sobre la caja de mensaje, con una guía breve de qué falta para lanzar la elegida. */
 @Component({
   standalone: true,
   selector: 'app-chat-acciones',
-  imports: [FormsModule, LucideAngularModule],
+  imports: [LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './chat-acciones.component.css',
   template: `
@@ -23,11 +22,14 @@ import { ACCIONES_RAPIDAS, Intencion, accionDe } from '../acciones-rapidas';
       <div class="cac-guia" role="status">
         <p class="cac-ayuda"><i-lucide name="info" [size]="15"></i-lucide><span>{{ a.ayuda }}</span></p>
         @if (a.clave === 'redactar') {
-          <label class="cac-tipo"><span class="form-label">Tipo de escrito</span>
-            <select class="form-control" [ngModel]="tipoEscrito()" (ngModelChange)="tipoEscrito.set($event)" name="tipoEscrito">
-              @for (t of tipos; track t.valor) { <option [value]="t.valor">{{ t.etiqueta }}</option> }
-            </select>
-          </label>
+          <div class="cac-tipo" role="group" aria-labelledby="cac-tipo-pregunta">
+            <p id="cac-tipo-pregunta" class="cac-pregunta label-icono"><i-lucide name="file-text" [size]="16"></i-lucide><span>¿Qué tipo de documento quieres redactar?</span></p>
+            <div class="cac-chips">
+              @for (t of tipos; track t.valor) {
+                <button type="button" class="chip" [class.chip-activo]="tipoEscrito() === t.valor" [attr.aria-pressed]="tipoEscrito() === t.valor" (click)="tipoEscrito.set(t.valor)">{{ t.etiqueta }}</button>
+              }
+            </div>
+          </div>
         }
         @for (b of bloqueos(); track $index) {
           <div class="alert alert-danger" role="alert"><i-lucide name="x-circle" [size]="16"></i-lucide><span><strong>Falta:</strong> {{ b }}</span></div>
@@ -42,9 +44,17 @@ import { ACCIONES_RAPIDAS, Intencion, accionDe } from '../acciones-rapidas';
 })
 export class ChatAccionesComponent {
   readonly acciones = ACCIONES_RAPIDAS;
-  readonly tipos = TIPOS_ESCRITO;
+  /** Respuesta o escrito inicial: los tipos que ofrece el chat al elegir «Redactar escrito». */
+  readonly tipos: ReadonlyArray<{ valor: TipoEscrito; etiqueta: string }> = [
+    { valor: 'demanda', etiqueta: 'Escrito inicial (demanda)' },
+    { valor: 'contestacion', etiqueta: 'Respuesta (contestación)' },
+    { valor: 'memorial', etiqueta: 'Memorial' },
+    { valor: 'recurso', etiqueta: 'Recurso' },
+    { valor: 'conciliacion', etiqueta: 'Propuesta de conciliación' },
+    { valor: 'otro', etiqueta: 'Otro' }
+  ];
   readonly intencion = model<Intencion | null>(null);
-  readonly tipoEscrito = model<TipoEscrito>('memorial');
+  readonly tipoEscrito = model<TipoEscrito | null>(null);
   /** Lo siguiente que debe hacer el abogado para poder lanzar la acción (o null si ya puede). */
   readonly problema = input<string | null>(null);
   readonly bloqueos = input<ReadonlyArray<string>>([]);

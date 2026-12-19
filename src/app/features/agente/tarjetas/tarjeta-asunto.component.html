@@ -33,7 +33,7 @@
         <div class="tas-rejilla">
           @if (partes().length > 1) {
             <div class="form-group tas-ancha">
-              <label class="form-label" for="tas-parte">¿Quién es tu cliente?</label>
+              <label class="form-label" for="tas-parte"><i-lucide name="user-check" [size]="16"></i-lucide><span>¿Quién es tu cliente?</span></label>
               <select id="tas-parte" class="form-control" formControlName="parte" (change)="alElegirParte($event)">
                 @for (p of partes(); track p.rol + p.nombre; let i = $index) { <option [value]="i">{{ p.nombre }} ({{ p.rol || 'parte' }})</option> }
               </select>
@@ -45,11 +45,11 @@
               <button type="button" class="btn btn-secondary btn-sm" (click)="usarExistente(null)">Deshacer</button>
             </div>
           } @else {
-            <div class="form-group tas-ancha"><label class="form-label" for="tas-nombre">Nombre completo</label>
+            <div class="form-group tas-ancha"><label class="form-label" for="tas-nombre"><i-lucide name="user" [size]="16"></i-lucide><span>Nombre completo</span></label>
               <input id="tas-nombre" class="form-control" formControlName="nombre" autocomplete="off" /></div>
-            <div class="form-group"><label class="form-label" for="tas-tel">Teléfono</label>
+            <div class="form-group"><label class="form-label" for="tas-tel"><i-lucide name="phone" [size]="16"></i-lucide><span>Teléfono</span></label>
               <input id="tas-tel" class="form-control" formControlName="telefono" autocomplete="off" /></div>
-            <div class="form-group"><label class="form-label" for="tas-mail">Correo</label>
+            <div class="form-group"><label class="form-label" for="tas-mail"><i-lucide name="mail" [size]="16"></i-lucide><span>Correo</span></label>
               <input id="tas-mail" type="email" class="form-control" formControlName="email" autocomplete="off" /></div>
             @for (d of duplicadosParte(); track d.id) {
               <div class="alert alert-warning tas-ancha" role="alert">
@@ -64,16 +64,16 @@
       <section class="tas-seccion" aria-labelledby="tas-caso">
         <h5 id="tas-caso" class="tas-titulo">Caso</h5>
         <div class="tas-rejilla">
-          <div class="form-group tas-ancha"><label class="form-label" for="tas-titulo">Título</label>
+          <div class="form-group tas-ancha"><label class="form-label" for="tas-titulo"><i-lucide name="file-text" [size]="16"></i-lucide><span>Título</span></label>
             <input id="tas-titulo" class="form-control" formControlName="titulo" autocomplete="off" /></div>
-          <div class="form-group tas-ancha"><label class="form-label" for="tas-resumen">Resumen</label>
+          <div class="form-group tas-ancha"><label class="form-label" for="tas-resumen"><i-lucide name="file-text" [size]="16"></i-lucide><span>Resumen</span></label>
             <textarea id="tas-resumen" rows="3" class="form-control" formControlName="descripcion"></textarea></div>
-          <div class="form-group"><label class="form-label" for="tas-area">Área del derecho</label>
+          <div class="form-group"><label class="form-label" for="tas-area"><i-lucide name="book" [size]="16"></i-lucide><span>Área del derecho</span></label>
             <select id="tas-area" class="form-control" formControlName="areaDerechoId" (change)="alCambiarArea()">
               <option value="">Sin definir</option>
               @for (a of areas(); track a.id) { <option [value]="a.id">{{ a.nombre }}</option> }
             </select></div>
-          <div class="form-group"><label class="form-label" for="tas-tipo">Tipo de caso</label>
+          <div class="form-group"><label class="form-label" for="tas-tipo"><i-lucide name="tag" [size]="16"></i-lucide><span>Tipo de caso</span></label>
             <select id="tas-tipo" class="form-control" formControlName="tipoCasoId">
               <option value="">Sin definir</option>
               @for (t of tiposFiltrados(); track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
@@ -89,11 +89,11 @@
         <label class="ag-fila"><input type="checkbox" formControlName="crearCita" /><span>Agendar una cita con este cliente</span></label>
         @if (conCita()) {
           <div class="tas-rejilla">
-            <div class="form-group"><label class="form-label" for="tas-fecha">Fecha</label>
+            <div class="form-group"><label class="form-label" for="tas-fecha"><i-lucide name="calendar" [size]="16"></i-lucide><span>Fecha</span></label>
               <input id="tas-fecha" type="date" class="form-control" formControlName="fecha" /></div>
-            <div class="form-group"><label class="form-label" for="tas-hora">Hora</label>
+            <div class="form-group"><label class="form-label" for="tas-hora"><i-lucide name="clock" [size]="16"></i-lucide><span>Hora</span></label>
               <input id="tas-hora" type="time" class="form-control" formControlName="hora" /></div>
-            <div class="form-group tas-ancha"><label class="form-label" for="tas-motivo">Motivo</label>
+            <div class="form-group tas-ancha"><label class="form-label" for="tas-motivo"><i-lucide name="message-square" [size]="16"></i-lucide><span>Motivo</span></label>
               <input id="tas-motivo" class="form-control" formControlName="motivo" autocomplete="off" /></div>
           </div>
         }

@@ -39,13 +39,13 @@
 
       <div class="form-grid">
         <div class="form-group full-width">
-          <label class="form-label" for="titulo">Título del Caso *</label>
+          <label class="form-label" for="titulo"><i-lucide name="file-text" [size]="16"></i-lucide><span>Título del Caso *</span></label>
           <input id="titulo" type="text" formControlName="titulo" class="form-control"
             placeholder="Ej: Demanda de Asistencia Familiar - Gómez" />
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="clienteId">Cliente *</label>
+          <label class="form-label" for="clienteId"><i-lucide name="user" [size]="16"></i-lucide><span>Cliente *</span></label>
           <select id="clienteId" formControlName="clienteId" class="form-control">
             <option value="">Seleccione un cliente</option>
             @for (c of clientes(); track c.id) {
@@ -56,7 +56,7 @@
 
         @if (esAdmin) {
           <div class="form-group">
-            <label class="form-label" for="abogadoId">Abogado Responsable *</label>
+            <label class="form-label" for="abogadoId"><i-lucide name="scale" [size]="16"></i-lucide><span>Abogado Responsable *</span></label>
             <select id="abogadoId" formControlName="abogadoId" class="form-control">
               <option value="">Seleccione un abogado</option>
               @for (a of abogados(); track a.id) {
@@ -67,7 +67,7 @@
         }
 
         <div class="form-group">
-          <label class="form-label" for="areaDerechoId">Área de Derecho</label>
+          <label class="form-label" for="areaDerechoId"><i-lucide name="book" [size]="16"></i-lucide><span>Área de Derecho</span></label>
           <select id="areaDerechoId" formControlName="areaDerechoId" class="form-control">
             <option value="">Seleccione el área</option>
             @for (area of areasDerecho(); track area.id) {
@@ -77,7 +77,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="tipoCasoId">Tipo de Proceso</label>
+          <label class="form-label" for="tipoCasoId"><i-lucide name="tag" [size]="16"></i-lucide><span>Tipo de Proceso</span></label>
           <select id="tipoCasoId" formControlName="tipoCasoId" class="form-control">
             <option value="">Seleccione el tipo</option>
             @for (tc of tiposCaso(); track tc.id) {
@@ -98,7 +98,7 @@
 
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="estado">Estado *</label>
+          <label class="form-label" for="estado"><i-lucide name="activity" [size]="16"></i-lucide><span>Estado *</span></label>
           <select id="estado" formControlName="estado" class="form-control">
             <option value="en_evaluacion">En Evaluación</option>
             <option value="en_proceso">En Proceso</option>
@@ -110,7 +110,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="etapaProcesal">Etapa Procesal *</label>
+          <label class="form-label" for="etapaProcesal"><i-lucide name="list" [size]="16"></i-lucide><span>Etapa Procesal *</span></label>
           <select id="etapaProcesal" formControlName="etapaProcesal" class="form-control">
             <option value="inicio">Inicio / Recepción</option>
             <option value="demanda">Demanda Inicial</option>
@@ -123,7 +123,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="prioridad">Prioridad *</label>
+          <label class="form-label" for="prioridad"><i-lucide name="alert-triangle" [size]="16"></i-lucide><span>Prioridad *</span></label>
           <select id="prioridad" formControlName="prioridad" class="form-control">
             <option value="alta">Alta</option>
             <option value="media">Media</option>
@@ -132,28 +132,28 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="nurej">NUREJ / Código Judicial</label>
+          <label class="form-label" for="nurej"><i-lucide name="hash" [size]="16"></i-lucide><span>NUREJ / Código Judicial</span></label>
           <input id="nurej" type="text" formControlName="nurej" class="form-control" placeholder="Ej: 2026004512" />
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="juzgado">Juzgado</label>
+          <label class="form-label" for="juzgado"><i-lucide name="scale" [size]="16"></i-lucide><span>Juzgado</span></label>
           <input id="juzgado" type="text" formControlName="juzgado" class="form-control"
             placeholder="Ej: Juzgado Público de Familia 3ro" />
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="fechaInicio">Fecha de Inicio</label>
+          <label class="form-label" for="fechaInicio"><i-lucide name="calendar" [size]="16"></i-lucide><span>Fecha de Inicio</span></label>
           <input id="fechaInicio" type="date" formControlName="fechaInicio" class="form-control" />
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="fechaProximoVencimiento">Próximo Vencimiento / Audiencia</label>
+          <label class="form-label" for="fechaProximoVencimiento"><i-lucide name="calendar" [size]="16"></i-lucide><span>Próximo Vencimiento / Audiencia</span></label>
           <input id="fechaProximoVencimiento" type="date" formControlName="fechaProximoVencimiento" class="form-control" />
         </div>
 
         <div class="form-group full-width">
-          <label class="form-label" for="descripcion">Resumen / Hechos del Caso</label>
+          <label class="form-label" for="descripcion"><i-lucide name="file-text" [size]="16"></i-lucide><span>Resumen / Hechos del Caso</span></label>
           <textarea id="descripcion" formControlName="descripcion" rows="4" class="form-control"
             placeholder="Describa los antecedentes relevantes, pretensiones y observaciones..."></textarea>
         </div>

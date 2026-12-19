@@ -4,5 +4,6 @@
 .cac-guia p { margin: 0; }
 .cac-ayuda { display: flex; align-items: flex-start; gap: var(--spacing-xs); font-size: var(--font-size-sm); }
 .cac-ayuda i-lucide { flex: none; margin-top: 2px; color: var(--color-acento-dorado); }
-.cac-tipo { display: flex; flex-direction: column; gap: var(--spacing-2xs); max-width: 20rem; }
+.cac-tipo { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.cac-pregunta { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-texto-principal); }
 .cac-problema { display: flex; align-items: center; gap: var(--spacing-xs); font-size: var(--font-size-sm); font-weight: 600; color: var(--color-advertencia); }

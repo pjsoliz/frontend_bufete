@@ -96,14 +96,8 @@ export const routes: Routes = [
             path: 'editar/:id',
             loadComponent: () => import('./features/casos/caso-form/caso-form.component').then(m => m.CasoFormComponent)
           },
-          {
-            path: 'admision',
-            loadComponent: () => import('./features/casos/admision/admision-list/admision-list.component').then(m => m.AdmisionListComponent)
-          },
-          {
-            path: 'admision/:id',
-            loadComponent: () => import('./features/casos/admision/admision-asistente/admision-asistente.component').then(m => m.AdmisionAsistenteComponent)
-          },
+          { path: 'admision', redirectTo: '/agente', pathMatch: 'full' },
+          { path: 'admision/:id', redirectTo: '/agente', pathMatch: 'full' },
           {
             path: ':casoId/documentos/:documentoId/anonimizacion',
             loadComponent: () => import('./features/casos/anonimizacion-revision/anonimizacion-revision.component').then(m => m.AnonimizacionRevisionComponent)

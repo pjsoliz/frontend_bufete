@@ -5,7 +5,8 @@
     <app-sidebar
       [isCollapsed]="preferencias.menuPlegado()"
       [mobileOpen]="menuMovilAbierto()"
-      (navegado)="cerrarMenuMovil()">
+      (navegado)="cerrarMenuMovil()"
+      (alternar)="toggleSidebar()">
     </app-sidebar>
 
     <!-- Fondo para cerrar el menú deslizante en móvil -->

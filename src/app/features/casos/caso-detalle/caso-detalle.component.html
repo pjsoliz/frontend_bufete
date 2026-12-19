@@ -144,11 +144,14 @@
         <div class="detail-column">
           <div class="card detail-card">
             <div class="card-header">
+              <div class="card-title-group">
+              <i-lucide name="sliders-horizontal" [size]="18"></i-lucide>
               <h2 class="card-title">Control Procesal</h2>
+            </div>
             </div>
             <div class="card-body control-form">
               <div class="form-group">
-                <label class="form-label" for="det-estado">Estado</label>
+                <label class="form-label" for="det-estado"><i-lucide name="activity" [size]="16"></i-lucide><span>Estado</span></label>
                 <select id="det-estado" class="form-control" [ngModel]="nuevoEstado()" (ngModelChange)="nuevoEstado.set($event)">
                   <option value="en_evaluacion">En Evaluación</option>
                   <option value="en_proceso">En Proceso</option>
@@ -159,7 +162,7 @@
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="det-etapa">Etapa Procesal</label>
+                <label class="form-label" for="det-etapa"><i-lucide name="list" [size]="16"></i-lucide><span>Etapa Procesal</span></label>
                 <select id="det-etapa" class="form-control" [ngModel]="nuevaEtapa()" (ngModelChange)="nuevaEtapa.set($event)">
                   <option value="inicio">Inicio / Recepción</option>
                   <option value="demanda">Demanda Inicial</option>

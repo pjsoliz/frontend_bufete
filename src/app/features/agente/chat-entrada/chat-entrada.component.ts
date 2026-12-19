@@ -66,7 +66,7 @@ export class ChatEntradaComponent {
   readonly avisoSinCaso = AVISO_SIN_CASO;
   readonly texto = signal('');
   readonly intencion = signal<Intencion | null>(null);
-  readonly tipoEscrito = signal<TipoEscrito>('memorial');
+  readonly tipoEscrito = signal<TipoEscrito | null>(null);
   readonly casoElegido = signal('');
   readonly abogadoElegido = signal('');
   readonly admisionId = signal('');
@@ -84,7 +84,8 @@ export class ChatEntradaComponent {
 
   readonly accion = computed<AccionRapida | null>(() => accionDe(this.intencion()));
   readonly esAdmision = computed(() => this.intencion() === 'nuevo_asunto');
-  readonly tipoEfectivo = computed<TipoEscrito>(() => this.accion()?.tipoEscrito ?? this.tipoEscrito());
+  readonly esPregunta = computed(() => this.intencion() === 'preguntar');
+  readonly tipoEfectivo = computed<TipoEscrito>(() => this.accion()?.tipoEscrito ?? this.tipoEscrito() ?? 'memorial');
   readonly caso = computed(() => (this.conversacionId() ? this.casoDeConversacion() ?? '' : this.esAdmision() ? '' : this.casoElegido()));
   readonly ambito = computed(() => (this.esAdmision() ? this.admisionId() : this.caso()));
   readonly listos = computed(() => this.seleccion().filter((d) => d.estadoAnonimizacion === 'revisado'));
@@ -102,7 +103,8 @@ export class ChatEntradaComponent {
     const a = this.accion();
     const sel = this.seleccion();
     const sinListos = sel.length > this.listos().length ? 'Espera a que el documento esté «Listo» (o pulsa «Revisar» en su chip).' : null;
-    if (!a) return sinListos;
+    if (!a || this.esPregunta()) return sinListos;
+    if (a.clave === 'redactar' && !this.tipoEscrito()) return 'Elige qué tipo de documento quieres redactar.';
     if (a.necesitaCaso && !this.caso()) {
       return this.conversacionId() ? 'Esta conversación es una consulta general: empieza una nueva y elige un caso.' : 'Elige un caso en el chip de abajo.';
     }
@@ -113,12 +115,12 @@ export class ChatEntradaComponent {
 
   readonly puedeEnviar = computed(() => {
     if (this.enviando()) return false;
-    if (this.accion()) return !this.problema() && this.bloqueos().length === 0 && (!this.esAdmision() || !!this.admisionId());
+    if (this.accion() && !this.esPregunta()) return !this.problema() && this.bloqueos().length === 0 && (!this.esAdmision() || !!this.admisionId());
     return this.texto().trim().length > 0 && !this.ocupado() && !this.faltaAbogado() && !this.problema();
   });
 
   constructor() {
-    toObservable(computed(() => ({ caso: this.caso(), tipo: this.tipoEfectivo(), activo: ES_REDACCION(this.intencion()), r: this.ui.refrescoDocumentos(), n: this.documentosAmbito().length }))).pipe(
+    toObservable(computed(() => ({ caso: this.caso(), tipo: this.tipoEfectivo(), activo: ES_REDACCION(this.intencion()) && (this.intencion() !== 'redactar' || !!this.tipoEscrito()), r: this.ui.refrescoDocumentos(), n: this.documentosAmbito().length }))).pipe(
       switchMap(({ caso, tipo, activo }) => {
         this.requisitos.set(null);
         return activo && caso ? this.agente.requisitos(caso, tipo).pipe(catchError(() => EMPTY)) : EMPTY;
@@ -181,7 +183,7 @@ export class ChatEntradaComponent {
     if (!this.puedeEnviar()) return;
     this.enviando.set(true);
     this.error.set(null);
-    const a = this.accion();
+    const a = this.esPregunta() ? null : this.accion();
     const ctx: Contexto = { caso: this.caso(), admision: this.admisionId(), documentoIds: this.listos().map((d) => d.id), tipo: this.tipoEfectivo(), texto: this.texto().trim() };
     this.asegurarConversacion().pipe(
       switchMap((id) => (a ? this.lanzar(id, a, ctx, huella) : this.enviarChat(id, ctx, huella))),

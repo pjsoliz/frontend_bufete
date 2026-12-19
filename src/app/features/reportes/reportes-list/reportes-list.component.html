@@ -109,7 +109,7 @@
       <!-- Análisis de Citas Gráficos -->
       <section class="section">
         <div class="section-heading">
-          <div class="heading-title">
+          <div class="heading-title titulo-icono">
             <i-lucide name="calendar" [size]="20"></i-lucide>
             <h2>Distribución de Citas</h2>
           </div>
@@ -119,7 +119,10 @@
         <div class="charts-grid-3">
           <div class="card chart-card">
             <div class="card-header card-header-gold">
+              <div class="card-title-group">
+              <i-lucide name="pie-chart" [size]="18"></i-lucide>
               <h3 class="card-title">Por Estado Procesal</h3>
+            </div>
               <span class="badge badge-primary">Total: {{ estadisticas?.totalCitas || 0 }}</span>
             </div>
             <div class="chart-canvas-container">
@@ -129,7 +132,10 @@
 
           <div class="card chart-card">
             <div class="card-header card-header-gold">
+              <div class="card-title-group">
+              <i-lucide name="inbox" [size]="18"></i-lucide>
               <h3 class="card-title">Canal de Entrada</h3>
+            </div>
               <span class="badge badge-secondary">{{ estadisticas?.citasPorOrigen?.length || 0 }} canales</span>
             </div>
             <div class="chart-canvas-container">
@@ -139,7 +145,10 @@
 
           <div class="card chart-card">
             <div class="card-header card-header-gold">
+              <div class="card-title-group">
+              <i-lucide name="alert-triangle" [size]="18"></i-lucide>
               <h3 class="card-title">Prioridad & Urgencia</h3>
+            </div>
               <span class="badge badge-neutral">Clasificación</span>
             </div>
             <div class="chart-canvas-container">
@@ -152,7 +161,7 @@
       <!-- Tipos de Caso y Especialidades -->
       <section class="section">
         <div class="section-heading">
-          <div class="heading-title">
+          <div class="heading-title titulo-icono">
             <i-lucide name="briefcase" [size]="20"></i-lucide>
             <h2>Demanda por Áreas de Derecho</h2>
           </div>
@@ -161,7 +170,10 @@
         <div class="charts-grid-2">
           <div class="card chart-card">
             <div class="card-header">
+              <div class="card-title-group">
+              <i-lucide name="tag" [size]="18"></i-lucide>
               <h3 class="card-title">Tipos de Caso Más Frecuentes</h3>
+            </div>
               <span class="badge badge-primary">Top {{ casosSolicitados.length }}</span>
             </div>
             <div class="chart-canvas-container chart-tall">
@@ -171,7 +183,10 @@
 
           <div class="card chart-card">
             <div class="card-header">
+              <div class="card-title-group">
+              <i-lucide name="book" [size]="18"></i-lucide>
               <h3 class="card-title">Áreas del Derecho Requeridas</h3>
+            </div>
               <span class="badge badge-secondary">Top {{ areasDerecho.length }}</span>
             </div>
             <div class="chart-canvas-container chart-tall">
@@ -184,7 +199,7 @@
       <!-- Desempeño del Cuerpo de Abogados -->
       <section class="section">
         <div class="section-heading">
-          <div class="heading-title">
+          <div class="heading-title titulo-icono">
             <i-lucide name="user-check" [size]="20"></i-lucide>
             <h2>Desempeño y Asignación de Abogados</h2>
           </div>
@@ -192,7 +207,10 @@
 
         <div class="card chart-card">
           <div class="card-header card-header-gold">
-            <h3 class="card-title">Ranking de Productividad por Profesional</h3>
+            <div class="card-title-group">
+              <i-lucide name="trophy" [size]="18"></i-lucide>
+              <h3 class="card-title">Ranking de Productividad por Profesional</h3>
+            </div>
             <span class="badge badge-primary">{{ abogadosSolicitados.length }} abogados</span>
           </div>
           <div class="chart-canvas-container chart-tall">
@@ -204,7 +222,7 @@
       <!-- Tablas de Resumen Detallado -->
       <section class="section">
         <div class="section-heading">
-          <div class="heading-title">
+          <div class="heading-title titulo-icono">
             <i-lucide name="list" [size]="20"></i-lucide>
             <h2>Resumen Numérico Consolidado</h2>
           </div>
@@ -214,10 +232,10 @@
           <!-- Top 5 Casos -->
           <div class="card summary-table-card">
             <div class="card-header">
-              <h3 class="card-title">
-                <i-lucide name="trophy" [size]="17" class="icono-dorado"></i-lucide>
-                Top 5 Casos
-              </h3>
+              <div class="card-title-group">
+                <i-lucide name="trophy" [size]="18"></i-lucide>
+                <h3 class="card-title">Top 5 Casos</h3>
+              </div>
             </div>
             <div class="ranking-list">
               @for (caso of casosSolicitados.slice(0, 5); track caso.tipoCaso ?? $index) {
@@ -233,10 +251,10 @@
           <!-- Top 5 Abogados -->
           <div class="card summary-table-card">
             <div class="card-header">
-              <h3 class="card-title">
-                <i-lucide name="award" [size]="17" class="icono-dorado"></i-lucide>
-                Top Abogados con Mayor Demanda
-              </h3>
+              <div class="card-title-group">
+                <i-lucide name="award" [size]="18"></i-lucide>
+                <h3 class="card-title">Top Abogados con Mayor Demanda</h3>
+              </div>
             </div>
             <div class="ranking-list">
               @for (abogado of abogadosSolicitados.slice(0, 5); track abogado.abogado ?? $index) {

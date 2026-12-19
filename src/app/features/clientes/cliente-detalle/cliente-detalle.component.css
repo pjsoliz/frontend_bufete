@@ -97,17 +97,6 @@
   padding: 1.5rem;
 }
 
-.card-title-group {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--color-primario);
-}
-
-.card-title-group i-lucide {
-  color: var(--color-acento-dorado);
-}
-
 /* Contact Rows */
 .contact-rows {
   display: flex;

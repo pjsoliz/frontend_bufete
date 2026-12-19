@@ -90,7 +90,7 @@
 }
 
 .usuario-row:hover td {
-  background-color: #F8FAFC;
+  background-color: var(--color-fondo-base);
 }
 
 .cell-user {

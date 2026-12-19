@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { ModalComponent } from '../../../shared/modal/modal.component';
 import { EstadoFicha, tituloFicha } from '../../../shared/modal/estado-ficha';
 import { CasoDetalleComponent } from '../caso-detalle/caso-detalle.component';
@@ -45,7 +45,6 @@ const PRIORIDAD_CLASES: Record<string, string> = {
 })
 export class CasosListComponent implements OnInit {
   private casosService = inject(CasosService);
-  private router = inject(Router);
   readonly ficha = signal<EstadoFicha | null>(null);
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'caso', 'el'));
   private swal = inject(SwalService);
@@ -101,7 +100,6 @@ export class CasosListComponent implements OnInit {
     this.ficha.set(null);
     this.cargarCasos();
   }
-  nuevaAdmision(): void { this.router.navigate(['/casos/admision']); }
   verDetalle(id: string): void { this.ficha.set({ modo: 'ver', id }); }
   editarCaso(id: string, event: Event): void {
     event.stopPropagation();

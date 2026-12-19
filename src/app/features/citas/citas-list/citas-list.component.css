@@ -98,11 +98,11 @@
 }
 
 .cita-row:hover td {
-  background-color: #F8FAFC;
+  background-color: var(--color-fondo-base);
 }
 
 .cita-row:active td {
-  background-color: #F1F5F9;
+  background-color: var(--color-superficie-hover);
 }
 
 .cita-row.cita-hoy td {

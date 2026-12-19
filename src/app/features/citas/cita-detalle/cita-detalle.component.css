@@ -103,17 +103,6 @@
   padding: 1.5rem;
 }
 
-.card-title-group {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--color-primario);
-}
-
-.card-title-group i-lucide {
-  color: var(--color-acento-dorado);
-}
-
 /* Cronograma Pills */
 .schedule-pills {
   display: grid;
@@ -171,7 +160,7 @@
   align-items: center;
   gap: 0.85rem;
   padding: 0.85rem 1rem;
-  background: #FAFBFD;
+  background: var(--color-fondo-base);
   border: 1px solid var(--color-borde);
   border-radius: var(--radius-md);
 }
