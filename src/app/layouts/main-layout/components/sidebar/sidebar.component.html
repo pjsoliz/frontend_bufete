@@ -1,188 +1,54 @@
-<aside class="sidebar" [class.collapsed]="isCollapsed()">
-  <!-- Navegación Principal -->
+<aside class="sidebar" [class.collapsed]="isCollapsed()" [class.mobile-open]="mobileOpen()" aria-label="Menú principal">
   <nav class="sidebar-nav">
     <div class="nav-group">
-      @if (!isCollapsed()) {
-        <span class="group-label">GESTIÓN PRINCIPAL</span>
+      <span class="group-label">GESTIÓN PRINCIPAL</span>
+      @for (e of principal; track e.ruta) {
+        <a [routerLink]="e.ruta" routerLinkActive="active" class="nav-item" [attr.title]="e.ayuda" (click)="navegado.emit()">
+          <span class="nav-icon-wrapper"><i-lucide [name]="e.icono" [size]="20"></i-lucide></span>
+          <span class="nav-text">{{ e.texto }}</span>
+          <span class="active-indicator"></span>
+        </a>
       }
-
-      <!-- Dashboard -->
-      <a 
-        routerLink="/dashboard" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed() ? 'Panel de Control' : ''"
-      >
-        <div class="nav-icon-wrapper">
-          <i-lucide name="layout-dashboard" [size]="20"></i-lucide>
-        </div>
-        @if (!isCollapsed()) {
-          <span class="nav-text">Dashboard</span>
-        }
-        <div class="active-indicator"></div>
-      </a>
-
-      <!-- Citas -->
-      <a 
-        routerLink="/citas" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed() ? 'Gestión de Citas' : ''"
-      >
-        <div class="nav-icon-wrapper">
-          <i-lucide name="calendar" [size]="20"></i-lucide>
-        </div>
-        @if (!isCollapsed()) {
-          <span class="nav-text">Citas Jurídicas</span>
-        }
-        <div class="active-indicator"></div>
-      </a>
-
-      <!-- Casos Jurídicos -->
-      <a 
-        routerLink="/casos" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed() ? 'Gestión de Casos' : ''"
-      >
-        <div class="nav-icon-wrapper">
-          <i-lucide name="briefcase" [size]="20"></i-lucide>
-        </div>
-        @if (!isCollapsed()) {
-          <span class="nav-text">Casos</span>
-        }
-        <div class="active-indicator"></div>
-      </a>
-
-      <!-- Agente -->
-      <a 
-        routerLink="/agente" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed() ? 'Agente jurídico' : ''"
-      >
-        <div class="nav-icon-wrapper">
-          <i-lucide name="bot" [size]="20"></i-lucide>
-        </div>
-        @if (!isCollapsed()) {
-          <span class="nav-text">Agente</span>
-        }
-        <div class="active-indicator"></div>
-      </a>
-
-      <!-- Clientes -->
-      <a 
-        routerLink="/clientes" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed() ? 'Expedientes de Clientes' : ''"
-      >
-        <div class="nav-icon-wrapper">
-          <i-lucide name="user" [size]="20"></i-lucide>
-        </div>
-        @if (!isCollapsed()) {
-          <span class="nav-text">Clientes</span>
-        }
-        <div class="active-indicator"></div>
-      </a>
     </div>
 
-    <!-- Sección Administrativa (Solo Admin) -->
     @if (isAdmin()) {
       <div class="nav-group">
-        @if (!isCollapsed()) {
-          <span class="group-label">ADMINISTRACIÓN</span>
+        <span class="group-label">ADMINISTRACIÓN</span>
+        @for (e of administracion; track e.ruta) {
+          <a [routerLink]="e.ruta" routerLinkActive="active" class="nav-item" [attr.title]="e.ayuda" (click)="navegado.emit()">
+            <span class="nav-icon-wrapper"><i-lucide [name]="e.icono" [size]="20"></i-lucide></span>
+            <span class="nav-text">{{ e.texto }}</span>
+            <span class="active-indicator"></span>
+          </a>
         }
-
-        <!-- Analíticas & Reportes -->
-        <a 
-          routerLink="/reportes" 
-          routerLinkActive="active"
-          class="nav-item"
-          [title]="isCollapsed() ? 'Analíticas y Reportes' : ''"
-        >
-          <div class="nav-icon-wrapper">
-            <i-lucide name="chart-no-axes-combined" [size]="20"></i-lucide>
-          </div>
-          @if (!isCollapsed()) {
-            <span class="nav-text">Analíticas</span>
-          }
-          <div class="active-indicator"></div>
-        </a>
-
-        <!-- Usuarios del Sistema -->
-        <a 
-          routerLink="/usuarios" 
-          routerLinkActive="active"
-          class="nav-item"
-          [title]="isCollapsed() ? 'Usuarios del Sistema' : ''"
-        >
-          <div class="nav-icon-wrapper">
-            <i-lucide name="users" [size]="20"></i-lucide>
-          </div>
-          @if (!isCollapsed()) {
-            <span class="nav-text">Usuarios</span>
-          }
-          <div class="active-indicator"></div>
-        </a>
       </div>
     }
 
-    <!-- Sección Inferior: Soporte & Configuración -->
     <div class="nav-group nav-group-bottom">
       <div class="divider-dorado"></div>
-
-      <!-- Configuración -->
-      <a 
-        routerLink="/configuracion" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed() ? 'Configuración' : ''"
-      >
-        <div class="nav-icon-wrapper">
-          <i-lucide name="settings" [size]="20"></i-lucide>
-        </div>
-        @if (!isCollapsed()) {
-          <span class="nav-text">Configuración</span>
-        }
-        <div class="active-indicator"></div>
-      </a>
-
-      <!-- Ayuda -->
-      <a 
-        routerLink="/ayuda" 
-        routerLinkActive="active"
-        class="nav-item"
-        [title]="isCollapsed() ? 'Centro de Ayuda' : ''"
-      >
-        <div class="nav-icon-wrapper">
-          <i-lucide name="help-circle" [size]="20"></i-lucide>
-        </div>
-        @if (!isCollapsed()) {
-          <span class="nav-text">Centro de Ayuda</span>
-        }
-        <div class="active-indicator"></div>
-      </a>
+      @for (e of soporte; track e.ruta) {
+        <a [routerLink]="e.ruta" routerLinkActive="active" class="nav-item" [attr.title]="e.ayuda" (click)="navegado.emit()">
+          <span class="nav-icon-wrapper"><i-lucide [name]="e.icono" [size]="20"></i-lucide></span>
+          <span class="nav-text">{{ e.texto }}</span>
+          <span class="active-indicator"></span>
+        </a>
+      }
     </div>
   </nav>
 
-  <!-- Footer del Sidebar -->
-  @if (!isCollapsed()) {
-    <div class="sidebar-footer">
-      @if (currentUser()) {
-        <div class="footer-user-card">
-          <div class="user-role-badge">
-            <i-lucide [name]="getUserIcon()" [size]="14"></i-lucide>
-            <span>{{ getRolTexto() }}</span>
-          </div>
-          <div class="user-display-name">{{ currentUser()?.nombreCompleto || currentUser()?.nombre || 'Usuario Activo' }}</div>
+  <div class="sidebar-footer">
+    @if (currentUser()) {
+      <div class="footer-user-card">
+        <div class="user-role-badge">
+          <i-lucide [name]="getUserIcon()" [size]="14"></i-lucide>
+          <span>{{ getRolTexto() }}</span>
         </div>
-      }
-
-      <div class="security-pill">
-        <i-lucide name="shield-check" [size]="14"></i-lucide>
-        <span>Entorno Seguro Jurídico</span>
+        <div class="user-display-name">{{ currentUser()?.nombreCompleto || currentUser()?.nombre || 'Usuario Activo' }}</div>
       </div>
+    }
+    <div class="security-pill">
+      <i-lucide name="shield-check" [size]="14"></i-lucide>
+      <span class="nav-text">Entorno Seguro Jurídico</span>
     </div>
-  }
+  </div>
 </aside>

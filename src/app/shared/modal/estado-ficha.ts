@@ -10,3 +10,9 @@ export function tituloFicha(f: EstadoFicha | null, entidad: string, articulo: 'e
   if (f.modo === 'nuevo') return articulo === 'la' ? `Nueva ${entidad}` : `Nuevo ${entidad}`;
   return f.modo === 'editar' ? `Editar ${entidad}` : `Ficha de${articulo === 'la' ? ' la' : 'l'} ${entidad}`;
 }
+
+/** Tamaño estándar: ficha de lectura `lg`, formulario `md` (el caso es siempre `xl`, ver `esCaso`). */
+export function tamanoFicha(f: EstadoFicha | null, esCaso = false): 'md' | 'lg' | 'xl' {
+  if (esCaso) return 'xl';
+  return f?.modo === 'ver' ? 'lg' : 'md';
+}

@@ -121,7 +121,7 @@
                   <th>Área de Derecho</th>
                   <th>Urgencia</th>
                   <th>Estado</th>
-                  <th style="text-align: right;">Acciones</th>
+                  <th class="text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -184,7 +184,7 @@
                     </td>
 
                     <!-- Acciones Rápidas -->
-                    <td style="text-align: right;" (click)="$event.stopPropagation()">
+                    <td class="text-right" (click)="$event.stopPropagation()">
                       <div class="row-actions">
                         <button class="btn btn-secondary btn-icon-only btn-sm" (click)="verDetalle(cita.id)" title="Ver detalle del expediente">
                           <i-lucide name="eye" [size]="15"></i-lucide>
@@ -223,7 +223,7 @@
   }
 </div>
 
-<app-modal [abierto]="ficha() !== null" [titulo]="tituloModal()" tamano="lg" (cerrado)="cerrarFicha()">
+<app-modal [abierto]="ficha() !== null" [titulo]="tituloModal()" [tamano]="tamanoModal()" (cerrado)="cerrarFicha()">
   @if (ficha(); as f) {
     @if (f.modo === 'ver') {
       <app-cita-detalle [id]="f.id" [enModal]="true" (cerrar)="cerrarFicha()" (guardado)="alCambiar()" (editar)="ficha.set({ modo: 'editar', id: $event })" />

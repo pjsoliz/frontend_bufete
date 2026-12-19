@@ -1,13 +1,30 @@
-import { Component, OnInit, input, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, input, output, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService, UserPayload } from '../../../../core/services/auth.service';
 import { LucideAngularModule } from 'lucide-angular';
 
+interface EnlaceMenu { ruta: string; icono: string; texto: string; ayuda: string; }
+
+const PRINCIPAL: EnlaceMenu[] = [
+  { ruta: '/dashboard', icono: 'layout-dashboard', texto: 'Dashboard', ayuda: 'Panel de control' },
+  { ruta: '/citas', icono: 'calendar', texto: 'Citas Jurídicas', ayuda: 'Citas jurídicas' },
+  { ruta: '/casos', icono: 'briefcase', texto: 'Casos', ayuda: 'Casos' },
+  { ruta: '/agente', icono: 'bot', texto: 'Agente', ayuda: 'Agente jurídico' },
+  { ruta: '/clientes', icono: 'user', texto: 'Clientes', ayuda: 'Clientes' }
+];
+const ADMINISTRACION: EnlaceMenu[] = [
+  { ruta: '/reportes', icono: 'chart-no-axes-combined', texto: 'Analíticas', ayuda: 'Analíticas y reportes' },
+  { ruta: '/usuarios', icono: 'users', texto: 'Usuarios', ayuda: 'Usuarios del sistema' }
+];
+const SOPORTE: EnlaceMenu[] = [
+  { ruta: '/configuracion', icono: 'settings', texto: 'Configuración', ayuda: 'Configuración' },
+  { ruta: '/ayuda', icono: 'help-circle', texto: 'Centro de Ayuda', ayuda: 'Centro de ayuda' }
+];
+
 @Component({
   standalone: true,
   selector: 'app-sidebar',
-  imports: [CommonModule, RouterModule, LucideAngularModule],
+  imports: [RouterModule, LucideAngularModule],
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -16,42 +33,34 @@ export class SidebarComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
 
+  /** Escritorio: menú comprimido a solo iconos. */
   readonly isCollapsed = input<boolean>(false);
-  
+  /** Móvil: panel deslizante abierto. */
+  readonly mobileOpen = input<boolean>(false);
+  readonly navegado = output<void>();
+
+  readonly principal = PRINCIPAL;
+  readonly administracion = ADMINISTRACION;
+  readonly soporte = SOPORTE;
+
   readonly currentUser = signal<UserPayload | null>(null);
   readonly userRole = signal<string>('');
 
-  readonly isAdmin = computed(() => 
+  readonly isAdmin = computed(() =>
     this.userRole() === 'admin' || this.userRole() === 'administrador'
   );
 
   ngOnInit(): void {
-    this.cargarUsuarioActual();
-  }
-
-  private cargarUsuarioActual(): void {
     this.currentUser.set(this.authService.getUser());
     this.userRole.set(this.authService.getUserRole() || '');
   }
 
   getUserIcon(): string {
-    const role = this.userRole();
-    const icons: { [key: string]: string } = {
-      'admin': 'shield',
-      'administrador': 'shield',
-      'abogado': 'scale'
-    };
-    return icons[role] || 'user';
+    return this.isAdmin() ? 'shield' : this.userRole() === 'abogado' ? 'scale' : 'user';
   }
 
   getRolTexto(): string {
-    const role = this.userRole();
-    const textos: { [key: string]: string } = {
-      'admin': 'Administrador',
-      'administrador': 'Administrador',
-      'abogado': 'Abogado'
-    };
-    return textos[role] || 'Usuario';
+    return this.isAdmin() ? 'Administrador' : this.userRole() === 'abogado' ? 'Abogado' : 'Usuario';
   }
 
   cerrarSesion(): void {

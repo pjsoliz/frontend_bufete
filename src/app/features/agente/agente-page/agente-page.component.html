@@ -43,7 +43,7 @@
   </div>
 </div>
 
-<app-modal [abierto]="panel() !== null" [titulo]="titulo()" tamano="lg" (cerrado)="cerrarPanel()">
+<app-modal [abierto]="panel() !== null" [titulo]="titulo()" tamano="xl" (cerrado)="cerrarPanel()">
   @switch (panel()) {
     @case ('admision') {
       <app-accion-admision (vinculo)="alVincular($event)" (cerrar)="cerrarPanel()" />

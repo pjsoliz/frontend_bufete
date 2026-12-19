@@ -1,5 +1,5 @@
 .detalle-container {
-  max-width: 1320px;
+  max-width: none;
   margin: 0 auto;
   display: flex;
   flex-direction: column;

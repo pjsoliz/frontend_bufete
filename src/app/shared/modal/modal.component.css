@@ -58,7 +58,7 @@
 .modal-cerrar:hover { background: var(--color-superficie-hover); color: var(--color-texto-principal); }
 .modal-cerrar:focus-visible { outline: 2px solid var(--color-acento-dorado); outline-offset: 2px; }
 
-.modal-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: var(--spacing-lg); }
+.modal-cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--spacing-lg); }
 
 .modal-pie {
   display: flex;

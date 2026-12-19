@@ -4,7 +4,7 @@
    ========================================================================== */
 
 .dashboard-admin {
-  max-width: 1400px;
+  max-width: none;
   margin: 0 auto;
   display: flex;
   flex-direction: column;

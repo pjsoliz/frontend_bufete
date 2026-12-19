@@ -908,3 +908,88 @@ body:has(dialog.modal-centrado[open]) { overflow: hidden; }
 
 /* Las alertas (SweetAlert2) lanzadas desde un modal se montan dentro del <dialog>: deben cubrir la pantalla */
 dialog > .swal2-container { position: fixed; inset: 0; z-index: 2147483647; }
+
+/* ==========================================================================
+   UTILIDADES COMUNES (alineación, espaciado y color de iconos)
+   ========================================================================== */
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.mt-base { margin-top: var(--spacing-base); }
+.icono-dorado { color: var(--color-acento-dorado); }
+.icono-info { color: var(--color-info); flex-shrink: 0; }
+.fondo-suave { background: var(--color-fondo-base); }
+.stat-primario { background: var(--color-primario-light); color: var(--color-primario); }
+.stat-exito { background: var(--color-exito-bg); color: var(--color-exito); }
+.stat-info { background: var(--color-info-bg); color: var(--color-info); }
+.stat-dorado { background: var(--color-acento-dorado-light); color: var(--color-acento-dorado); }
+
+/* ==========================================================================
+   ICONOS ALINEADOS CON SU TEXTO
+   Cualquier elemento que combine icono + texto usa flex con centrado vertical y un hueco fijo.
+   ========================================================================== */
+.label-icono,
+.card-title,
+.card-header h2,
+.card-header h3,
+.card-header h4,
+.dropdown-link,
+.tab-icono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.label-icono > i-lucide,
+.btn > i-lucide,
+.badge > i-lucide,
+.form-label > i-lucide,
+.card-title > i-lucide,
+.card-header i-lucide,
+.table td > i-lucide,
+.table th > i-lucide {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.label-icono > i-lucide,
+.btn > i-lucide,
+.badge > i-lucide,
+.form-label > i-lucide,
+.card-title > i-lucide {
+  display: inline-flex;
+}
+.alert > i-lucide { margin-top: 0.1rem; }
+/* Celdas con icono + texto: envolver el contenido en .celda-icono */
+.celda-icono { display: inline-flex; align-items: center; gap: var(--spacing-xs); }
+.celda-icono > i-lucide { display: inline-flex; flex-shrink: 0; }
+/* Los iconos Lucide son SVG en línea: evitan el hueco de línea base bajo el texto */
+i-lucide { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; vertical-align: middle; line-height: 0; }
+i-lucide svg { display: block; }
+
+/* ==========================================================================
+   CONTENIDO DENTRO DE MODALES (un solo patrón: cabecera, cuerpo con scroll único, pie de acciones)
+   Las pantallas reutilizadas como modal pierden su ancho máximo y su margen propio.
+   ========================================================================== */
+dialog.modal-centrado .modal-cuerpo :is(.form-container, .detalle-container, .an-pagina, .bd-pagina, .revision) {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+dialog.modal-centrado .modal-cuerpo h1 { font-size: var(--font-size-xl); }
+dialog.modal-centrado .modal-cuerpo .form-actions-bar {
+  position: sticky;
+  bottom: calc(-1 * var(--spacing-lg));
+  z-index: 2;
+  margin: var(--spacing-base) calc(-1 * var(--spacing-lg)) calc(-1 * var(--spacing-lg));
+  padding: var(--spacing-md) var(--spacing-lg);
+  gap: var(--spacing-sm);
+  background: var(--color-superficie);
+  border-top: 1px solid var(--color-borde);
+}
+dialog.modal-centrado .modal-cuerpo .form-actions-bar .btn { padding: 0.55rem 1.15rem; font-size: var(--font-size-sm); border-radius: var(--radius-md); }
+@media (max-width: 640px) {
+  dialog.modal-centrado .modal-cuerpo .form-actions-bar {
+    bottom: calc(-1 * var(--spacing-md));
+    margin: var(--spacing-base) calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md));
+    padding-inline: var(--spacing-md);
+  }
+}

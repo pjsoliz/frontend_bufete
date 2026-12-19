@@ -2,224 +2,154 @@
   <header class="config-header">
     <div class="header-badge">
       <i-lucide name="settings" [size]="14"></i-lucide>
-      <span>Preferencias del Sistema</span>
+      <span>Cuenta</span>
     </div>
-    <h1>Configuración de Cuenta & Seguridad</h1>
-    <p>Administre sus datos personales, credenciales de acceso y preferencias del bufete.</p>
+    <h1>Configuración</h1>
+    <p>Sus datos personales, credenciales de acceso y preferencias de la interfaz en un solo lugar.</p>
   </header>
 
-  <div class="config-grid">
-    <!-- Perfil de Usuario -->
-    <div class="card config-card card-interactive" (click)="editarPerfil()">
-      <div class="card-icon-box">
-        <i-lucide name="user" [size]="28"></i-lucide>
-      </div>
-      <div class="card-text">
-        <h3>Perfil de Usuario</h3>
-        <p>Actualice su nombre completo y correo institucional.</p>
-      </div>
-      <button class="btn btn-secondary btn-sm" (click)="editarPerfil(); $event.stopPropagation()">
-        <i-lucide name="edit" [size]="15"></i-lucide>
-        <span>Editar Perfil</span>
-      </button>
+  <div class="card config-panel">
+    <div class="config-tabs" role="tablist" aria-label="Secciones de configuración">
+      @for (p of pestanas; track p.id) {
+        <button type="button" role="tab" class="config-tab" [class.activa]="pestana() === p.id"
+          [attr.aria-selected]="pestana() === p.id" (click)="elegirPestana(p.id)">
+          <i-lucide [name]="p.icono" [size]="16"></i-lucide>
+          <span>{{ p.texto }}</span>
+        </button>
+      }
     </div>
 
-    <!-- Seguridad -->
-    <div class="card config-card card-interactive" (click)="cambiarContrasena()">
-      <div class="card-icon-box gold-icon">
-        <i-lucide name="lock" [size]="28"></i-lucide>
-      </div>
-      <div class="card-text">
-        <h3>Credenciales & Seguridad</h3>
-        <p>Modifique su contraseña de acceso y mantenga su cuenta protegida.</p>
-      </div>
-      <button class="btn btn-primary btn-sm" (click)="cambiarContrasena(); $event.stopPropagation()">
-        <i-lucide name="key" [size]="15"></i-lucide>
-        <span>Cambiar Contraseña</span>
-      </button>
+    <div class="config-cuerpo" role="tabpanel">
+      @if (errorMessage()) {
+        <div class="alert alert-danger">
+          <i-lucide name="alert-circle" [size]="16"></i-lucide>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+      @if (successMessage()) {
+        <div class="alert alert-success">
+          <i-lucide name="check-circle" [size]="16"></i-lucide>
+          <span>{{ successMessage() }}</span>
+        </div>
+      }
+
+      @switch (pestana()) {
+        @case ('perfil') {
+          <h2 class="config-subtitulo">Perfil de usuario</h2>
+          <p class="config-ayuda">Actualice su nombre completo y su correo institucional.</p>
+          <div class="config-campos">
+            <div class="form-group">
+              <label class="form-label" for="perfil-nombre">
+                <i-lucide name="user" [size]="14"></i-lucide>
+                <span>Nombre completo</span>
+              </label>
+              <input id="perfil-nombre" type="text" class="form-control" placeholder="Ej: Lic. Juan Pérez García"
+                [ngModel]="perfilForm().nombreCompleto" (ngModelChange)="onPerfilFieldChange('nombreCompleto', $event)"
+                [disabled]="loading()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="perfil-email">
+                <i-lucide name="mail" [size]="14"></i-lucide>
+                <span>Correo institucional</span>
+              </label>
+              <input id="perfil-email" type="email" class="form-control" placeholder="juan.perez@genesis.com"
+                [ngModel]="perfilForm().email" (ngModelChange)="onPerfilFieldChange('email', $event)"
+                [disabled]="loading()" />
+            </div>
+          </div>
+          <div class="config-acciones">
+            <button type="button" class="btn btn-secondary" (click)="restablecerPerfil()" [disabled]="loading()">Descartar cambios</button>
+            <button type="button" class="btn btn-primary" (click)="guardarPerfil()" [disabled]="loading()">
+              @if (loading()) {
+                <div class="spinner spinner-sm"></div>
+                <span>Guardando...</span>
+              } @else {
+                <span>Guardar cambios</span>
+              }
+            </button>
+          </div>
+        }
+
+        @case ('seguridad') {
+          <h2 class="config-subtitulo">Cambiar contraseña</h2>
+          <p class="config-ayuda">Elija una contraseña segura y única.</p>
+          <div class="config-campos">
+            <div class="form-group">
+              <label class="form-label" for="pwd-actual">
+                <i-lucide name="lock" [size]="14"></i-lucide>
+                <span>Contraseña actual</span>
+              </label>
+              <input id="pwd-actual" type="password" class="form-control" placeholder="Ingrese su clave actual"
+                [ngModel]="seguridadForm().passwordActual" (ngModelChange)="onSeguridadFieldChange('passwordActual', $event)"
+                [disabled]="loading()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pwd-nuevo">
+                <i-lucide name="key" [size]="14"></i-lucide>
+                <span>Nueva contraseña</span>
+              </label>
+              <input id="pwd-nuevo" type="password" class="form-control" placeholder="Mínimo 6 caracteres"
+                [ngModel]="seguridadForm().passwordNuevo" (ngModelChange)="onSeguridadFieldChange('passwordNuevo', $event)"
+                [disabled]="loading()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pwd-confirm">
+                <i-lucide name="check" [size]="14"></i-lucide>
+                <span>Confirmar nueva contraseña</span>
+              </label>
+              <input id="pwd-confirm" type="password" class="form-control" placeholder="Repita la nueva contraseña"
+                [ngModel]="seguridadForm().passwordConfirmar" (ngModelChange)="onSeguridadFieldChange('passwordConfirmar', $event)"
+                [disabled]="loading()" />
+            </div>
+          </div>
+          <div class="password-checks">
+            <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo.length >= 6">
+              <i-lucide [name]="seguridadForm().passwordNuevo.length >= 6 ? 'check' : 'x'" [size]="14"></i-lucide>
+              <span>Mínimo 6 caracteres</span>
+            </div>
+            <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo === seguridadForm().passwordConfirmar && seguridadForm().passwordNuevo.length > 0">
+              <i-lucide [name]="seguridadForm().passwordNuevo === seguridadForm().passwordConfirmar && seguridadForm().passwordNuevo.length > 0 ? 'check' : 'x'" [size]="14"></i-lucide>
+              <span>Las contraseñas coinciden</span>
+            </div>
+          </div>
+          <div class="config-acciones">
+            <button type="button" class="btn btn-primary" (click)="guardarContrasena()" [disabled]="loading()">
+              @if (loading()) {
+                <div class="spinner spinner-sm"></div>
+                <span>Actualizando...</span>
+              } @else {
+                <span>Cambiar contraseña</span>
+              }
+            </button>
+          </div>
+        }
+
+        @case ('preferencias') {
+          <h2 class="config-subtitulo">Preferencias de la interfaz</h2>
+          <p class="config-ayuda">Se guardan en este navegador.</p>
+
+          <h3 class="config-grupo">Tema</h3>
+          <div class="tema-opciones" role="radiogroup" aria-label="Tema">
+            <button type="button" role="radio" class="tema-opcion" [class.activa]="preferencias.tema() === 'claro'"
+              [attr.aria-checked]="preferencias.tema() === 'claro'" (click)="elegirTema('claro')">
+              <i-lucide name="sun" [size]="20"></i-lucide>
+              <span>Claro</span>
+            </button>
+            <button type="button" role="radio" class="tema-opcion" [class.activa]="preferencias.tema() === 'oscuro'"
+              [attr.aria-checked]="preferencias.tema() === 'oscuro'" (click)="elegirTema('oscuro')">
+              <i-lucide name="moon" [size]="20"></i-lucide>
+              <span>Oscuro</span>
+            </button>
+          </div>
+
+          <h3 class="config-grupo">Menú lateral</h3>
+          <label class="config-interruptor" for="menu-plegado">
+            <input id="menu-plegado" type="checkbox" [checked]="preferencias.menuPlegado()"
+              (change)="preferencias.fijarMenuPlegado(!preferencias.menuPlegado())" />
+            <span>Mostrar el menú plegado (solo iconos) por defecto</span>
+          </label>
+        }
+      }
     </div>
   </div>
 </div>
-
-<!-- MODAL: Editar Perfil -->
-@if (mostrarModalPerfil()) {
-  <div class="modal-backdrop fade-in" (click)="cerrarModalPerfil()">
-    <div class="modal-card scale-in" (click)="$event.stopPropagation()">
-      <div class="modal-head">
-        <div class="head-info">
-          <h3>Editar Perfil</h3>
-          <p>Actualice su información personal institucional</p>
-        </div>
-        <button class="btn-close" (click)="cerrarModalPerfil()" aria-label="Cerrar modal">
-          <i-lucide name="x" [size]="18"></i-lucide>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        @if (errorMessage()) {
-          <div class="alert alert-danger">
-            <i-lucide name="alert-circle" [size]="16"></i-lucide>
-            <span>{{ errorMessage() }}</span>
-          </div>
-        }
-        @if (successMessage()) {
-          <div class="alert alert-success">
-            <i-lucide name="check-circle" [size]="16"></i-lucide>
-            <span>{{ successMessage() }}</span>
-          </div>
-        }
-
-        <div class="form-group">
-          <label class="form-label" for="perfil-nombre">
-            <i-lucide name="user" [size]="14"></i-lucide>
-            <span>Nombre Completo</span>
-          </label>
-          <input 
-            id="perfil-nombre"
-            type="text" 
-            [ngModel]="perfilForm().nombreCompleto"
-            (ngModelChange)="onPerfilFieldChange('nombreCompleto', $event)"
-            placeholder="Ej: Lic. Juan Pérez García"
-            class="form-control"
-            [disabled]="loading()"
-          />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="perfil-email">
-            <i-lucide name="mail" [size]="14"></i-lucide>
-            <span>Correo Institucional</span>
-          </label>
-          <input 
-            id="perfil-email"
-            type="email" 
-            [ngModel]="perfilForm().email"
-            (ngModelChange)="onPerfilFieldChange('email', $event)"
-            placeholder="juan.perez@genesis.com"
-            class="form-control"
-            [disabled]="loading()"
-          />
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn btn-secondary" (click)="cerrarModalPerfil()" [disabled]="loading()">
-          Cancelar
-        </button>
-        <button class="btn btn-primary" (click)="guardarPerfil()" [disabled]="loading()">
-          @if (loading()) {
-            <div class="spinner spinner-sm"></div>
-            <span>Guardando...</span>
-          } @else {
-            <span>Guardar Cambios</span>
-          }
-        </button>
-      </div>
-    </div>
-  </div>
-}
-
-<!-- MODAL: Cambiar Contraseña -->
-@if (mostrarModalSeguridad()) {
-  <div class="modal-backdrop fade-in" (click)="cerrarModalSeguridad()">
-    <div class="modal-card scale-in" (click)="$event.stopPropagation()">
-      <div class="modal-head">
-        <div class="head-info">
-          <h3>Cambiar Contraseña</h3>
-          <p>Asegúrese de elegir una contraseña segura y única</p>
-        </div>
-        <button class="btn-close" (click)="cerrarModalSeguridad()" aria-label="Cerrar modal">
-          <i-lucide name="x" [size]="18"></i-lucide>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        @if (errorMessage()) {
-          <div class="alert alert-danger">
-            <i-lucide name="alert-circle" [size]="16"></i-lucide>
-            <span>{{ errorMessage() }}</span>
-          </div>
-        }
-        @if (successMessage()) {
-          <div class="alert alert-success">
-            <i-lucide name="check-circle" [size]="16"></i-lucide>
-            <span>{{ successMessage() }}</span>
-          </div>
-        }
-
-        <div class="form-group">
-          <label class="form-label" for="pwd-actual">
-            <i-lucide name="lock" [size]="14"></i-lucide>
-            <span>Contraseña Actual</span>
-          </label>
-          <input 
-            id="pwd-actual"
-            type="password" 
-            [ngModel]="seguridadForm().passwordActual"
-            (ngModelChange)="onSeguridadFieldChange('passwordActual', $event)"
-            placeholder="Ingrese su clave actual"
-            class="form-control"
-            [disabled]="loading()"
-          />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="pwd-nuevo">
-            <i-lucide name="key" [size]="14"></i-lucide>
-            <span>Nueva Contraseña</span>
-          </label>
-          <input 
-            id="pwd-nuevo"
-            type="password" 
-            [ngModel]="seguridadForm().passwordNuevo"
-            (ngModelChange)="onSeguridadFieldChange('passwordNuevo', $event)"
-            placeholder="Mínimo 6 caracteres"
-            class="form-control"
-            [disabled]="loading()"
-          />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="pwd-confirm">
-            <i-lucide name="check" [size]="14"></i-lucide>
-            <span>Confirmar Nueva Contraseña</span>
-          </label>
-          <input 
-            id="pwd-confirm"
-            type="password" 
-            [ngModel]="seguridadForm().passwordConfirmar"
-            (ngModelChange)="onSeguridadFieldChange('passwordConfirmar', $event)"
-            placeholder="Repita la nueva contraseña"
-            class="form-control"
-            [disabled]="loading()"
-          />
-        </div>
-
-        <div class="password-checks">
-          <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo.length >= 6">
-            <i-lucide [name]="seguridadForm().passwordNuevo.length >= 6 ? 'check' : 'x'" [size]="14"></i-lucide>
-            <span>Mínimo 6 caracteres</span>
-          </div>
-          <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo === seguridadForm().passwordConfirmar && seguridadForm().passwordNuevo.length > 0">
-            <i-lucide [name]="seguridadForm().passwordNuevo === seguridadForm().passwordConfirmar && seguridadForm().passwordNuevo.length > 0 ? 'check' : 'x'" [size]="14"></i-lucide>
-            <span>Las contraseñas coinciden</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn btn-secondary" (click)="cerrarModalSeguridad()" [disabled]="loading()">
-          Cancelar
-        </button>
-        <button class="btn btn-primary" (click)="guardarContrasena()" [disabled]="loading()">
-          @if (loading()) {
-            <div class="spinner spinner-sm"></div>
-            <span>Actualizando...</span>
-          } @else {
-            <span>Cambiar Contraseña</span>
-          }
-        </button>
-      </div>
-    </div>
-  </div>
-}

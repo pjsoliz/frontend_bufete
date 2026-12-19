@@ -1,4 +1,4 @@
-import { CategoriaRiesgo, EntidadAnonimizada, RiesgoAnonimizacion } from '../models/anonimizacion.model';
+import { CATEGORIAS_ANONIMIZACION, CategoriaRiesgo, EntidadAnonimizada, RiesgoAnonimizacion, infoCategoria } from '../models/anonimizacion.model';
 
 export interface SegmentoOriginal {
   texto: string;
@@ -172,4 +172,13 @@ export function rangoSeleccionadoEnOriginal(texto: string): { inicio: number; fi
   while (inicio < fin && /\s/.test(texto[inicio])) inicio++;
   while (fin > inicio && /\s/.test(texto[fin - 1])) fin--;
   return fin > inicio ? { inicio, fin } : null;
+}
+
+/** Resumen por categoría de lo anonimizado (solo categorías con al menos un dato), con su tono de resaltado. */
+export function leyendaCobertura(cobertura: Record<string, number>): { categoria: string; etiqueta: string; matiz: number; total: number }[] {
+  const conocidas = CATEGORIAS_ANONIMIZACION.map((c) => c.valor as string);
+  const extra = Object.keys(cobertura).filter((k) => !conocidas.includes(k));
+  return [...conocidas, ...extra]
+    .filter((k) => (cobertura[k] ?? 0) > 0)
+    .map((k) => ({ categoria: k, ...infoCategoria(k), total: cobertura[k] }));
 }

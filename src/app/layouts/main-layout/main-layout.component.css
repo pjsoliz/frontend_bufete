@@ -21,9 +21,18 @@
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 1.75rem 2rem;
+  min-width: 0;
+  padding: 1.5rem clamp(1rem, 2vw, 2rem);
   background-color: var(--color-fondo-base);
   transition: padding var(--transition-normal);
+}
+
+/* Las pantallas usan todo el ancho disponible; solo se acota en monitores muy anchos. */
+.content-area > :not(router-outlet) {
+  display: block;
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
 }
 
 /* Overlay para cerrar sidebar en mobile con Apple Blur */
@@ -45,7 +54,7 @@
 
 @media (max-width: 768px) {
   .content-area {
-    padding: 1.25rem 1rem;
+    padding: 1rem;
   }
 
   .sidebar-overlay {

@@ -272,84 +272,8 @@
   margin-top: 0.15rem;
 }
 
-/* Modal Recuperar Contraseña */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  z-index: 2000;
-}
-
-.modal-card {
-  width: 100%;
-  max-width: 460px;
-  background: #FFFFFF;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-borde);
-  box-shadow: var(--sombra-modal);
-  overflow: hidden;
-}
-
-.modal-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 1.5rem 1.75rem 1rem 1.75rem;
-  border-bottom: 1px solid var(--color-divisor);
-}
-
-.head-info h3 {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-primario);
-}
-
-.head-info p {
-  font-size: 0.8125rem;
-  color: var(--color-texto-secundario);
-  margin-top: 0.2rem;
-}
-
-.btn-close {
-  background: var(--color-superficie-hover);
-  border: none;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--color-texto-secundario);
-  transition: transform 0.1s ease, color 0.15s ease;
-}
-
-.btn-close:hover {
-  color: var(--color-texto-principal);
-}
-
-.btn-close:active {
-  transform: scale(0.92);
-}
-
-.modal-body {
-  padding: 1.5rem 1.75rem;
-}
-
-.modal-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1rem 1.75rem 1.5rem 1.75rem;
-  border-top: 1px solid var(--color-divisor);
-  background: #FAFBFD;
+.recuperar-ayuda {
+  margin-bottom: var(--spacing-base);
 }
 
 @media (max-width: 900px) {

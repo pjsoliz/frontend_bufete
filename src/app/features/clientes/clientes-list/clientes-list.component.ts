@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } 
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { ModalComponent } from '../../../shared/modal/modal.component';
-import { EstadoFicha, tituloFicha } from '../../../shared/modal/estado-ficha';
+import { EstadoFicha, tituloFicha, tamanoFicha } from '../../../shared/modal/estado-ficha';
 import { ClienteDetalleComponent } from '../cliente-detalle/cliente-detalle.component';
 import { ClienteFormComponent } from '../cliente-form/cliente-form.component';
 import { FormsModule } from '@angular/forms';
@@ -45,6 +45,7 @@ export class ClientesListComponent implements OnInit {
   private router = inject(Router);
   readonly ficha = signal<EstadoFicha | null>(null);
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cliente', 'el'));
+  readonly tamanoModal = computed(() => tamanoFicha(this.ficha()));
   private swal = inject(SwalService);
   readonly esAdmin = inject(AuthService).isAdmin();
 
@@ -66,6 +67,7 @@ export class ClientesListComponent implements OnInit {
   readonly clientesFiltrados = computed(() => {
     const busqueda = this.filtroBusqueda().toLowerCase().trim();
     const plataforma = this.filtroPlatforma();
+    const marca = (c: Cliente): number => new Date(c.updatedAt ?? c.createdAt ?? 0).getTime() || 0;
     return this.clientes().filter(c => {
       const cumplePlataforma = plataforma === 'todos' || c.plataforma === plataforma;
       const cumpleBusqueda = !busqueda ||
@@ -73,7 +75,8 @@ export class ClientesListComponent implements OnInit {
         (c.telefono?.includes(busqueda) ?? false) ||
         (c.email?.toLowerCase().includes(busqueda) ?? false);
       return cumplePlataforma && cumpleBusqueda;
-    });
+    // Más reciente primero: la lista no trae casos ni actividad, la última modificación es lo más cercano.
+    }).sort((a, b) => marca(b) - marca(a));
   });
 
   ngOnInit(): void {

@@ -26,6 +26,7 @@ import {
 import {
   SegmentoOriginal,
   buscarFueraDeEntidades,
+  leyendaCobertura,
   rangoSeleccionadoEnOriginal,
   segmentarAnonimoConRiesgos,
   segmentarOriginal,
@@ -55,7 +56,6 @@ export class AnonimizacionRevisionComponent implements OnInit {
   private swal = inject(SwalService);
 
   readonly categorias = CATEGORIAS_ANONIMIZACION;
-  /** Enlazados desde la ruta (`withComponentInputBinding`) o pasados por el panel lateral. */
   readonly casoIdEntrada = input('', { alias: 'casoId' });
   readonly documentoIdEntrada = input('', { alias: 'documentoId' });
   readonly volverA = input<string | undefined>(undefined, { alias: 'volver' });
@@ -71,9 +71,10 @@ export class AnonimizacionRevisionComponent implements OnInit {
   readonly textoOriginal = signal('');
   readonly anon = signal<Anonimizacion | null>(null);
   readonly trabajando = signal(false);
-
   readonly seleccion = signal<Seleccion | null>(null);
   readonly categoriaNueva = signal<CategoriaAnonimizacion>('PERSONA');
+  /** Tipo elegido al cambiar la categoría de un dato ya oculto. */
+  readonly categoriaCambio = signal<CategoriaAnonimizacion>('PERSONA');
   /** Índice del segmento resaltado que el usuario pulsó (para «No es dato personal»). */
   readonly segmentoActivo = signal<number | null>(null);
   /** Riesgo rojo pulsado en la columna «Anonimizado». */
@@ -82,7 +83,6 @@ export class AnonimizacionRevisionComponent implements OnInit {
   readonly segmentosOriginal = computed(() => segmentarOriginal(this.textoOriginal(), this.anon()?.entidades ?? []));
   readonly riesgos = computed<RiesgoAnonimizacion[]>(() => this.anon()?.riesgos ?? []);
   readonly segmentosAnonimo = computed(() => segmentarAnonimoConRiesgos(this.anon()?.textoAnonimo ?? '', this.riesgos()));
-  /** Resultado del último intento de localizar un riesgo en el original (vacío si no hay nada que avisar). */
   readonly avisoBusqueda = signal('');
   private readonly cajaOriginal = viewChild<ElementRef<HTMLElement>>('cajaOriginal');
 
@@ -91,16 +91,8 @@ export class AnonimizacionRevisionComponent implements OnInit {
     return i === null ? null : this.segmentosOriginal()[i] ?? null;
   });
 
-  readonly leyenda = computed(() => {
-    const cobertura = this.anon()?.cobertura ?? {};
-    const conocidas = CATEGORIAS_ANONIMIZACION.map((c) => c.valor as string);
-    const extra = Object.keys(cobertura).filter((k) => !conocidas.includes(k));
-    return [...conocidas, ...extra]
-      .filter((k) => (cobertura[k] ?? 0) > 0)
-      .map((k) => ({ categoria: k, ...infoCategoria(k), total: cobertura[k] }));
-  });
+  readonly leyenda = computed(() => leyendaCobertura(this.anon()?.cobertura ?? {}));
   readonly totalDatos = computed(() => this.leyenda().reduce((suma, l) => suma + l.total, 0));
-
   ngOnInit(): void {
     this.casoId.set(this.casoIdEntrada());
     this.docId.set(this.documentoIdEntrada());
@@ -172,10 +164,7 @@ export class AnonimizacionRevisionComponent implements OnInit {
     });
   }
 
-  private documentoInexistente(): void {
-    this.swal.toast('El documento ya no existe', 'error');
-    this.volver();
-  }
+  private documentoInexistente(): void { this.swal.toast('El documento ya no existe', 'error'); this.volver(); }
 
   private alFallar(err: HttpErrorResponse): void {
     if (err.status === 404) return this.documentoInexistente();
@@ -213,7 +202,18 @@ export class AnonimizacionRevisionComponent implements OnInit {
   elegirSegmento(indice: number): void {
     if (window.getSelection()?.isCollapsed === false) return; // fue un arrastre de selección, no una pulsación
     this.seleccion.set(null);
-    this.segmentoActivo.set(this.segmentoActivo() === indice ? null : indice);
+    const activar = this.segmentoActivo() !== indice;
+    this.segmentoActivo.set(activar ? indice : null);
+    const ent = this.segmentosOriginal()[indice]?.entidad;
+    if (activar && ent) this.categoriaCambio.set((this.categorias.find((c) => c.valor === ent.categoria)?.valor ?? 'PERSONA') as CategoriaAnonimizacion);
+  }
+
+  /** Cambiar tipo: la API no tiene operación propia; se quita el dato y se agrega el mismo rango con otra categoría en un solo ajuste. */
+  cambiarTipo(): void {
+    const seg = this.entidadActiva();
+    if (!seg?.entidad || seg.entidad.categoria === this.categoriaCambio()) return;
+    const rango = { inicio: seg.inicio, fin: seg.fin };
+    this.aplicar({ agregar: [{ ...rango, categoria: this.categoriaCambio() }], quitar: [rango] });
   }
 
   noEsDatoPersonal(): void {

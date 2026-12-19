@@ -104,7 +104,7 @@
                   <th>Rol Asignado</th>
                   <th>Estado</th>
                   <th>Último Acceso</th>
-                  <th style="text-align: right;">Acciones</th>
+                  <th class="text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -172,7 +172,7 @@
                     </td>
 
                     <!-- Acciones -->
-                    <td style="text-align: right;" (click)="$event.stopPropagation()">
+                    <td class="text-right" (click)="$event.stopPropagation()">
                       <div class="row-actions">
                         <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarUsuario(usuario.id, $event)" title="Editar">
                           <i-lucide name="pencil" [size]="15"></i-lucide>

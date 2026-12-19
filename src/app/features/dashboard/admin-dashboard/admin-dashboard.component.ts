@@ -9,7 +9,7 @@ import { AbogadosService } from '../../../core/services/abogados.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LucideAngularModule } from 'lucide-angular';
 import { ModalComponent } from '../../../shared/modal/modal.component';
-import { EstadoFicha, tituloFicha } from '../../../shared/modal/estado-ficha';
+import { EstadoFicha, tituloFicha, tamanoFicha } from '../../../shared/modal/estado-ficha';
 import { CitaDetalleComponent } from '../../citas/cita-detalle/cita-detalle.component';
 import { CitaFormComponent } from '../../citas/cita-form/cita-form.component';
 import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
@@ -263,6 +263,7 @@ export class DashboardAdminComponent implements OnInit {
   /** Las citas se abren en un modal sobre el panel, sin cambiar de ruta. */
   readonly ficha = signal<EstadoFicha | null>(null);
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cita', 'la'));
+  readonly tamanoModal = computed(() => tamanoFicha(this.ficha()));
   verCita(id: string): void { this.ficha.set({ modo: 'ver', id }); }
   nuevaCita(): void { this.ficha.set({ modo: 'nuevo' }); }
   cerrarFicha(): void { this.ficha.set(null); }

@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { PreferenciasService } from './core/services/preferencias.service';
 
 @Component({
   standalone: true,
@@ -11,4 +12,8 @@ import { RouterOutlet } from '@angular/router';
 })
 export class AppComponent {
   title = 'Genesis Integrales';
+  constructor() {
+    // Al inyectarlo se aplica el tema guardado desde el primer render.
+    inject(PreferenciasService);
+  }
 }

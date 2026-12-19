@@ -47,9 +47,9 @@
     </section>
 
     @if (seleccion(); as s) {
-      <div class="card barra-accion" role="group" aria-label="Anonimizar el texto seleccionado">
+      <div class="card barra-accion" role="group" aria-label="Ocultar el texto seleccionado">
         <span class="barra-texto">Seleccionado: <q>{{ s.vista }}</q></span>
-        <label class="visually-hidden" for="cat-nueva">Categoría</label>
+        <label class="barra-etiqueta" for="cat-nueva">Ocultar como</label>
         <select id="cat-nueva" class="form-control" [ngModel]="categoriaNueva()" (ngModelChange)="categoriaNueva.set($event)">
           @for (c of categorias; track c.valor) {
             <option [value]="c.valor">{{ c.etiqueta }}</option>
@@ -57,7 +57,7 @@
         </select>
         <button type="button" class="btn btn-primary btn-sm" (click)="anonimizarTambien()" [disabled]="trabajando()">
           <i-lucide name="shield-check" [size]="15"></i-lucide>
-          <span>Anonimizar también</span>
+          <span>Ocultar</span>
         </button>
         <button type="button" class="btn btn-secondary btn-sm" (click)="cancelarSeleccion()">Cancelar</button>
       </div>
@@ -65,11 +65,21 @@
 
     @if (entidadActiva(); as e) {
       @if (e.entidad; as ent) {
-        <div class="card barra-accion" role="group" aria-label="Quitar dato anonimizado">
+        <div class="card barra-accion" role="group" aria-label="Dato ocultado">
           <span class="barra-texto">{{ etiqueta(ent.categoria) }} ({{ ent.seudonimo }}): <q>{{ e.texto }}</q></span>
-          <button type="button" class="btn btn-danger btn-sm" (click)="noEsDatoPersonal()" [disabled]="trabajando()">
-            <i-lucide name="eye-off" [size]="15"></i-lucide>
-            <span>No es dato personal</span>
+          <label class="barra-etiqueta" for="cat-cambio">Tipo</label>
+          <select id="cat-cambio" class="form-control" [ngModel]="categoriaCambio()" (ngModelChange)="categoriaCambio.set($event)">
+            @for (c of categorias; track c.valor) {
+              <option [value]="c.valor">{{ c.etiqueta }}</option>
+            }
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" (click)="cambiarTipo()" [disabled]="trabajando() || categoriaCambio() === ent.categoria">
+            <i-lucide name="replace" [size]="15"></i-lucide>
+            <span>Cambiar tipo</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="noEsDatoPersonal()" [disabled]="trabajando()">
+            <i-lucide name="eye" [size]="15"></i-lucide>
+            <span>Mostrar (no es dato)</span>
           </button>
           <button type="button" class="btn btn-secondary btn-sm" (click)="segmentoActivo.set(null)">Cancelar</button>
         </div>
@@ -82,7 +92,7 @@
     <div class="columnas" [class.columnas-ocupadas]="trabajando()" [attr.aria-busy]="trabajando()">
       <section class="card columna" aria-labelledby="titulo-original">
         <h2 id="titulo-original" class="columna-titulo">Original</h2>
-        <p class="columna-ayuda">Selecciona un texto para anonimizarlo, o pulsa un resaltado para quitarlo.</p>
+        <p class="columna-ayuda">Selecciona un texto para ocultarlo, o pulsa un resaltado para mostrarlo o cambiar su tipo.</p>
         <div #cajaOriginal class="texto" tabindex="0" (mouseup)="alSoltarEnOriginal()" (keyup.shift.arrowright)="alSoltarEnOriginal()"
           (keyup.shift.arrowleft)="alSoltarEnOriginal()" (keyup.shift.arrowdown)="alSoltarEnOriginal()"
           (keyup.shift.arrowup)="alSoltarEnOriginal()">@for (s of segmentosOriginal(); track $index) {@if (s.entidad; as ent) {<span class="resaltado resaltado-boton" role="button" tabindex="0"

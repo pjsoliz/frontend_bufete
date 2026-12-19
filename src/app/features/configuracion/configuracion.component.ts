@@ -1,20 +1,22 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { StorageService } from '../../core/services/storage.service';
 import { UsuariosService } from '../../core/services/usuarios.service';
+import { PreferenciasService, TemaInterfaz } from '../../core/services/preferencias.service';
 import { LucideAngularModule } from 'lucide-angular';
 
 interface PerfilForm { nombreCompleto: string; email: string; }
 interface SeguridadForm { passwordActual: string; passwordNuevo: string; passwordConfirmar: string; }
 interface CurrentUser { id?: string; nombreCompleto?: string; email?: string; rol?: string; [key: string]: unknown; }
+export type PestanaConfig = 'perfil' | 'seguridad' | 'preferencias';
+
+const FORM_SEGURIDAD_VACIO: SeguridadForm = { passwordActual: '', passwordNuevo: '', passwordConfirmar: '' };
 
 @Component({
   standalone: true,
   selector: 'app-configuracion',
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule],
   templateUrl: './configuracion.component.html',
   styleUrls: ['./configuracion.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -23,16 +25,22 @@ export class ConfiguracionComponent implements OnInit {
   private authService = inject(AuthService);
   private storage = inject(StorageService);
   private usuariosService = inject(UsuariosService);
+  readonly preferencias = inject(PreferenciasService);
+
+  readonly pestanas: { id: PestanaConfig; texto: string; icono: string }[] = [
+    { id: 'perfil', texto: 'Perfil', icono: 'user' },
+    { id: 'seguridad', texto: 'Seguridad', icono: 'lock' },
+    { id: 'preferencias', texto: 'Preferencias', icono: 'sliders-horizontal' }
+  ];
+  readonly pestana = signal<PestanaConfig>('perfil');
 
   readonly currentUser = signal<CurrentUser | null>(null);
-  readonly mostrarModalPerfil = signal(false);
-  readonly mostrarModalSeguridad = signal(false);
   readonly loading = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
 
   readonly perfilForm = signal<PerfilForm>({ nombreCompleto: '', email: '' });
-  readonly seguridadForm = signal<SeguridadForm>({ passwordActual: '', passwordNuevo: '', passwordConfirmar: '' });
+  readonly seguridadForm = signal<SeguridadForm>({ ...FORM_SEGURIDAD_VACIO });
 
   ngOnInit(): void { this.cargarUsuarioActual(); }
 
@@ -44,15 +52,16 @@ export class ConfiguracionComponent implements OnInit {
     }
   }
 
-  editarPerfil(): void {
-    this.mostrarModalPerfil.set(true);
+  elegirPestana(id: PestanaConfig): void {
+    this.pestana.set(id);
     this.errorMessage.set('');
     this.successMessage.set('');
   }
 
-  cerrarModalPerfil(): void {
-    this.mostrarModalPerfil.set(false);
+  restablecerPerfil(): void {
     this.cargarUsuarioActual();
+    this.errorMessage.set('');
+    this.successMessage.set('');
   }
 
   guardarPerfil(): void {
@@ -63,6 +72,7 @@ export class ConfiguracionComponent implements OnInit {
     }
     this.loading.set(true);
     this.errorMessage.set('');
+    this.successMessage.set('');
     const userId = this.authService.getUserId();
 
     this.usuariosService.updateUsuario(userId!, {
@@ -75,7 +85,6 @@ export class ConfiguracionComponent implements OnInit {
         this.currentUser.set(updatedUser as CurrentUser);
         this.successMessage.set('Perfil actualizado exitosamente');
         this.loading.set(false);
-        setTimeout(() => this.cerrarModalPerfil(), 1500);
       },
       error: () => {
         this.errorMessage.set('Error al actualizar el perfil. Intenta de nuevo.');
@@ -84,20 +93,9 @@ export class ConfiguracionComponent implements OnInit {
     });
   }
 
-  cambiarContrasena(): void {
-    this.mostrarModalSeguridad.set(true);
-    this.errorMessage.set('');
-    this.successMessage.set('');
-    this.seguridadForm.set({ passwordActual: '', passwordNuevo: '', passwordConfirmar: '' });
-  }
-
-  cerrarModalSeguridad(): void {
-    this.mostrarModalSeguridad.set(false);
-    this.seguridadForm.set({ passwordActual: '', passwordNuevo: '', passwordConfirmar: '' });
-  }
-
   guardarContrasena(): void {
     const form = this.seguridadForm();
+    this.successMessage.set('');
     if (!form.passwordActual || !form.passwordNuevo || !form.passwordConfirmar) {
       this.errorMessage.set('Todos los campos son obligatorios');
       return;
@@ -117,8 +115,8 @@ export class ConfiguracionComponent implements OnInit {
     this.usuariosService.updateUsuario(userId!, { password: form.passwordNuevo }).subscribe({
       next: () => {
         this.successMessage.set('Contraseña actualizada exitosamente');
+        this.seguridadForm.set({ ...FORM_SEGURIDAD_VACIO });
         this.loading.set(false);
-        setTimeout(() => this.cerrarModalSeguridad(), 1500);
       },
       error: () => {
         this.errorMessage.set('Error al cambiar la contraseña. Verifica que la contraseña actual sea correcta.');
@@ -133,5 +131,9 @@ export class ConfiguracionComponent implements OnInit {
 
   onSeguridadFieldChange(field: keyof SeguridadForm, value: string): void {
     this.seguridadForm.update(f => ({ ...f, [field]: value }));
+  }
+
+  elegirTema(tema: TemaInterfaz): void {
+    this.preferencias.fijarTema(tema);
   }
 }

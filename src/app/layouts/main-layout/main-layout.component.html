@@ -1,16 +1,16 @@
 <div class="main-layout">
   <app-navbar (sidebarToggle)="toggleSidebar()"></app-navbar>
-  
+
   <div class="layout-container">
-    <app-sidebar [isCollapsed]="sidebarCollapsed()"></app-sidebar>
-    
-    <!-- Overlay para móviles -->
-    <div 
-      class="sidebar-overlay" 
-      [class.active]="!sidebarCollapsed()" 
-      (click)="toggleSidebar()">
-    </div>
-    
+    <app-sidebar
+      [isCollapsed]="preferencias.menuPlegado()"
+      [mobileOpen]="menuMovilAbierto()"
+      (navegado)="cerrarMenuMovil()">
+    </app-sidebar>
+
+    <!-- Fondo para cerrar el menú deslizante en móvil -->
+    <div class="sidebar-overlay" [class.active]="menuMovilAbierto()" (click)="cerrarMenuMovil()"></div>
+
     <main class="content-area">
       <router-outlet></router-outlet>
     </main>

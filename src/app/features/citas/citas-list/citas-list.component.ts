@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } 
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { ModalComponent } from '../../../shared/modal/modal.component';
-import { EstadoFicha, tituloFicha } from '../../../shared/modal/estado-ficha';
+import { EstadoFicha, tituloFicha, tamanoFicha } from '../../../shared/modal/estado-ficha';
 import { CitaDetalleComponent } from '../cita-detalle/cita-detalle.component';
 import { CitaFormComponent } from '../cita-form/cita-form.component';
 import { FormsModule } from '@angular/forms';
@@ -58,6 +58,7 @@ export class CitasListComponent implements OnInit {
   private router = inject(Router);
   readonly ficha = signal<EstadoFicha | null>(null);
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cita', 'la'));
+  readonly tamanoModal = computed(() => tamanoFicha(this.ficha()));
   private swal = inject(SwalService);
 
   readonly citas = signal<Cita[]>([]);

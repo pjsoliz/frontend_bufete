@@ -110,7 +110,7 @@
                   <th>Prioridad</th>
                   <th>Estado</th>
                   <th>Inicio</th>
-                  <th style="text-align: right;">Acciones</th>
+                  <th class="text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,7 +144,7 @@
                       </span>
                     </td>
                     <td>{{ formatearFecha(caso.fechaInicio) }}</td>
-                    <td style="text-align: right;" (click)="$event.stopPropagation()">
+                    <td class="text-right" (click)="$event.stopPropagation()">
                       <div class="row-actions">
                         <button class="btn btn-secondary btn-icon-only btn-sm" (click)="verDetalle(caso.id)" title="Ver Expediente">
                           <i-lucide name="eye" [size]="15"></i-lucide>
