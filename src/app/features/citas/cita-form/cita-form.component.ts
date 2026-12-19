@@ -194,7 +194,7 @@ export class CitaFormComponent implements OnInit {
         const updateData: Record<string, unknown> = {
           fecha: formValue.fecha,
           hora: formValue.hora,
-          abogadoId: formValue.abogadoId,
+          ...(formValue.abogadoId ? { abogadoId: formValue.abogadoId } : {}),
           areaDerechoId: formValue.areaDerechoId,
           tipoCasoId: formValue.tipoCasoId,
           tipoCitaId: formValue.tipoCitaId,
@@ -214,7 +214,7 @@ export class CitaFormComponent implements OnInit {
           fecha: formValue.fecha,
           hora: formValue.hora,
           clienteId: formValue.clienteId,
-          abogadoId: formValue.abogadoId,
+          abogadoId: formValue.abogadoId || undefined,
           areaDerechoId: formValue.areaDerechoId,
           tipoCasoId: formValue.tipoCasoId,
           tipoCitaId: formValue.tipoCitaId,
