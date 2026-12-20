@@ -112,13 +112,9 @@
         <div class="form-group">
           <label class="form-label" for="etapaProcesal"><i-lucide name="list" [size]="16"></i-lucide><span>Etapa Procesal *</span></label>
           <select id="etapaProcesal" formControlName="etapaProcesal" class="form-control">
-            <option value="inicio">Inicio / Recepción</option>
-            <option value="demanda">Demanda Inicial</option>
-            <option value="contestacion">Contestación</option>
-            <option value="audiencia_preliminar">Audiencia Preliminar</option>
-            <option value="prueba">Etapa Probatoria</option>
-            <option value="alegatos">Alegatos</option>
-            <option value="resolucion">Resolución / Sentencia</option>
+            @for (e of etapasDisponibles(); track e.clave) {
+              <option [value]="e.clave">{{ e.nombre }}</option>
+            }
           </select>
         </div>
 

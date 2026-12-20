@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
+import { ETAPAS } from '../../../core/models/etapas';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -50,6 +51,14 @@ export class CasoFormComponent implements OnInit {
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
   readonly errorMessage = signal('');
+
+  /** Etapas elegibles: al editar solo se puede mantener la actual o avanzar (el backend rechaza retroceder). */
+  readonly etapaOriginal = signal<string | null>(null);
+  readonly etapasDisponibles = computed(() => {
+    const original = this.etapaOriginal();
+    const desde = original ? ETAPAS.findIndex(e => e.clave === original) : 0;
+    return ETAPAS.slice(Math.max(desde, 0));
+  });
 
   readonly clientes = signal<Cliente[]>([]);
   readonly abogados = signal<CatalogoItem[]>([]);
@@ -127,6 +136,7 @@ export class CasoFormComponent implements OnInit {
           fechaInicio: caso.fechaInicio,
           fechaProximoVencimiento: caso.fechaProximoVencimiento ?? ''
         });
+        this.etapaOriginal.set(caso.etapaProcesal);
         this.loading.set(false);
       },
       error: () => {

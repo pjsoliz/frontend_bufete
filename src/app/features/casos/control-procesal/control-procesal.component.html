@@ -1,0 +1,102 @@
+@if (cargando()) {
+  <div class="card estado-caja" role="status">
+    <div class="spinner spinner-gold"></div>
+    <p class="text-muted">Cargando el control procesal...</p>
+  </div>
+} @else if (error()) {
+  <div class="card estado-caja" role="alert">
+    <i-lucide name="alert-triangle" [size]="32"></i-lucide>
+    <p>{{ error() }}</p>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">
+      <i-lucide name="refresh-cw" [size]="15"></i-lucide>
+      <span>Reintentar</span>
+    </button>
+  </div>
+} @else if (control(); as c) {
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <i-lucide name="activity" [size]="18"></i-lucide>
+        <h2 class="card-title">Control procesal</h2>
+      </div>
+    </div>
+    <div class="card-body cuerpo">
+      <div class="metricas">
+        <app-tarjeta-metrica icono="clock" tono="marino" [valor]="c.resumen.diasTotales" etiqueta="Días de proceso" />
+        <app-tarjeta-metrica icono="activity" tono="dorado" [valor]="c.resumen.diasEnEtapaActual" etiqueta="Días en la etapa actual" />
+        <app-tarjeta-metrica icono="scale" tono="marino" [valor]="c.resumen.actuacionesJuzgado" etiqueta="Actuaciones de juzgado" />
+        <app-tarjeta-metrica icono="briefcase" tono="info" [valor]="c.resumen.actuacionesDespacho" etiqueta="Actuaciones de despacho" />
+        <app-tarjeta-metrica icono="calendar-check" tono="dorado" [valor]="ultima()" etiqueta="Última actuación" />
+      </div>
+
+      <div class="barra">
+        <div class="barra-estado">
+          <label class="form-label" for="cp-estado"><i-lucide name="tag" [size]="16"></i-lucide><span>Estado del caso</span></label>
+          <select id="cp-estado" class="form-control form-control-sm" [ngModel]="selectorEstado()" (ngModelChange)="estadoElegido.set($event)">
+            @for (e of estados; track e.valor) {
+              <option [value]="e.valor">{{ e.etiqueta }}</option>
+            }
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="guardarEstado()"
+            [disabled]="guardando() || selectorEstado() === estadoCaso()">
+            <i-lucide name="save" [size]="15"></i-lucide>
+            <span>Guardar estado</span>
+          </button>
+        </div>
+
+        <div class="barra-avance">
+          @if (motivoBloqueo(); as motivo) {
+            <span class="motivo"><i-lucide name="info" [size]="15"></i-lucide><span>{{ motivo }}</span></span>
+          }
+          <button type="button" class="btn btn-primary" [disabled]="motivoBloqueo() !== null || guardando()" (click)="modalAbierto.set(true)">
+            <i-lucide name="arrow-right" [size]="16"></i-lucide>
+            <span>Avanzar a: {{ c.siguiente?.nombre ?? 'sin etapa siguiente' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <app-flujo-etapas [etapas]="c.etapas" [actuaciones]="c.actuaciones" />
+    </div>
+  </section>
+
+  <div class="rejilla">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <i-lucide name="bar-chart-3" [size]="18"></i-lucide>
+          <h2 class="card-title">Duración por etapa</h2>
+        </div>
+      </div>
+      <div class="card-body">
+        <app-duracion-etapas [etapas]="c.etapas" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <i-lucide name="plus" [size]="18"></i-lucide>
+          <h2 class="card-title">Nueva actuación</h2>
+        </div>
+      </div>
+      <div class="card-body">
+        <app-nueva-actuacion [guardando]="guardando()" (registrar)="registrar($event)" />
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <i-lucide name="clipboard-list" [size]="18"></i-lucide>
+        <h2 class="card-title">Línea de tiempo de actuaciones</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <app-carriles-actuaciones [actuaciones]="c.actuaciones" [etapas]="c.etapas" />
+    </div>
+  </section>
+
+  <app-avanzar-etapa-modal [abierto]="modalAbierto()" [etapas]="c.etapas" [sugerida]="c.siguiente?.clave ?? null"
+    [guardando]="guardando()" (confirmado)="avanzar($event)" (cancelar)="modalAbierto.set(false)" />
+}

@@ -3,9 +3,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DocumentoResumen } from '../models/documento.model';
+import { EtapaProcesal } from '../models/etapas';
+import { AmbitoActuacion, AvanzarEtapaDto, ControlProcesal } from '../models/control-procesal.model';
 
+export type { EtapaProcesal };
 export type EstadoCaso = 'en_evaluacion' | 'en_proceso' | 'audiencia' | 'sentencia' | 'cerrado' | 'archivado';
-export type EtapaProcesal = 'inicio' | 'demanda' | 'contestacion' | 'audiencia_preliminar' | 'prueba' | 'alegatos' | 'resolucion';
 export type PrioridadCaso = 'alta' | 'media' | 'baja';
 
 export interface CasoActuacion {
@@ -87,12 +89,20 @@ export class CasosService {
     return this.http.put<Caso>(`${this.apiUrl}/${id}`, dto);
   }
 
-  updateEstado(id: string, estado: EstadoCaso, etapaProcesal?: EtapaProcesal, nota?: string): Observable<Caso> {
-    return this.http.patch<Caso>(`${this.apiUrl}/${id}/estado`, { estado, etapaProcesal, nota });
+  updateEstado(id: string, estado: EstadoCaso, nota?: string): Observable<Caso> {
+    return this.http.patch<Caso>(`${this.apiUrl}/${id}/estado`, { estado, nota });
   }
 
-  addActuacion(id: string, tipo: string, titulo: string, descripcion?: string): Observable<CasoActuacion> {
-    return this.http.post<CasoActuacion>(`${this.apiUrl}/${id}/actuaciones`, { tipo, titulo, descripcion });
+  addActuacion(id: string, tipo: string, titulo: string, descripcion?: string, ambito?: AmbitoActuacion, fecha?: string): Observable<CasoActuacion> {
+    return this.http.post<CasoActuacion>(`${this.apiUrl}/${id}/actuaciones`, { tipo, titulo, descripcion, ambito, fecha });
+  }
+
+  getControlProcesal(id: string): Observable<ControlProcesal> {
+    return this.http.get<ControlProcesal>(`${this.apiUrl}/${id}/control-procesal`);
+  }
+
+  avanzarEtapa(id: string, dto: AvanzarEtapaDto): Observable<ControlProcesal> {
+    return this.http.post<ControlProcesal>(`${this.apiUrl}/${id}/etapa/avanzar`, dto);
   }
 
   deleteCaso(id: string): Observable<{ message: string }> {

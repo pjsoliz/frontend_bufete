@@ -60,6 +60,8 @@
         </div>
       </header>
 
+      <app-control-procesal [casoId]="c.id" [estadoCaso]="c.estado" (cambio)="refrescarCaso()" />
+
       <div class="detalle-grid">
         <!-- Columna Izquierda -->
         <div class="detail-column">
@@ -97,89 +99,10 @@
             </div>
           </div>
 
-          <!-- Línea de tiempo de Actuaciones -->
-          <div class="card detail-card">
-            <div class="card-header card-header-gold">
-              <div class="card-title-group">
-                <i-lucide name="activity" [size]="18"></i-lucide>
-                <h2 class="card-title">Línea de Tiempo & Actuaciones</h2>
-              </div>
-            </div>
-            <div class="card-body">
-              <div class="actuacion-form">
-                <input type="text" class="form-control" placeholder="Título de la actuación o nota..."
-                  [ngModel]="tituloActuacion()" (ngModelChange)="tituloActuacion.set($event)" />
-                <textarea rows="2" class="form-control" placeholder="Detalle opcional..."
-                  [ngModel]="notaActuacion()" (ngModelChange)="notaActuacion.set($event)"></textarea>
-                <button class="btn btn-primary btn-sm" (click)="agregarActuacion()"
-                  [disabled]="!tituloActuacion().trim() || guardando()">
-                  <i-lucide name="plus" [size]="15"></i-lucide>
-                  <span>Registrar Actuación</span>
-                </button>
-              </div>
-
-              <div class="timeline">
-                @for (act of c.actuaciones || []; track act.id) {
-                  <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                      <div class="timeline-head">
-                        <strong>{{ act.titulo }}</strong>
-                        <span>{{ formatearFecha(act.createdAt) }}</span>
-                      </div>
-                      @if (act.descripcion) {
-                        <p>{{ act.descripcion }}</p>
-                      }
-                    </div>
-                  </div>
-                } @empty {
-                  <p class="text-muted">Sin actuaciones registradas todavía.</p>
-                }
-              </div>
-            </div>
-          </div>
         </div>
 
         <!-- Columna Derecha -->
         <div class="detail-column">
-          <div class="card detail-card">
-            <div class="card-header">
-              <div class="card-title-group">
-              <i-lucide name="sliders-horizontal" [size]="18"></i-lucide>
-              <h2 class="card-title">Control Procesal</h2>
-            </div>
-            </div>
-            <div class="card-body control-form">
-              <div class="form-group">
-                <label class="form-label" for="det-estado"><i-lucide name="activity" [size]="16"></i-lucide><span>Estado</span></label>
-                <select id="det-estado" class="form-control" [ngModel]="nuevoEstado()" (ngModelChange)="nuevoEstado.set($event)">
-                  <option value="en_evaluacion">En Evaluación</option>
-                  <option value="en_proceso">En Proceso</option>
-                  <option value="audiencia">Audiencia</option>
-                  <option value="sentencia">Sentencia</option>
-                  <option value="cerrado">Cerrado</option>
-                  <option value="archivado">Archivado</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="det-etapa"><i-lucide name="list" [size]="16"></i-lucide><span>Etapa Procesal</span></label>
-                <select id="det-etapa" class="form-control" [ngModel]="nuevaEtapa()" (ngModelChange)="nuevaEtapa.set($event)">
-                  <option value="inicio">Inicio / Recepción</option>
-                  <option value="demanda">Demanda Inicial</option>
-                  <option value="contestacion">Contestación</option>
-                  <option value="audiencia_preliminar">Audiencia Preliminar</option>
-                  <option value="prueba">Etapa Probatoria</option>
-                  <option value="alegatos">Alegatos</option>
-                  <option value="resolucion">Resolución / Sentencia</option>
-                </select>
-              </div>
-              <button class="btn btn-primary btn-block" (click)="actualizarEstado()" [disabled]="guardando()">
-                <i-lucide name="check" [size]="16"></i-lucide>
-                <span>Actualizar Estado</span>
-              </button>
-            </div>
-          </div>
-
           <app-caso-documentos [casoId]="c.id" (documentosCambiaron)="refrescarCaso()" />
 
           <app-caso-borradores [casoId]="c.id" />

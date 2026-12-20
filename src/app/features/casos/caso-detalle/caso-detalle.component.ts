@@ -2,7 +2,8 @@ import { Component, OnInit, inject, input, output, signal, ChangeDetectionStrate
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { CasosService, Caso, EstadoCaso, EtapaProcesal } from '../../../core/services/casos.service';
+import { CasosService, Caso } from '../../../core/services/casos.service';
+import { ControlProcesalComponent } from '../control-procesal/control-procesal.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
@@ -32,7 +33,7 @@ const ESTADO_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-caso-detalle',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, CasoDocumentosComponent, CasoBorradoresComponent, CasoPanelComponent],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, CasoDocumentosComponent, CasoBorradoresComponent, CasoPanelComponent, ControlProcesalComponent],
   templateUrl: './caso-detalle.component.html',
   styleUrls: ['./caso-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -55,12 +56,6 @@ export class CasoDetalleComponent implements OnInit {
   readonly loading = signal(true);
   readonly errorMessage = signal('');
 
-  readonly nuevoEstado = signal<EstadoCaso>('en_evaluacion');
-  readonly nuevaEtapa = signal<EtapaProcesal>('inicio');
-  readonly notaActuacion = signal('');
-  readonly tituloActuacion = signal('');
-  readonly guardando = signal(false);
-
   ngOnInit(): void {
     const id = this.id();
     if (id) this.cargarCaso(id);
@@ -71,8 +66,6 @@ export class CasoDetalleComponent implements OnInit {
     this.casosService.getCasoById(id).subscribe({
       next: (data) => {
         this.caso.set(data);
-        this.nuevoEstado.set(data.estado);
-        this.nuevaEtapa.set(data.etapaProcesal);
         this.loading.set(false);
       },
       error: () => {
@@ -99,44 +92,6 @@ export class CasoDetalleComponent implements OnInit {
     if (!c) return;
     if (this.enModal()) this.editar.emit(c.id);
     else this.router.navigate(['/casos/editar', c.id]);
-  }
-
-  actualizarEstado(): void {
-    const c = this.caso();
-    if (!c) return;
-    this.guardando.set(true);
-    this.casosService.updateEstado(c.id, this.nuevoEstado(), this.nuevaEtapa()).subscribe({
-      next: (actualizado) => {
-        this.caso.set(actualizado);
-        this.guardando.set(false);
-        this.swal.toast('Estado procesal actualizado');
-      },
-      error: () => {
-        this.guardando.set(false);
-        this.swal.error('Error', 'No se pudo actualizar el estado.');
-      }
-    });
-  }
-
-  agregarActuacion(): void {
-    const c = this.caso();
-    const titulo = this.tituloActuacion().trim();
-    if (!c || !titulo) return;
-
-    this.guardando.set(true);
-    this.casosService.addActuacion(c.id, 'nota', titulo, this.notaActuacion().trim() || undefined).subscribe({
-      next: () => {
-        this.tituloActuacion.set('');
-        this.notaActuacion.set('');
-        this.guardando.set(false);
-        this.swal.toast('Actuación registrada en el expediente');
-        this.cargarCaso(c.id);
-      },
-      error: () => {
-        this.guardando.set(false);
-        this.swal.error('Error', 'No se pudo registrar la actuación.');
-      }
-    });
   }
 
   eliminarCaso(): void {

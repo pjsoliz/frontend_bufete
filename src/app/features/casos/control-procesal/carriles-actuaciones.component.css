@@ -1,0 +1,101 @@
+:host { display: block; }
+
+.carriles-scroll { overflow-x: auto; }
+.carriles-svg { display: block; width: 100%; min-width: 760px; height: auto; font-family: inherit; }
+.carriles-lista { display: none; }
+
+/* Carriles (pool con lanes) */
+.carril { fill: var(--color-superficie); stroke: var(--color-borde); stroke-width: 1; }
+.carril-b { fill: var(--color-superficie-hover); }
+.carril-rotulo { fill: var(--color-primario-light); stroke: var(--color-borde); stroke-width: 1; }
+.carril-nombre { font-size: 13px; font-weight: 700; fill: var(--color-texto-principal); }
+
+/* Bandas de etapa */
+.banda { fill: var(--grafica-acero); opacity: 0.08; }
+.banda-par { opacity: 0.16; }
+.banda-borde { stroke: var(--color-borde-fuerte); stroke-width: 1; stroke-dasharray: 3 4; }
+.banda-texto { font-size: 10px; font-weight: 600; fill: var(--color-texto-secundario); }
+
+.hoy { stroke: var(--color-acento-dorado); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.eje-texto { font-size: 10px; fill: var(--color-texto-secundario); }
+
+/* Actuaciones */
+.punto { outline: none; cursor: pointer; }
+.punto circle:not(.punto-area) { fill: var(--grafica-marino); stroke: var(--color-superficie); stroke-width: 2; }
+.punto-despacho circle:not(.punto-area) { fill: var(--grafica-acero); }
+.punto-hito path { fill: var(--color-acento-dorado); stroke: var(--color-superficie); stroke-width: 2; }
+.punto-area { fill: transparent; stroke: none; }
+.punto:hover circle:not(.punto-area),
+.punto:hover path,
+.punto:focus-visible circle:not(.punto-area),
+.punto:focus-visible path { stroke: var(--color-acento-dorado); stroke-width: 3; }
+
+/* Estado vacío */
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-texto-secundario);
+}
+.vacio p { margin: 0; font-size: 0.875rem; }
+
+/* Leyenda */
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--color-texto-secundario);
+}
+.leyenda li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.marca { width: 0.7rem; height: 0.7rem; display: inline-block; }
+.marca-juzgado { border-radius: 50%; background: var(--grafica-marino); }
+.marca-despacho { border-radius: 50%; background: var(--grafica-acero); }
+.marca-hito { background: var(--color-acento-dorado); transform: rotate(45deg) scale(0.85); }
+.marca-hoy { width: 0; height: 0.8rem; border-left: 2px dashed var(--color-acento-dorado); }
+
+/* Detalle */
+.detalle { display: flex; flex-direction: column; gap: 0.75rem; }
+.detalle-titulo { margin: 0; font-size: 1.05rem; color: var(--color-texto-principal); }
+.detalle-desc { margin: 0; color: var(--color-texto-secundario); line-height: 1.55; white-space: pre-line; }
+.detalle-lista { margin: 0; display: grid; gap: 0.5rem; }
+.detalle-lista div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-borde);
+  font-size: 0.875rem;
+}
+.detalle-lista dt { color: var(--color-texto-secundario); }
+.detalle-lista dd { margin: 0; font-weight: 600; text-align: right; color: var(--color-texto-principal); }
+
+@media (max-width: 640px) {
+  .carriles-scroll { display: none; }
+  .carriles-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .columna { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+  .columna-titulo { margin: 0; font-size: 0.875rem; }
+  .columna-vacia { margin: 0; font-size: 0.8rem; }
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    text-align: left;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-borde);
+    background: var(--color-superficie);
+    color: var(--color-texto-principal);
+    cursor: pointer;
+    font: inherit;
+  }
+  .item-hito { border-color: var(--color-acento-dorado-border); background: var(--color-acento-dorado-light); }
+  .item-fecha { font-size: 0.7rem; color: var(--color-texto-secundario); }
+  .item-titulo { font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
+}

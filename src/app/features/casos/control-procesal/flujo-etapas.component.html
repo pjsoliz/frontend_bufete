@@ -1,0 +1,78 @@
+<div class="flujo-scroll">
+  <svg class="flujo-svg" role="group" aria-label="Diagrama del proceso por etapas"
+    [attr.viewBox]="'0 0 ' + anchoTotal + ' ' + altoSvg()" preserveAspectRatio="xMinYMin meet">
+    <defs>
+      <marker id="flujo-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" class="punta"></path>
+      </marker>
+      <marker id="flujo-punta-hecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" class="punta punta-hecha"></path>
+      </marker>
+    </defs>
+
+    <!-- Evento de inicio -->
+    <circle class="evento evento-inicio" [class.hecho]="inicioHecho()" cx="34" [attr.cy]="inicioY()" r="13"></circle>
+    <path class="flecha" [class.hecha]="inicioHecho()" [attr.d]="'M 47 ' + inicioY() + ' H 70'"
+      [attr.marker-end]="inicioHecho() ? 'url(#flujo-punta-hecha)' : 'url(#flujo-punta)'"></path>
+    <text class="evento-texto" x="34" [attr.y]="inicioY() + 32" text-anchor="middle">Inicio</text>
+
+    <!-- Flechas -->
+    @for (c of conectores(); track $index) {
+      <path class="flecha" [class.hecha]="c.hecho" [attr.d]="c.d"
+        [attr.marker-end]="c.hecho ? 'url(#flujo-punta-hecha)' : 'url(#flujo-punta)'"></path>
+    }
+
+    <!-- Tareas -->
+    @for (n of nodos(); track n.etapa.clave) {
+      <g class="tarea" [class]="'tarea tarea-' + n.estado" tabindex="0" role="img" [attr.aria-label]="etiqueta(n)"
+        (mouseenter)="enfocada.set(n.etapa.clave)" (mouseleave)="enfocada.set(null)"
+        (focus)="enfocada.set(n.etapa.clave)" (blur)="enfocada.set(null)">
+        @if (n.estado === 'actual') {
+          <rect class="halo" [attr.x]="n.x - 4" [attr.y]="n.y - 4" [attr.width]="ancho + 8" [attr.height]="alto + 8" rx="14"></rect>
+        }
+        <rect class="caja" [attr.x]="n.x" [attr.y]="n.y" [attr.width]="ancho" [attr.height]="alto" rx="10"></rect>
+        <text class="caja-texto" text-anchor="middle">
+          @for (l of n.lineas; track $index) {
+            <tspan [attr.x]="n.x + ancho / 2" [attr.y]="n.y + alto / 2 + 4 + ($index - (n.lineas.length - 1) / 2) * 14">{{ l }}</tspan>
+          }
+        </text>
+        @if (n.estado === 'completada') {
+          <g [attr.transform]="'translate(' + (n.x + ancho - 20) + ' ' + (n.y + 5) + ')'">
+            <circle class="check-fondo" cx="7" cy="7" r="7"></circle>
+            <path class="check" d="M 3.5 7.2 L 6 9.7 L 10.6 4.6"></path>
+          </g>
+        }
+        @if (n.estado === 'omitida') {
+          <path class="salto" [attr.transform]="'translate(' + (n.x + ancho - 20) + ' ' + (n.y + 6) + ')'" d="M 1 1 L 6 6 L 1 11 M 7 1 L 12 6 L 7 11"></path>
+        }
+        <text class="detalle" [attr.x]="n.x + ancho / 2" [attr.y]="n.y + alto + 16" text-anchor="middle">{{ n.fecha }}</text>
+        <text class="detalle detalle-dias" [attr.x]="n.x + ancho / 2" [attr.y]="n.y + alto + 31" text-anchor="middle">{{ n.dias }}</text>
+      </g>
+    }
+
+    <!-- Evento de fin -->
+    @if (fin(); as f) {
+      <path class="flecha" [class.hecha]="f.hecho" [attr.d]="'M ' + (f.x - 36 + 6) + ' ' + f.y + ' H ' + (f.x - 15)"
+        [attr.marker-end]="f.hecho ? 'url(#flujo-punta-hecha)' : 'url(#flujo-punta)'"></path>
+      <circle class="evento evento-fin" [class.hecho]="f.hecho" [attr.cx]="f.x" [attr.cy]="f.y" r="13"></circle>
+      <text class="evento-texto" [attr.x]="f.x" [attr.y]="f.y + 32" text-anchor="middle">Fin</text>
+    }
+
+    <!-- Detalle al pasar el cursor -->
+    @if (tip(); as t) {
+      <g class="tip" pointer-events="none">
+        <rect [attr.x]="t.x" [attr.y]="t.y" [attr.width]="anchoTip" [attr.height]="altoTip" rx="8"></rect>
+        <text class="tip-titulo" [attr.x]="t.x + 12" [attr.y]="t.y + 22">{{ t.titulo }}</text>
+        <text class="tip-linea" [attr.x]="t.x + 12" [attr.y]="t.y + 44">{{ t.fechas }}</text>
+        <text class="tip-linea" [attr.x]="t.x + 12" [attr.y]="t.y + 63">{{ t.actuaciones }}</text>
+      </g>
+    }
+  </svg>
+</div>
+
+<ul class="leyenda" aria-label="Leyenda del diagrama">
+  <li><span class="muestra muestra-completada"></span>Completada</li>
+  <li><span class="muestra muestra-actual"></span>Etapa actual</li>
+  <li><span class="muestra muestra-pendiente"></span>Pendiente</li>
+  <li><span class="muestra muestra-omitida"></span>Omitida</li>
+</ul>

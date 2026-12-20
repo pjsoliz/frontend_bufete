@@ -1,0 +1,85 @@
+@if (actuaciones().length === 0) {
+  <div class="vacio">
+    <i-lucide name="activity" [size]="28"></i-lucide>
+    <p>Aún no hay actuaciones registradas. Registra la primera con el formulario de abajo.</p>
+  </div>
+} @else {
+  <!-- Escritorio: carriles sobre un eje de fechas común -->
+  <div class="carriles-scroll">
+    <svg class="carriles-svg" role="group" aria-label="Línea de tiempo de actuaciones por carril"
+      [attr.viewBox]="'0 0 ' + anchoSvg + ' ' + altoSvg" preserveAspectRatio="xMinYMin meet">
+      @for (c of carriles; track c.clave) {
+        <rect class="carril" [class.carril-b]="$index === 1" [attr.x]="0" [attr.y]="c.y" [attr.width]="anchoSvg" [attr.height]="altoCarril"></rect>
+        <rect class="carril-rotulo" [attr.x]="0" [attr.y]="c.y" width="96" [attr.height]="altoCarril"></rect>
+        <text class="carril-nombre" [attr.x]="48" [attr.y]="c.y + altoCarril / 2 + 4" text-anchor="middle">{{ c.nombre }}</text>
+      }
+
+      @for (b of bandas(); track b.clave) {
+        <rect class="banda" [class.banda-par]="b.par" [attr.x]="b.x" [attr.y]="yCabecera" [attr.width]="b.ancho" [attr.height]="altoCarril * 2"></rect>
+        <line class="banda-borde" [attr.x1]="b.x" [attr.x2]="b.x" [attr.y1]="8" [attr.y2]="yCabecera + altoCarril * 2"></line>
+        <text class="banda-texto" [attr.x]="b.x + 4" y="24">{{ b.texto }}</text>
+      }
+
+      <line class="hoy" [attr.x1]="xHoy()" [attr.x2]="xHoy()" [attr.y1]="yCabecera" [attr.y2]="yCabecera + altoCarril * 2"></line>
+
+      @for (m of marcas(); track $index) {
+        <text class="eje-texto" [attr.x]="m.x" [attr.y]="altoSvg - 8" text-anchor="middle">{{ m.texto }}</text>
+      }
+
+      @for (p of puntos(); track p.act.id) {
+        <g class="punto" [class.punto-hito]="p.hito" [class.punto-despacho]="p.act.ambito === 'despacho'" tabindex="0" role="button"
+          [attr.aria-label]="titulo(p.act)" (click)="detalle.set(p.act)" (keydown.enter)="detalle.set(p.act)" (keydown.space)="detalle.set(p.act)">
+          <title>{{ titulo(p.act) }}</title>
+          @if (p.hito) {
+            <path [attr.d]="'M ' + p.x + ' ' + (p.y - 10) + ' L ' + (p.x + 10) + ' ' + p.y + ' L ' + p.x + ' ' + (p.y + 10) + ' L ' + (p.x - 10) + ' ' + p.y + ' Z'"></path>
+          } @else {
+            <circle [attr.cx]="p.x" [attr.cy]="p.y" r="7"></circle>
+          }
+          <circle class="punto-area" [attr.cx]="p.x" [attr.cy]="p.y" r="13"></circle>
+        </g>
+      }
+    </svg>
+  </div>
+
+  <!-- Móvil: dos columnas -->
+  <div class="carriles-lista">
+    @for (c of porAmbito(); track c.clave) {
+      <section class="columna">
+        <h3 class="label-icono columna-titulo"><i-lucide [name]="c.icono" [size]="16"></i-lucide><span>{{ c.nombre }}</span></h3>
+        @for (a of c.items; track a.id) {
+          <button type="button" class="item" [class.item-hito]="esHito(a)" (click)="detalle.set(a)">
+            <span class="item-fecha">{{ fechaLarga(a.fecha) }}</span>
+            <span class="item-titulo">{{ a.titulo }}</span>
+          </button>
+        } @empty {
+          <p class="text-muted columna-vacia">Sin actuaciones.</p>
+        }
+      </section>
+    }
+  </div>
+
+  <ul class="leyenda" aria-label="Leyenda de la línea de tiempo">
+    <li><span class="marca marca-juzgado"></span>Actuación de juzgado</li>
+    <li><span class="marca marca-despacho"></span>Actuación de despacho</li>
+    <li><span class="marca marca-hito"></span>Cambio de etapa</li>
+    <li><span class="marca marca-hoy"></span>Hoy</li>
+  </ul>
+}
+
+<app-modal [abierto]="detalle() !== null" titulo="Detalle de la actuación" tamano="sm" (cerrado)="detalle.set(null)">
+  @if (detalle(); as a) {
+    <div class="detalle">
+      <h3 class="detalle-titulo">{{ a.titulo }}</h3>
+      <p class="detalle-desc">{{ a.descripcion || 'Sin descripción.' }}</p>
+      <dl class="detalle-lista">
+        <div><dt>Fecha</dt><dd>{{ fechaLarga(a.fecha) }}</dd></div>
+        <div><dt>Ámbito</dt><dd>{{ a.ambito === 'juzgado' ? 'Juzgado' : 'Despacho' }}</dd></div>
+        <div><dt>Etapa</dt><dd>{{ a.etapa ? nombreEtapa(a.etapa) : 'Sin etapa' }}</dd></div>
+        <div><dt>Registrada por</dt><dd>{{ a.usuario || 'Sistema' }}</dd></div>
+      </dl>
+    </div>
+  }
+  <div modalPie>
+    <button type="button" class="btn btn-secondary" (click)="detalle.set(null)">Cerrar</button>
+  </div>
+</app-modal>
