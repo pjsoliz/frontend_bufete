@@ -2,10 +2,10 @@
   <svg class="flujo-svg" role="group" aria-label="Diagrama del proceso por etapas"
     [attr.viewBox]="'0 0 ' + anchoTotal + ' ' + altoSvg()" preserveAspectRatio="xMinYMin meet">
     <defs>
-      <marker id="flujo-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <marker [attr.id]="idPunta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
         <path d="M 0 0 L 10 5 L 0 10 z" class="punta"></path>
       </marker>
-      <marker id="flujo-punta-hecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <marker [attr.id]="idPuntaHecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
         <path d="M 0 0 L 10 5 L 0 10 z" class="punta punta-hecha"></path>
       </marker>
     </defs>
@@ -13,13 +13,13 @@
     <!-- Evento de inicio -->
     <circle class="evento evento-inicio" [class.hecho]="inicioHecho()" cx="34" [attr.cy]="inicioY()" r="13"></circle>
     <path class="flecha" [class.hecha]="inicioHecho()" [attr.d]="'M 47 ' + inicioY() + ' H 70'"
-      [attr.marker-end]="inicioHecho() ? 'url(#flujo-punta-hecha)' : 'url(#flujo-punta)'"></path>
+      [attr.marker-end]="inicioHecho() ? urlPuntaHecha : urlPunta"></path>
     <text class="evento-texto" x="34" [attr.y]="inicioY() + 32" text-anchor="middle">Inicio</text>
 
     <!-- Flechas -->
     @for (c of conectores(); track $index) {
       <path class="flecha" [class.hecha]="c.hecho" [attr.d]="c.d"
-        [attr.marker-end]="c.hecho ? 'url(#flujo-punta-hecha)' : 'url(#flujo-punta)'"></path>
+        [attr.marker-end]="c.hecho ? urlPuntaHecha : urlPunta"></path>
     }
 
     <!-- Tareas -->
@@ -53,7 +53,7 @@
     <!-- Evento de fin -->
     @if (fin(); as f) {
       <path class="flecha" [class.hecha]="f.hecho" [attr.d]="'M ' + (f.x - 36 + 6) + ' ' + f.y + ' H ' + (f.x - 15)"
-        [attr.marker-end]="f.hecho ? 'url(#flujo-punta-hecha)' : 'url(#flujo-punta)'"></path>
+        [attr.marker-end]="f.hecho ? urlPuntaHecha : urlPunta"></path>
       <circle class="evento evento-fin" [class.hecho]="f.hecho" [attr.cx]="f.x" [attr.cy]="f.y" r="13"></circle>
       <text class="evento-texto" [attr.x]="f.x" [attr.y]="f.y + 32" text-anchor="middle">Fin</text>
     }

@@ -54,6 +54,8 @@ export class CasoFormComponent implements OnInit {
 
   /** Etapas elegibles: al editar solo se puede mantener la actual o avanzar (el backend rechaza retroceder). */
   readonly etapaOriginal = signal<string | null>(null);
+  /** Caso cerrado o archivado: la etapa ya no se cambia (el backend responde 409). */
+  readonly etapaBloqueada = signal(false);
   readonly etapasDisponibles = computed(() => {
     const original = this.etapaOriginal();
     const desde = original ? ETAPAS.findIndex(e => e.clave === original) : 0;
@@ -137,6 +139,9 @@ export class CasoFormComponent implements OnInit {
           fechaProximoVencimiento: caso.fechaProximoVencimiento ?? ''
         });
         this.etapaOriginal.set(caso.etapaProcesal);
+        const cerrado = caso.estado === 'cerrado' || caso.estado === 'archivado';
+        this.etapaBloqueada.set(cerrado);
+        if (cerrado) this.casoForm.get('etapaProcesal')?.disable();
         this.loading.set(false);
       },
       error: () => {

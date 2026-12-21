@@ -37,6 +37,14 @@
           }
           <circle class="punto-area" [attr.cx]="p.x" [attr.cy]="p.y" r="13"></circle>
         </g>
+        @if (p.grupo.length > 0) {
+          <g class="grupo" tabindex="0" role="button" [attr.aria-label]="'Ver ' + (p.grupo.length + 1) + ' actuaciones agrupadas'"
+            (click)="abrirGrupo(p)" (keydown.enter)="abrirGrupo(p)" (keydown.space)="abrirGrupo(p)">
+            <title>{{ p.grupo.length + 1 }} actuaciones en estas fechas</title>
+            <rect [attr.x]="p.x + 6" [attr.y]="p.y - 21" width="26" height="15" rx="7.5"></rect>
+            <text [attr.x]="p.x + 19" [attr.y]="p.y - 10" text-anchor="middle">+{{ p.grupo.length }}</text>
+          </g>
+        }
       }
     </svg>
   </div>
@@ -72,14 +80,36 @@
       <h3 class="detalle-titulo">{{ a.titulo }}</h3>
       <p class="detalle-desc">{{ a.descripcion || 'Sin descripción.' }}</p>
       <dl class="detalle-lista">
+        <div><dt>Tipo</dt><dd>{{ tipoLegible(a) }}</dd></div>
         <div><dt>Fecha</dt><dd>{{ fechaLarga(a.fecha) }}</dd></div>
         <div><dt>Ámbito</dt><dd>{{ a.ambito === 'juzgado' ? 'Juzgado' : 'Despacho' }}</dd></div>
         <div><dt>Etapa</dt><dd>{{ a.etapa ? nombreEtapa(a.etapa) : 'Sin etapa' }}</dd></div>
         <div><dt>Registrada por</dt><dd>{{ a.usuario || 'Sistema' }}</dd></div>
       </dl>
+      @if (esDelSistema(a)) {
+        <p class="detalle-sistema"><i-lucide name="info" [size]="14"></i-lucide><span>Registrado por el sistema</span></p>
+      }
     </div>
   }
   <div modalPie>
     <button type="button" class="btn btn-secondary" (click)="detalle.set(null)">Cerrar</button>
+  </div>
+</app-modal>
+
+<app-modal [abierto]="agrupadas() !== null" titulo="Actuaciones agrupadas" tamano="sm" (cerrado)="agrupadas.set(null)">
+  @if (agrupadas(); as lista) {
+    <ul class="grupo-lista">
+      @for (a of lista; track a.id) {
+        <li>
+          <button type="button" class="item" (click)="abrirDesdeGrupo(a)">
+            <span class="item-fecha">{{ fechaLarga(a.fecha) }}</span>
+            <span class="item-titulo">{{ a.titulo }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <div modalPie>
+    <button type="button" class="btn btn-secondary" (click)="agrupadas.set(null)">Cerrar</button>
   </div>
 </app-modal>

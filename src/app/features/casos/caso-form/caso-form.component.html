@@ -116,6 +116,9 @@
               <option [value]="e.clave">{{ e.nombre }}</option>
             }
           </select>
+          @if (etapaBloqueada()) {
+            <small class="text-muted">El caso está cerrado o archivado: la etapa ya no se puede cambiar. Las etapas se avanzan desde el control procesal del caso.</small>
+          }
         </div>
 
         <div class="form-group">

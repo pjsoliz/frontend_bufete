@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { CasosService, EstadoCaso } from '../../../core/services/casos.service';
 import { SwalService } from '../../../core/services/swal.service';
@@ -67,6 +69,36 @@ export class ControlProcesalComponent implements OnInit {
     return null;
   });
 
+  private readonly recarga = new Subject<boolean>();
+
+  /** Inicio del caso: fecha de la primera etapa con fecha. */
+  readonly fechaInicioCaso = computed(() => this.control()?.etapas.find(e => e.fechaInicio)?.fechaInicio ?? null);
+  /** Mínimo para avanzar: inicio de la etapa actual (o del caso). */
+  readonly fechaMinAvance = computed(() => this.control()?.etapas.find(e => e.estado === 'actual')?.fechaInicio ?? this.fechaInicioCaso());
+
+  constructor() {
+    // switchMap cancela la petición anterior si llega una nueva.
+    this.recarga.pipe(
+      switchMap(silencioso => {
+        if (!silencioso) this.cargando.set(true);
+        this.error.set('');
+        return this.casos.getControlProcesal(this.casoId()).pipe(
+          catchError((e: HttpErrorResponse) => {
+            this.cargando.set(false);
+            const texto = e.status === 0
+              ? 'El control procesal todavía no está disponible. Verifica que el servidor esté actualizado e inténtalo de nuevo.'
+              : e.status === 404 ? 'El caso no existe o no tienes acceso.'
+              : mensajeDe(e, 'No se pudo cargar el control procesal.');
+            if (silencioso) this.swal.error('No se pudo actualizar la vista', texto);
+            else this.error.set(texto);
+            return EMPTY;
+          })
+        );
+      }),
+      takeUntilDestroyed()
+    ).subscribe(c => { this.control.set(c); this.cargando.set(false); });
+  }
+
   readonly ultima = computed(() => {
     const u = this.control()?.resumen.ultimaActuacion;
     return fechaRelativa(u ? parsearFecha(u).toISOString() : null);
@@ -78,17 +110,7 @@ export class ControlProcesalComponent implements OnInit {
 
   /** `silencioso`: recarga sin volver a mostrar el estado de carga (se conserva lo que ya se ve). */
   cargar(silencioso = false): void {
-    if (!silencioso) this.cargando.set(true);
-    this.error.set('');
-    this.casos.getControlProcesal(this.casoId()).subscribe({
-      next: (c) => { this.control.set(c); this.cargando.set(false); },
-      error: (e: HttpErrorResponse) => {
-        this.error.set(e.status === 404 || e.status === 0
-          ? 'El control procesal todavía no está disponible. Verifica que el servidor esté actualizado e inténtalo de nuevo.'
-          : mensajeDe(e, 'No se pudo cargar el control procesal.'));
-        this.cargando.set(false);
-      }
-    });
+    this.recarga.next(silencioso);
   }
 
   guardarEstado(): void {
@@ -122,7 +144,7 @@ export class ControlProcesalComponent implements OnInit {
 
   registrar(a: NuevaActuacion): void {
     this.guardando.set(true);
-    this.casos.addActuacion(this.casoId(), 'nota', a.titulo, a.descripcion, a.ambito, a.fecha).subscribe({
+    this.casos.addActuacion(this.casoId(), a.tipo, a.titulo, a.descripcion, a.ambito, a.fecha).subscribe({
       next: () => {
         this.guardando.set(false);
         this.formulario()?.limpiar();

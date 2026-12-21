@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { AvanzarEtapaDto, EtapaControl } from '../../../core/models/control-procesal.model';
-import { hoyIso } from '../../../core/utils/fechas';
+import { hoyBolivia } from '../../../core/utils/fechas';
 import { ModalComponent } from '../../../shared/modal/modal.component';
 
 /** Confirmación para avanzar de etapa: destino (solo posteriores), fecha (no futura) y nota. */
@@ -34,9 +34,9 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
           </div>
           <div class="form-group">
             <label class="form-label" for="av-fecha"><i-lucide name="calendar" [size]="16"></i-lucide><span>Fecha del cambio</span></label>
-            <input id="av-fecha" type="date" class="form-control" [max]="hoy" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" />
+            <input id="av-fecha" type="date" class="form-control" [min]="fechaMinima() ?? null" [max]="hoy()" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" />
             @if (fechaInvalida()) {
-              <small class="text-muted">La fecha no puede ser futura.</small>
+              <small class="text-muted">La fecha debe estar entre {{ fechaMinima() ?? 'el inicio del caso' }} y hoy.</small>
             }
           </div>
           <div class="form-group">
@@ -60,26 +60,31 @@ export class AvanzarEtapaModalComponent {
   readonly etapas = input.required<EtapaControl[]>();
   readonly sugerida = input<string | null>(null);
   readonly guardando = input(false);
+  /** Fecha mínima permitida (inicio de la etapa actual o del caso). */
+  readonly fechaMinima = input<string | null>(null);
   readonly confirmado = output<AvanzarEtapaDto>();
   readonly cancelar = output<void>();
 
-  readonly hoy = hoyIso();
+  readonly hoy = signal(hoyBolivia());
   readonly destino = signal('');
-  readonly fecha = signal(hoyIso());
+  readonly fecha = signal(hoyBolivia());
   readonly nota = signal('');
 
   readonly posteriores = computed(() => {
     const actual = this.etapas().findIndex(e => e.estado === 'actual');
     return this.etapas().slice(actual + 1);
   });
-  readonly fechaInvalida = computed(() => !this.fecha() || this.fecha() > this.hoy);
+  readonly fechaInvalida = computed(() => !this.fecha() || this.fecha() > this.hoy() || (!!this.fechaMinima() && this.fecha() < (this.fechaMinima() as string)));
 
   constructor() {
     effect(() => {
       if (!this.abierto()) return;
-      this.destino.set(this.sugerida() ?? this.posteriores()[0]?.clave ?? '');
-      this.fecha.set(hoyIso());
-      this.nota.set('');
+      untracked(() => {
+        this.hoy.set(hoyBolivia());
+        this.destino.set(this.sugerida() ?? this.posteriores()[0]?.clave ?? '');
+        this.fecha.set(this.hoy());
+        this.nota.set('');
+      });
     });
   }
 

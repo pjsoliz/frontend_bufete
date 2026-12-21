@@ -23,7 +23,7 @@
     <div class="card-body cuerpo">
       <div class="metricas">
         <app-tarjeta-metrica icono="clock" tono="marino" [valor]="c.resumen.diasTotales" etiqueta="Días de proceso" />
-        <app-tarjeta-metrica icono="activity" tono="dorado" [valor]="c.resumen.diasEnEtapaActual" etiqueta="Días en la etapa actual" />
+        <app-tarjeta-metrica icono="activity" tono="dorado" [valor]="c.resumen.diasEnEtapaActual ?? '—'" etiqueta="Días en la etapa actual" />
         <app-tarjeta-metrica icono="scale" tono="marino" [valor]="c.resumen.actuacionesJuzgado" etiqueta="Actuaciones de juzgado" />
         <app-tarjeta-metrica icono="briefcase" tono="info" [valor]="c.resumen.actuacionesDespacho" etiqueta="Actuaciones de despacho" />
         <app-tarjeta-metrica icono="calendar-check" tono="dorado" [valor]="ultima()" etiqueta="Última actuación" />
@@ -80,7 +80,7 @@
         </div>
       </div>
       <div class="card-body">
-        <app-nueva-actuacion [guardando]="guardando()" (registrar)="registrar($event)" />
+        <app-nueva-actuacion [guardando]="guardando()" [fechaMinima]="fechaInicioCaso()" (registrar)="registrar($event)" />
       </div>
     </section>
   </div>
@@ -98,5 +98,5 @@
   </section>
 
   <app-avanzar-etapa-modal [abierto]="modalAbierto()" [etapas]="c.etapas" [sugerida]="c.siguiente?.clave ?? null"
-    [guardando]="guardando()" (confirmado)="avanzar($event)" (cancelar)="modalAbierto.set(false)" />
+    [guardando]="guardando()" [fechaMinima]="fechaMinAvance()" (confirmado)="avanzar($event)" (cancelar)="modalAbierto.set(false)" />
 }

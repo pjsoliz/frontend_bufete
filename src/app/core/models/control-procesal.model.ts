@@ -26,7 +26,7 @@ export interface ActuacionControl {
 
 export interface ResumenControl {
   diasTotales: number;
-  diasEnEtapaActual: number;
+  diasEnEtapaActual: number | null;
   actuacionesJuzgado: number;
   actuacionesDespacho: number;
   ultimaActuacion: string | null;
@@ -49,8 +49,32 @@ export interface AvanzarEtapaDto {
 }
 
 export interface NuevaActuacion {
+  tipo: string;
   titulo: string;
   descripcion?: string;
   ambito: AmbitoActuacion;
   fecha?: string;
+}
+
+/** Tipos de actuación que acepta el backend, con su etiqueta. */
+export const TIPOS_ACTUACION: { valor: string; etiqueta: string }[] = [
+  { valor: 'nota', etiqueta: 'Nota' },
+  { valor: 'audiencia', etiqueta: 'Audiencia' },
+  { valor: 'escrito', etiqueta: 'Escrito' },
+  { valor: 'notificacion', etiqueta: 'Notificación' },
+  { valor: 'resolucion', etiqueta: 'Resolución' },
+  { valor: 'reunion', etiqueta: 'Reunión' },
+  { valor: 'llamada', etiqueta: 'Llamada' },
+  { valor: 'otro', etiqueta: 'Otro' }
+];
+
+/** Etiqueta del tipo; los hitos automáticos (`cambio_etapa`, `cambio_estado`) y otros desconocidos se muestran legibles. */
+export function etiquetaTipo(tipo: string): string {
+  if (tipo === 'cambio_etapa') return 'Cambio de etapa';
+  if (tipo === 'cambio_estado') return 'Cambio de estado';
+  return TIPOS_ACTUACION.find(t => t.valor === tipo)?.etiqueta ?? tipo;
+}
+
+export function esHitoSistema(tipo: string): boolean {
+  return tipo === 'cambio_etapa' || tipo === 'cambio_estado';
 }

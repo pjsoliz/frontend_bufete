@@ -3,6 +3,7 @@ import { ActuacionControl, EstadoEtapa, EtapaControl } from '../../../core/model
 import { fechaParaMostrar } from '../../../core/utils/fechas';
 import { partirTexto } from './texto-svg';
 
+let instancias = 0;
 const POR_FILA = 6;
 const ANCHO = 124;
 const ALTO = 68;
@@ -43,6 +44,13 @@ function fechaCorta(iso: string | null): string {
 export class FlujoEtapasComponent {
   readonly etapas = input.required<EtapaControl[]>();
   readonly actuaciones = input<ActuacionControl[]>([]);
+
+  /** Ids únicos por instancia: dos diagramas en la misma página no deben compartir los marcadores. */
+  private readonly sufijo = ++instancias;
+  readonly idPunta = `flujo-punta-${this.sufijo}`;
+  readonly idPuntaHecha = `flujo-punta-hecha-${this.sufijo}`;
+  readonly urlPunta = `url(#${this.idPunta})`;
+  readonly urlPuntaHecha = `url(#${this.idPuntaHecha})`;
 
   readonly ancho = ANCHO;
   readonly alto = ALTO;

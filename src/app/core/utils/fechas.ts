@@ -21,6 +21,11 @@ export function hoyIso(): string {
   return aFechaIso(new Date());
 }
 
+/** Hoy en Bolivia (UTC-4, sin horario de verano) como 'YYYY-MM-DD'; coincide con el criterio del backend. */
+export function hoyBolivia(): string {
+  return new Date(Date.now() - 4 * 3_600_000).toISOString().slice(0, 10);
+}
+
 /**
  * Normaliza a 'YYYY-MM-DD'. Un texto de solo fecha se devuelve tal cual; un instante con hora
  * (timestamp ISO o Date) se convierte al día local, no al día UTC.
