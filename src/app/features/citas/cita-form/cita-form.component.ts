@@ -12,7 +12,8 @@ import { OficinasService } from '../../../core/services/oficinas.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
-import { aFechaIso, hoyIso, normalizarFecha } from '../../../core/utils/fechas';
+import { aFechaIso, hoyBolivia, normalizarFecha } from '../../../core/utils/fechas';
+import { HORAS_PERMITIDAS } from '../../../core/utils/agenda';
 import { LucideAngularModule } from 'lucide-angular';
 import { CasoSelectComponent } from './caso-select.component';
 import { CitaHorarioComponent } from './cita-horario.component';
@@ -25,11 +26,9 @@ interface Oficina { id: string; nombre: string; }
 
 interface HttpErrorResponse {
   status: number;
-  error?: { message?: string | string[] };
+  error?: { message?: string | string[]; codigo?: string };
   message?: string;
 }
-
-const HORAS_PERMITIDAS = ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00'];
 
 function validarHorarioPermitido(control: AbstractControl): ValidationErrors | null {
   if (!control.value) return null;
@@ -67,6 +66,10 @@ export class CitaFormComponent implements OnInit {
   readonly id = input<string | undefined>(undefined);
   /** En un modal no se navega: se emiten `cerrar` y `guardado`. */
   readonly enModal = input(false);
+  /** Precarga al crear desde la agenda (clic en una franja libre). */
+  readonly fechaInicial = input<string | undefined>(undefined);
+  readonly horaInicial = input<string | undefined>(undefined);
+  readonly abogadoInicial = input<string | undefined>(undefined);
   readonly cerrar = output<void>();
   readonly guardado = output<void>();
 
@@ -123,6 +126,13 @@ export class CitaFormComponent implements OnInit {
       this.isEditMode.set(true);
       this.citaId = id;
       this.cargarCita(id);
+    } else {
+      const abogado = this.abogadoInicial();
+      this.citaForm.patchValue({
+        ...(this.fechaInicial() ? { fecha: this.fechaInicial() } : {}),
+        ...(this.horaInicial() ? { hora: this.horaInicial() } : {}),
+        ...(abogado ? { abogadoId: abogado } : {})
+      });
     }
   }
 
@@ -252,7 +262,7 @@ export class CitaFormComponent implements OnInit {
     else this.cerrar.emit();
   }
 
-  getFechaMinima(): string { return hoyIso(); }
+  getFechaMinima(): string { return hoyBolivia(); }
 
   getFechaMaxima(): string {
     const hoy = new Date();
@@ -271,7 +281,10 @@ export class CitaFormComponent implements OnInit {
       return 'Datos inválidos. Verifica los campos del formulario (el caso debe ser del mismo cliente y abogado).';
     }
     if (error.status === 404) return 'El caso, el cliente o la cita ya no existe. Actualiza la lista e inténtalo de nuevo.';
-    if (error.status === 409) return 'Ya existe una cita en ese horario.';
+    if (error.status === 409) {
+      if (error.error?.codigo === 'horario_bloqueado' && typeof error.error.message === 'string') return error.error.message;
+      return 'Ya existe una cita en ese horario.';
+    }
     if (error.status === 0) return 'No se pudo conectar con el servidor.';
     return 'Error al guardar la cita. Intenta de nuevo.';
   }

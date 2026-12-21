@@ -1,0 +1,141 @@
+:host { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* Filtros Section */
+.filtros-section {
+  padding: 1.25rem 1.5rem;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.filtro-item {
+  margin-bottom: 0;
+}
+/* Toolbar & Contador */
+.citas-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.results-counter {
+  font-size: 0.8125rem;
+  color: var(--color-texto-secundario);
+}
+
+.results-counter strong {
+  color: var(--color-texto-principal);
+}
+
+/* Tabla de Citas */
+.cita-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.cita-row:hover td {
+  background-color: var(--color-fondo-base);
+}
+
+.cita-row:active td {
+  background-color: var(--color-superficie-hover);
+}
+
+.cita-row.cita-hoy td {
+  border-left: 3px solid var(--color-acento-dorado);
+  background-color: rgba(254, 252, 232, 0.4);
+}
+
+.cita-row.cita-proxima td {
+  border-left: 3px solid var(--color-info);
+}
+
+.cell-datetime {
+  display: flex;
+  flex-direction: column;
+}
+
+.cell-date {
+  font-weight: 600;
+  color: var(--color-texto-principal);
+  font-size: 0.84375rem;
+}
+
+.cell-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--color-texto-secundario);
+  margin-top: 0.15rem;
+}
+
+.cell-user, .cell-lawyer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84375rem;
+}
+
+.cell-user {
+  color: var(--color-texto-principal);
+  font-weight: 500;
+}
+
+.cell-lawyer {
+  color: var(--color-secundario);
+}
+
+/* Acciones en Fila */
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Empty State Card */
+.empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  gap: 1rem;
+}
+
+.empty-icon-box {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-full);
+  background: var(--color-primario-light);
+  color: var(--color-primario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-primario);
+}
+
+.empty-state-card p {
+  font-size: 0.875rem;
+  color: var(--color-texto-secundario);
+  max-width: 420px;
+}
+
+
+@media (max-width: 1024px) {
+  .filtros-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .filtros-grid { grid-template-columns: 1fr; }
+}

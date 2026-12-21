@@ -1,0 +1,30 @@
+.grilla-scroll { overflow-x: auto; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radius-lg, 12px); }
+
+.grilla { display: grid; grid-template-rows: auto repeat(12, 3.75rem); min-width: 38rem; position: relative; }
+.grilla.cols-1 { grid-template-columns: 3.5rem minmax(0, 1fr); min-width: 0; }
+.grilla.cols-5 { grid-template-columns: 3.5rem repeat(5, minmax(0, 1fr)); }
+.grilla.cols-7 { grid-template-columns: 3.5rem repeat(7, minmax(0, 1fr)); min-width: 48rem; }
+
+.cabecera { grid-row: 1; display: flex; flex-direction: column; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--color-borde); background: var(--color-superficie); position: sticky; top: 0; z-index: 3; }
+.cab-nombre { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-texto-secundario); }
+.cab-numero { font-size: 1.1rem; font-weight: 700; color: var(--color-texto-principal); }
+.cabecera-hoy .cab-numero { color: var(--color-texto-invertido); background: var(--color-acento-dorado); border-radius: var(--radius-full, 999px); min-width: 1.9rem; text-align: center; }
+.cabecera-finde { opacity: 0.55; }
+
+.hora { grid-column: 1; padding: 0.15rem 0.5rem 0 0; text-align: right; font-size: 0.7rem; color: var(--color-texto-muted); border-top: 1px solid var(--color-borde); }
+
+.celda { padding: 0; margin: 0; border: 0; border-top: 1px solid var(--color-borde); border-left: 1px solid var(--color-borde); background: transparent; cursor: default; z-index: 0; }
+.celda-libre { cursor: pointer; }
+.celda-libre:hover { background: var(--color-acento-dorado-light); }
+.celda-libre:focus-visible { outline: 2px solid var(--color-primario); outline-offset: -2px; }
+.celda-fuera, .celda-pasado { background: var(--color-superficie-hover); opacity: 0.45; }
+.celda-finde { background: var(--color-superficie-hover); opacity: 0.7; }
+.celda:disabled { cursor: default; }
+
+.banda { z-index: 1; display: flex; align-items: flex-start; gap: 0.35rem; margin: 1px; padding: 0.35rem 0.5rem; font: inherit; font-size: 0.72rem; font-weight: 600; text-align: left; color: var(--color-texto-secundario);
+  background: repeating-linear-gradient(135deg, var(--color-superficie-hover) 0 8px, var(--color-borde) 8px 16px); border: 1px solid var(--color-borde-fuerte); border-radius: var(--radius-sm, 6px); cursor: pointer; overflow: hidden; }
+.banda:hover { filter: brightness(0.96); }
+.banda span { overflow: hidden; text-overflow: ellipsis; }
+
+.grupo { z-index: 2; display: flex; gap: 2px; margin: 2px; min-width: 0; }
+.evento { flex: 1 1 0; min-width: 0; }

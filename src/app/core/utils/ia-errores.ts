@@ -45,6 +45,11 @@ export function mensajeErrorTarea(codigo: string | null): string {
     case 'tiempo_agotado': return 'La IA tardó demasiado en responder. Inténtalo de nuevo.';
     case 'salida_invalida': return 'La IA devolvió una respuesta que no se pudo usar. Inténtalo de nuevo.';
     case 'error_proveedor': return 'El proveedor de IA falló. Inténtalo de nuevo más tarde.';
+    case 'limite_proveedor': return 'Se alcanzó el límite de uso del proveedor de IA (Gemini). Espera un minuto e inténtalo de nuevo.';
+    case 'clave_invalida': return 'La clave del proveedor de IA no es válida. Revisa la configuración del servidor.';
+    case 'bloqueo_seguridad': return 'El proveedor de IA bloqueó la respuesta por sus filtros de seguridad. Reformula las indicaciones.';
+    case 'salida_truncada': return 'La respuesta de la IA quedó incompleta (demasiado larga). Acorta el documento o las indicaciones e inténtalo de nuevo.';
+    case 'respuesta_vacia': return 'La IA no devolvió ninguna respuesta. Inténtalo de nuevo.';
     case 'texto_demasiado_largo': return 'El texto es demasiado largo para enviarlo a la IA.';
     case 'prompt_no_disponible': return 'La versión del agente cambió. Vuelve a lanzar la tarea.';
     case 'documento_no_revisado': return 'Primero revisa la anonimización de este documento.';

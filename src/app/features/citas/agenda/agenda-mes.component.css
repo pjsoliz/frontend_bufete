@@ -1,0 +1,17 @@
+.mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radius-lg, 12px); overflow: hidden; }
+.mes-nombre { padding: 0.5rem; text-align: center; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-texto-secundario); border-bottom: 1px solid var(--color-borde); }
+.mes-dia { display: flex; flex-direction: column; gap: 2px; min-height: 6.5rem; padding: 0.3rem; border-top: 1px solid var(--color-borde); border-left: 1px solid var(--color-borde); cursor: pointer; min-width: 0; }
+.mes-dia:hover { background: var(--color-superficie-hover); }
+.mes-dia.fuera { opacity: 0.45; }
+.mes-dia.finde { background: var(--color-superficie-hover); }
+.mes-dia-cab { display: flex; justify-content: space-between; align-items: center; }
+.mes-numero { border: 0; background: transparent; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--color-texto-principal); cursor: pointer; padding: 0 0.3rem; border-radius: var(--radius-full, 999px); }
+.hoy .mes-numero { background: var(--color-acento-dorado); color: var(--color-texto-invertido); }
+.mes-bloqueo { color: var(--color-texto-secundario); display: inline-flex; }
+.mes-chip { padding: 0.1rem 0.35rem; flex-direction: row; }
+.mes-extra { font-size: 0.7rem; color: var(--color-texto-secundario); padding-left: 0.3rem; }
+
+@media (max-width: 640px) {
+  .mes-dia { min-height: 4.5rem; }
+  .mes-chip { font-size: 0.62rem; }
+}

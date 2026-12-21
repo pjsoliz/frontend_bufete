@@ -1,0 +1,8 @@
+.bloqueo-form { display: flex; flex-direction: column; gap: 1rem; }
+.bq-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.bq-switch { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 500; color: var(--color-texto-principal); cursor: pointer; }
+.bq-motivos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.bq-acciones { display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+.conflicto ul { margin: 0.35rem 0 0; padding-left: 1.1rem; font-size: 0.8125rem; }
+.conflicto p { margin: 0; }
+@media (max-width: 480px) { .bq-fila { grid-template-columns: 1fr; } }

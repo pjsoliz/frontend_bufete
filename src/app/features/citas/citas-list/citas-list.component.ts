@@ -1,228 +1,209 @@
-import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { Component, DestroyRef, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { Subject, catchError, map, of, switchMap } from 'rxjs';
+import { LucideAngularModule } from 'lucide-angular';
 import { ModalComponent } from '../../../shared/modal/modal.component';
+import { TarjetaMetricaComponent } from '../../../shared/tarjeta-metrica/tarjeta-metrica.component';
 import { EstadoFicha, tituloFicha, tamanoFicha } from '../../../shared/modal/estado-ficha';
 import { CitaDetalleComponent } from '../cita-detalle/cita-detalle.component';
 import { CitaFormComponent } from '../cita-form/cita-form.component';
-import { FormsModule } from '@angular/forms';
+import { AgendaGrillaComponent } from '../agenda/agenda-grilla.component';
+import { AgendaMesComponent } from '../agenda/agenda-mes.component';
+import { BloqueoFormComponent } from '../agenda/bloqueo-form.component';
+import { CitasTablaComponent } from '../agenda/citas-tabla.component';
 import { CitasService, Cita } from '../../../core/services/citas.service';
+import { BloqueosService } from '../../../core/services/bloqueos.service';
+import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
-import { hoyIso, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
-import { LucideAngularModule } from 'lucide-angular';
+import { Bloqueo } from '../../../core/models/bloqueo.model';
+import { hoyBolivia, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
+import { VistaAgenda, diasDeSemana, esFinDeSemana, moverAncla, rangoVisible, sumarDias, lunesDe, tituloRango } from '../../../core/utils/agenda';
 
-interface CitasStats {
-  total: number;
-  pendientes: number;
-  confirmadas: number;
-  completadas: number;
-  canceladas: number;
-}
+interface Precarga { fecha?: string; hora?: string }
 
-const ESTADO_CLASES: Record<string, string> = {
-  pendiente: 'estado-pendiente',
-  confirmada: 'estado-confirmada',
-  completada: 'estado-completada',
-  cancelada: 'estado-cancelada'
-};
-
-const ESTADO_TEXTOS: Record<string, string> = {
-  pendiente: 'Pendiente',
-  confirmada: 'Confirmada',
-  completada: 'Completada',
-  cancelada: 'Cancelada'
-};
-
-const URGENCIA_CLASES: Record<string, string> = {
-  alta: 'urgencia-alta',
-  media: 'urgencia-media',
-  baja: 'urgencia-baja'
-};
-
-const URGENCIA_TEXTOS: Record<string, string> = {
-  alta: 'Alta',
-  media: 'Media',
-  baja: 'Baja'
-};
-
+/** Agenda de citas: semana (por defecto), mes, día y lista, con bloqueos de horario del abogado. */
 @Component({
   standalone: true,
   selector: 'app-citas-list',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, ModalComponent, CitaDetalleComponent, CitaFormComponent],
+  imports: [
+    FormsModule, LucideAngularModule, ModalComponent, TarjetaMetricaComponent, CitaDetalleComponent, CitaFormComponent,
+    AgendaGrillaComponent, AgendaMesComponent, BloqueoFormComponent, CitasTablaComponent
+  ],
   templateUrl: './citas-list.component.html',
-  styleUrls: ['./citas-list.component.css'],
+  styleUrls: ['../agenda/agenda-eventos.css', './citas-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CitasListComponent implements OnInit {
-  private citasService = inject(CitasService);
-  private router = inject(Router);
+  private readonly citasService = inject(CitasService);
+  private readonly bloqueosService = inject(BloqueosService);
+  private readonly abogadosService = inject(AbogadosService);
+  private readonly swal = inject(SwalService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly esAdmin = inject(AuthService).isAdmin();
+
+  /** «Hoy» en Bolivia; se recalcula cada minuto y al volver a «Hoy» para no quedar fijo si la pestaña queda abierta. */
+  readonly hoy = signal(hoyBolivia());
+  readonly vistas: { valor: VistaAgenda; texto: string }[] = [
+    { valor: 'semana', texto: 'Semana' }, { valor: 'mes', texto: 'Mes' }, { valor: 'dia', texto: 'Día' }, { valor: 'lista', texto: 'Lista' }
+  ];
+  readonly leyenda = [
+    { clase: 'ev-pendiente', texto: 'Pendiente' }, { clase: 'ev-confirmada', texto: 'Confirmada' }, { clase: 'ev-completada', texto: 'Completada' },
+    { clase: 'ev-audiencia', texto: 'Audiencia' }, { clase: 'ev-cancelada', texto: 'Cancelada' }
+  ];
+
+  private readonly pantalla = window.matchMedia('(max-width: 719px)');
+  readonly vista = signal<VistaAgenda>(this.pantalla.matches ? 'dia' : 'semana');
+  readonly ancla = signal(this.hoy());
+  readonly verFinde = signal(false);
+  readonly citas = signal<Cita[]>([]);
+  readonly bloqueos = signal<Bloqueo[]>([]);
+  readonly abogados = signal<Abogado[]>([]);
+  readonly abogadoSel = signal('');
+  readonly loading = signal(true);
+
   readonly ficha = signal<EstadoFicha | null>(null);
+  readonly precarga = signal<Precarga>({});
+  readonly bloqueando = signal(false);
+  readonly bloqueoVer = signal<Bloqueo | null>(null);
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cita', 'la'));
   readonly tamanoModal = computed(() => tamanoFicha(this.ficha()));
-  private swal = inject(SwalService);
 
-  readonly citas = signal<Cita[]>([]);
-  readonly loading = signal(true);
-  readonly filtroEstado = signal('todos');
-  readonly filtroFecha = signal('');
-  readonly filtroUrgencia = signal('todos');
-  readonly filtroBusqueda = signal('');
+  private readonly pedirBloqueos = new Subject<{ desde: string; hasta: string; abogadoId: string }>();
+  private readonly pedirCitas = new Subject<{ fechaInicio: string; fechaFin: string; abogadoId?: string } | undefined>();
 
-  readonly stats = computed<CitasStats>(() => {
-    const list = this.citas();
-    return {
-      total: list.length,
-      pendientes: list.filter(c => c.estado === 'pendiente').length,
-      confirmadas: list.filter(c => c.estado === 'confirmada').length,
-      completadas: list.filter(c => c.estado === 'completada').length,
-      canceladas: list.filter(c => c.estado === 'cancelada').length
-    };
+  /** Citas del abogado elegido (el backend ya limita a cada abogado; el admin las filtra aquí). */
+  readonly citasAbogado = computed(() => {
+    const abogado = this.abogadoSel();
+    return abogado ? this.citas().filter(c => c.abogado.id === abogado) : this.citas();
   });
-
-  readonly citasFiltradas = computed(() => {
-    const estado = this.filtroEstado();
-    const fecha = this.filtroFecha();
-    const urgencia = this.filtroUrgencia();
-    const busqueda = this.filtroBusqueda().toLowerCase().trim();
-
-    return this.citas()
-      .filter(cita => {
-        const cumpleEstado = estado === 'todos' || cita.estado === estado;
-        const cumpleUrgencia = urgencia === 'todos' || cita.urgencia === urgencia;
-
-        let cumpleFecha = true;
-        if (fecha) {
-          cumpleFecha = normalizarFecha(cita.fecha) === fecha;
-        }
-
-        const cumpleBusqueda = !busqueda || [
-          cita.cliente?.nombreCompleto ?? '',
-          cita.abogado?.nombreCompleto ?? '',
-          cita.descripcion ?? '',
-          cita.tipoCita?.nombre ?? '',
-          cita.areaDerecho?.nombre ?? ''
-        ].some(val => val.toLowerCase().includes(busqueda));
-
-        return cumpleEstado && cumpleUrgencia && cumpleFecha && cumpleBusqueda;
-      })
-      .sort((a, b) => {
-        const fechaA = new Date(`${a.fecha}T${a.hora}`);
-        const fechaB = new Date(`${b.fecha}T${b.hora}`);
-        return fechaB.getTime() - fechaA.getTime();
-      });
+  readonly rango = computed(() => rangoVisible(this.vista(), this.ancla(), true));
+  /** Índice fecha → citas, calculado una sola vez por cambio de datos. */
+  readonly citasPorFecha = computed(() => {
+    const mapa = new Map<string, Cita[]>();
+    for (const c of this.citasAbogado()) {
+      const f = normalizarFecha(c.fecha);
+      const lista = mapa.get(f);
+      if (lista) lista.push(c); else mapa.set(f, [c]);
+    }
+    return mapa;
   });
+  private citasDe(desde: string, hasta: string): Cita[] {
+    const lista: Cita[] = [];
+    for (let f = desde; f <= hasta; f = sumarDias(f, 1)) lista.push(...(this.citasPorFecha().get(f) ?? []));
+    return lista;
+  }
+  readonly citasRango = computed(() => this.citasDe(this.rango().desde, this.rango().hasta));
+  /** El fin de semana se muestra si el usuario lo pide o si hay citas esos días. */
+  readonly conFinde = computed(() => this.verFinde() || this.citasRango().some(c => esFinDeSemana(normalizarFecha(c.fecha))));
+  readonly dias = computed(() => (this.vista() === 'dia' ? [this.ancla()] : diasDeSemana(this.ancla(), this.conFinde())));
+  readonly titulo = computed(() => tituloRango(this.vista(), this.ancla(), this.conFinde()));
 
-  ngOnInit(): void { this.cargarCitas(); }
+  readonly citasHoy = computed(() => (this.citasPorFecha().get(this.hoy()) ?? []).filter(c => c.estado !== 'cancelada').length);
+  readonly citasSemana = computed(() => {
+    const lunes = lunesDe(this.hoy());
+    return this.citasDe(lunes, sumarDias(lunes, 6)).filter(c => c.estado !== 'cancelada').length;
+  });
+  readonly pendientes = computed(() => this.citasAbogado().filter(c => c.estado === 'pendiente').length);
 
-  cargarCitas(): void {
-    this.loading.set(true);
-    this.citasService.getCitas().subscribe({
-      next: (data) => { this.citas.set(data); this.loading.set(false); },
-      error: () => { this.loading.set(false); this.swal.error('Error de carga', 'Verifica la conexión con el servidor.'); }
+  ngOnInit(): void {
+    const reloj = setInterval(() => this.hoy.set(hoyBolivia()), 60_000);
+    const alCambiarPantalla = (e: MediaQueryListEvent): void => { if (e.matches && this.vista() === 'semana') this.cambiarVista('dia'); };
+    this.pantalla.addEventListener('change', alCambiarPantalla);
+    this.destroyRef.onDestroy(() => { clearInterval(reloj); this.pantalla.removeEventListener('change', alCambiarPantalla); });
+
+    this.pedirBloqueos.pipe(
+      switchMap(p => this.bloqueosService.getBloqueos(p.desde, p.hasta, p.abogadoId || undefined).pipe(
+        map(lista => ({ lista })),
+        catchError(() => of({ lista: null }))
+      )),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ lista }) => {
+      if (lista) { this.bloqueos.set(lista); return; }
+      this.bloqueos.set([]);
+      this.swal.error('Bloqueos no disponibles', 'No se pudieron cargar los bloqueos de horario. Intenta de nuevo.');
     });
-  }
 
-  onFiltroEstadoChange(v: string): void { this.filtroEstado.set(v); }
-  onFiltroFechaChange(v: string): void { this.filtroFecha.set(v); }
-  onFiltroUrgenciaChange(v: string): void { this.filtroUrgencia.set(v); }
-  onFiltroBusquedaChange(v: string): void { this.filtroBusqueda.set(v); }
+    this.pedirCitas.pipe(
+      switchMap(filtro => this.citasService.getCitas(filtro).pipe(
+        map(lista => ({ lista })),
+        catchError(() => of({ lista: null }))
+      )),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ lista }) => {
+      this.loading.set(false);
+      if (lista) this.citas.set(lista);
+      else this.swal.error('Error de carga', 'Verifica la conexión con el servidor.');
+    });
 
-  nuevaCita(): void { this.ficha.set({ modo: 'nuevo' }); }
-  cerrarFicha(): void { this.ficha.set(null); }
-  /** Tras guardar o cancelar desde el modal: se cierra y se recarga la lista. */
-  alCambiar(): void {
-    this.ficha.set(null);
-    this.cargarCitas();
-  }
-  editarCita(id: string, event: Event): void { event.stopPropagation(); this.ficha.set({ modo: 'editar', id }); }
-  verDetalle(id: string): void { this.ficha.set({ modo: 'ver', id }); }
-
-  confirmarCita(id: string, event: Event): void {
-    event.stopPropagation();
-    this.swal.confirm('¿Confirmar cita?', 'La cita quedará marcada como confirmada.', 'Sí, confirmar')
-      .then(confirmado => {
-        if (confirmado) {
-          this.citasService.confirmarCita(id).subscribe({
-            next: () => { this.swal.success('Cita confirmada'); this.cargarCitas(); },
-            error: () => this.swal.error('Error', 'No se pudo confirmar la cita')
-          });
-        }
+    if (this.esAdmin) {
+      this.abogadosService.getAbogados().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: lista => {
+          this.abogados.set(lista);
+          if (this.vista() !== 'lista' && lista.length) this.abogadoSel.set(lista[0].id);
+          this.recargar();
+        },
+        error: () => { this.swal.error('Error de carga', 'No se pudo cargar la lista de abogados.'); this.recargar(); }
       });
-  }
-
-  async cancelarCita(id: string, event: Event): Promise<void> {
-    event.stopPropagation();
-    const { value: motivo } = await import('sweetalert2').then(swal => swal.default.fire({
-      title: 'Cancelar cita',
-      input: 'text',
-      inputLabel: 'Motivo de la cancelación',
-      inputPlaceholder: 'Ingrese el motivo...',
-      showCancelButton: true,
-      confirmButtonText: 'Cancelar cita',
-      cancelButtonText: 'Volver',
-      confirmButtonColor: '#d32f2f',
-      background: '#1a1a2e',
-      color: '#e8c97e',
-      inputValidator: (value) => (!value?.trim() ? 'Debe proporcionar un motivo' : null)
-    }));
-
-    if (motivo) {
-      this.citasService.cancelarCita(id, motivo.trim()).subscribe({
-        next: () => { this.swal.success('Cita cancelada'); this.cargarCitas(); },
-        error: (error: { error?: { message?: string }; message?: string }) => {
-          this.swal.error('Error al cancelar', error.error?.message ?? error.message ?? 'Error desconocido');
-        }
-      });
+    } else {
+      this.recargar();
     }
   }
 
-  completarCita(id: string, event: Event): void {
-    event.stopPropagation();
-    this.swal.confirm('¿Marcar como completada?', 'La cita se marcará como finalizada.')
-      .then(confirmado => {
-        if (confirmado) {
-          this.citasService.completarCita(id).subscribe({
-            next: () => { this.swal.toast('Cita completada'); this.cargarCitas(); },
-            error: () => this.swal.error('Error', 'No se pudo completar la cita')
-          });
-        }
+  /** Lista: todas las citas. Agenda: solo el rango visible (más la semana de hoy para las métricas) y los bloqueos del abogado. */
+  recargar(): void {
+    this.cargarCitas();
+    this.cargarBloqueos();
+  }
+
+  cargarCitas(): void {
+    const abogadoId = this.esAdmin ? this.abogadoSel() || undefined : undefined;
+    if (this.vista() === 'lista') { this.pedirCitas.next(undefined); return; }
+    const lunes = lunesDe(this.hoy());
+    const { desde, hasta } = this.rango();
+    this.pedirCitas.next({ fechaInicio: desde < lunes ? desde : lunes, fechaFin: hasta > sumarDias(lunes, 6) ? hasta : sumarDias(lunes, 6), abogadoId });
+  }
+
+  cargarBloqueos(): void {
+    if (this.vista() === 'lista') return;
+    // Un admin sin abogado elegido no tiene agenda que mostrar: no se piden bloqueos de nadie.
+    if (this.esAdmin && !this.abogadoSel()) { this.bloqueos.set([]); return; }
+    this.pedirBloqueos.next({ ...this.rango(), abogadoId: this.esAdmin ? this.abogadoSel() : '' });
+  }
+
+  cambiarVista(v: VistaAgenda): void {
+    this.vista.set(v);
+    if (this.esAdmin && v !== 'lista' && !this.abogadoSel() && this.abogados().length) this.abogadoSel.set(this.abogados()[0].id);
+    this.recargar();
+  }
+
+  irHoy(): void { this.hoy.set(hoyBolivia()); this.ancla.set(this.hoy()); this.recargar(); }
+  mover(sentido: 1 | -1): void { this.ancla.set(moverAncla(this.vista(), this.ancla(), sentido)); this.recargar(); }
+  abrirDia(fecha: string): void { this.ancla.set(fecha); this.cambiarVista('dia'); }
+  cambiarAbogado(id: string): void { this.abogadoSel.set(id); this.recargar(); }
+  alternarFinde(): void { this.verFinde.update(v => !v); this.recargar(); }
+
+  nuevaCita(p: Precarga = {}): void { this.precarga.set(p); this.ficha.set({ modo: 'nuevo' }); }
+  verDetalle(id: string): void { this.ficha.set({ modo: 'ver', id }); }
+  editarCita(id: string): void { this.ficha.set({ modo: 'editar', id }); }
+  cerrarFicha(): void { this.ficha.set(null); }
+  /** Tras guardar o cancelar desde el modal: se cierra y se recarga. */
+  alCambiar(): void { this.ficha.set(null); this.cargarCitas(); }
+
+  alBloquear(): void { this.bloqueando.set(false); this.swal.toast('Horario bloqueado'); this.recargar(); }
+
+  quitarBloqueo(b: Bloqueo): void {
+    this.swal.confirmDelete('¿Quitar el bloqueo?', 'Las franjas volverán a estar disponibles para citas.').then(ok => {
+      if (!ok) return;
+      this.bloqueosService.eliminar(b.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => { this.bloqueoVer.set(null); this.swal.toast('Bloqueo eliminado'); this.cargarBloqueos(); },
+        error: () => this.swal.error('Error', 'No se pudo quitar el bloqueo')
       });
+    });
   }
 
-  eliminarCita(id: string, event: Event): void {
-    event.stopPropagation();
-    this.swal.confirmDelete('¿Eliminar cita?', 'Esta acción no se puede deshacer.')
-      .then(confirmado => {
-        if (confirmado) {
-          this.citasService.deleteCita(id).subscribe({
-            next: () => { this.swal.toast('Cita eliminada exitosamente'); this.cargarCitas(); },
-            error: () => this.swal.error('Error', 'No se pudo eliminar la cita')
-          });
-        }
-      });
-  }
-
-  getEstadoClass(estado: string): string { return ESTADO_CLASES[estado] ?? ''; }
-  getEstadoTexto(estado: string): string { return ESTADO_TEXTOS[estado] ?? estado; }
-  getUrgenciaClass(urgencia: string): string { return URGENCIA_CLASES[urgencia] ?? ''; }
-  getUrgenciaTexto(urgencia: string): string { return URGENCIA_TEXTOS[urgencia] ?? urgencia; }
-
-  formatearFecha(fecha: Date | string): string {
-    return parsearFecha(fecha).toLocaleDateString('es-ES', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
-  }
-
-  formatearHora(hora: string): string {
-    const [hours, minutes] = hora.split(':');
-    const hour = parseInt(hours);
-    return `${hour % 12 || 12}:${minutes} ${hour >= 12 ? 'PM' : 'AM'}`;
-  }
-
-  esCitaDeHoy(fecha: string | Date): boolean {
-    return normalizarFecha(fecha) === hoyIso();
-  }
-
-  esCitaProxima(fecha: string | Date, hora: string): boolean {
-    const diffHours = (parsearFecha(fecha, hora).getTime() - Date.now()) / 3_600_000;
-    return diffHours > 0 && diffHours <= 24;
+  fechaLarga(iso: string): string {
+    return parsearFecha(iso).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 }

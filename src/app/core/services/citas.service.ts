@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
@@ -131,8 +131,14 @@ export class CitasService {
     return `${year}-${month}-${day}`;
   }
 
-  getCitas(): Observable<Cita[]> {
-    return this.http.get<CitaRaw[]>(this.apiUrl).pipe(
+  /** Sin filtro trae todas; con rango, el backend filtra por fecha (y por abogado si es admin). */
+  getCitas(filtro?: { fechaInicio: string; fechaFin: string; abogadoId?: string }): Observable<Cita[]> {
+    let params = new HttpParams();
+    if (filtro) {
+      params = params.set('fechaInicio', filtro.fechaInicio).set('fechaFin', filtro.fechaFin);
+      if (filtro.abogadoId) params = params.set('abogadoId', filtro.abogadoId);
+    }
+    return this.http.get<CitaRaw[]>(this.apiUrl, { params }).pipe(
       map(citas => citas.map(cita => this.transformarCita(cita)))
     );
   }

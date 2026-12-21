@@ -1,0 +1,41 @@
+<div class="grilla-scroll">
+  <div class="grilla" [class]="'grilla ' + claseColumnas()" role="grid" aria-label="Agenda por horas">
+    @for (cab of cabeceras(); track cab.fecha) {
+      <div class="cabecera" [class.cabecera-hoy]="cab.hoy" [class.cabecera-finde]="cab.finde" [style.grid-column]="cab.col">
+        <span class="cab-nombre">{{ cab.nombre }}</span>
+        <span class="cab-numero">{{ cab.numero }}</span>
+      </div>
+    }
+
+    @for (h of horas; track h.texto) {
+      <div class="hora" [style.grid-row]="h.fila">{{ h.texto }}</div>
+    }
+
+    @for (c of celdas(); track c.clave) {
+      <button type="button" class="celda" [class]="'celda celda-' + c.estado" [style.grid-column]="c.col" [style.grid-row]="c.fila"
+        [disabled]="c.estado !== 'libre'" [attr.aria-label]="c.estado === 'libre' ? c.etiqueta : null" (click)="pulsarCelda(c)"></button>
+    }
+
+    @for (b of bandas(); track b.clave) {
+      <button type="button" class="banda" [style.grid-column]="b.col" [style.grid-row]="b.filas" [title]="b.motivo" (click)="bloqueoElegido.emit(b.bloqueo)">
+        <i-lucide name="lock" [size]="13"></i-lucide>
+        <span>{{ b.motivo }}</span>
+      </button>
+    }
+
+    @for (g of grupos(); track g.clave) {
+      <div class="grupo" [style.grid-column]="g.col" [style.grid-row]="g.fila">
+        @for (e of g.items; track e.id) {
+          <button type="button" class="ev evento" [class]="'ev evento ' + e.clase" [title]="e.titulo" (click)="citaElegida.emit(e.id)">
+            <strong>
+              @if (e.audiencia) { <i-lucide name="scale" [size]="11"></i-lucide> }
+              {{ e.hora }}
+            </strong>
+            <span>{{ e.cliente }}</span>
+            <small>{{ e.tipo }}</small>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>

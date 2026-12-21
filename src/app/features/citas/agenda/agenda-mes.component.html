@@ -1,0 +1,23 @@
+<div class="mes">
+  @for (n of nombres; track n) {
+    <div class="mes-nombre">{{ n }}</div>
+  }
+  @for (d of dias(); track d.fecha) {
+    <div class="mes-dia" [class.fuera]="!d.delMes" [class.finde]="d.finde" [class.hoy]="d.hoy" (click)="diaElegido.emit(d.fecha)">
+      <div class="mes-dia-cab">
+        <button type="button" class="mes-numero" [attr.aria-label]="'Ver el día ' + d.fecha" (click)="diaElegido.emit(d.fecha); $event.stopPropagation()">{{ d.numero }}</button>
+        @if (d.bloqueo) {
+          <span class="mes-bloqueo" [title]="d.bloqueo"><i-lucide name="lock" [size]="11"></i-lucide></span>
+        }
+      </div>
+      @for (c of d.chips; track c.id) {
+        <button type="button" class="ev mes-chip" [class]="'ev mes-chip ' + c.clase" [title]="c.titulo" (click)="citaElegida.emit(c.id); $event.stopPropagation()">
+          <span>{{ c.texto }}</span>
+        </button>
+      }
+      @if (d.extra > 0) {
+        <span class="mes-extra">+{{ d.extra }} más</span>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,85 @@
+<form [formGroup]="form" (ngSubmit)="enviar()" class="bloqueo-form">
+  @if (error()) {
+    <div class="alert alert-danger"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>{{ error() }}</span></div>
+  }
+
+  @if (conflictos(); as lista) {
+    <div class="alert alert-warning conflicto">
+      <i-lucide name="alert-triangle" [size]="18"></i-lucide>
+      <div>
+        <p><strong>Hay citas en ese horario.</strong> No se cancelarán: conviene reprogramarlas.</p>
+        <ul>
+          @for (c of lista; track c.id) {
+            <li>{{ c.fecha }} · {{ c.hora.slice(0, 5) }} · {{ c.cliente }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+
+  @if (esAdmin()) {
+    <div class="form-group">
+      <label class="form-label" for="bq-abogado">Abogado</label>
+      <select id="bq-abogado" class="form-control" formControlName="abogadoId">
+        @for (a of abogados(); track a.id) {
+          <option [value]="a.id">{{ a.nombreCompleto }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="bq-fila">
+    <div class="form-group">
+      <label class="form-label" for="bq-desde">Desde</label>
+      <input id="bq-desde" type="date" class="form-control" formControlName="fechaInicio" [min]="minimo" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="bq-hasta">Hasta</label>
+      <input id="bq-hasta" type="date" class="form-control" formControlName="fechaFin" [min]="form.controls.fechaInicio.value || minimo" />
+    </div>
+  </div>
+
+  <label class="bq-switch">
+    <input type="checkbox" formControlName="todoElDia" />
+    <span>Todo el día</span>
+  </label>
+
+  @if (!todoElDia()) {
+    <div class="bq-fila">
+      <div class="form-group">
+        <label class="form-label" for="bq-hi">Hora desde</label>
+        <select id="bq-hi" class="form-control" formControlName="horaInicio">
+          @for (h of horas; track h) { <option [value]="h">{{ h }}</option> }
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bq-hf">Hora hasta</label>
+        <select id="bq-hf" class="form-control" formControlName="horaFin">
+          @for (h of horas; track h) { <option [value]="h">{{ h }}</option> }
+        </select>
+      </div>
+    </div>
+  }
+
+  <div class="form-group">
+    <label class="form-label" for="bq-motivo">Motivo (opcional)</label>
+    <input id="bq-motivo" type="text" class="form-control" formControlName="motivo" maxlength="120" placeholder="Ej: Vacaciones" />
+    <div class="bq-motivos">
+      @for (m of motivos; track m) {
+        <button type="button" class="chip" (click)="elegirMotivo(m)">{{ m }}</button>
+      }
+    </div>
+  </div>
+
+  <div class="bq-acciones">
+    <button type="button" class="btn btn-secondary" (click)="cerrar.emit()" [disabled]="enviando()">Cancelar</button>
+    @if (conflictos()) {
+      <button type="button" class="btn btn-primary" (click)="enviar(true)" [disabled]="enviando()">Bloquear igualmente</button>
+    } @else {
+      <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+        <i-lucide name="lock" [size]="16"></i-lucide>
+        <span>Bloquear horario</span>
+      </button>
+    }
+  </div>
+</form>
