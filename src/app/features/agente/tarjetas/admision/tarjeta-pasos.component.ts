@@ -53,7 +53,7 @@ const enCurso = (d: AdmisionDetalle): boolean => !d.ultimaTarea || d.ultimaTarea
       } @else if (!estado.propuesta()) {
         <div class="ta-estado" role="status" aria-live="polite"><div class="spinner spinner-sm spinner-gold"></div><span>Buscando si el cliente ya existe y preparando los datos…</span></div>
       } @else {
-        <p class="pa-nota"><i-lucide name="info" [size]="13"></i-lucide> Propuesta de la IA (proveedor de prueba). Elige qué hacer en cada paso y corrige lo que haga falta; no se guarda nada hasta pulsar «Guardar».</p>
+        <p class="pa-nota"><i-lucide name="info" [size]="13"></i-lucide> Propuesta de la IA. Elige qué hacer en cada paso y corrige lo que haga falta; no se guarda nada hasta pulsar «Guardar».</p>
         <app-paso-cliente />
         <app-paso-caso />
         <app-paso-cita />

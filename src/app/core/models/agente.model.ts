@@ -136,5 +136,5 @@ export interface RequisitosEscrito {
   documentosRevisados: { id: string; nombre: string }[];
 }
 
-export const AVISO_IA = 'Respuesta generada por IA (proveedor de prueba). No es asesoramiento: revísala íntegramente.';
+export const AVISO_IA = 'Respuesta generada por IA. No es asesoramiento: revísala íntegramente.';
 export const AVISO_SIN_CASO = 'No escribas datos personales; vincula un caso.';

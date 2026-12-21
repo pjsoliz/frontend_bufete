@@ -25,7 +25,7 @@
           @if (b.editado) { <span class="badge badge-secondary">Editado</span> }
         </div>
 
-        <p class="bd-aviso text-muted">Borrador generado por IA (proveedor de prueba). No es asesoramiento: revísalo íntegramente antes de usarlo.</p>
+        <p class="bd-aviso text-muted">Borrador generado por IA. No es asesoramiento: revísalo íntegramente antes de usarlo.</p>
 
         @for (a of b.advertencias; track $index) {
           <div class="alert alert-warning" role="alert"><i-lucide name="alert-triangle" [size]="16"></i-lucide><span>{{ a }}</span></div>

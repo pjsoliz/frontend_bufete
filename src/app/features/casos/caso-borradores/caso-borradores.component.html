@@ -12,7 +12,7 @@
     }
   </div>
   <div class="card-body bd-body">
-    <p class="bd-aviso text-muted">Borrador generado por IA (proveedor de prueba). No es asesoramiento: revísalo íntegramente antes de usarlo.</p>
+    <p class="bd-aviso text-muted">Borrador generado por IA. No es asesoramiento: revísalo íntegramente antes de usarlo.</p>
 
     @if (creando()) {
       <app-nuevo-borrador [casoId]="casoId()" (creado)="alCrear($event)" (cancelar)="creando.set(false)" />

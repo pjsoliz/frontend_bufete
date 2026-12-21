@@ -54,7 +54,7 @@ import { bloqueoDeGuardia, comoResumen, mensajeErrorIa, mensajeErrorTarea } from
         }
         @if (resumen(); as r) {
           <div class="ia-panel" aria-live="polite">
-            <p class="ia-aviso text-muted">Borrador generado por IA (proveedor de prueba). Verifica antes de usarlo.</p>
+            <p class="ia-aviso text-muted">Borrador generado por IA. Verifica antes de usarlo.</p>
             @for (a of advertencias(); track $index) {
               <div class="alert alert-warning" role="alert"><i-lucide name="alert-triangle" [size]="16"></i-lucide><span>{{ a }}</span></div>
             }
