@@ -193,13 +193,23 @@
 
   --color-texto-principal: #F1F5F9;     /* Blanco Humo */
   --color-texto-secundario: #94A3B8;
-  --color-texto-muted: #64748B;
+  --color-texto-muted: #8A9BB3;
   --color-texto-invertido: #0F172A;     /* texto sobre fondos dorados */
 
   --color-borde: #334155;
   --color-borde-fuerte: #475569;
   --color-borde-vidrio: rgba(255, 255, 255, 0.08);
   --color-divisor: #1E293B;
+
+  /* Estados: tonos claros para que el texto se lea sobre azul noche (contraste AA) */
+  --color-exito: #6EE7A0;
+  --color-exito-hover: #A7F3C3;
+  --color-advertencia: #FBBF5C;
+  --color-advertencia-hover: #FCD68F;
+  --color-peligro: #FCA5A5;
+  --color-peligro-hover: #FECACA;
+  --color-info: #7DD3FC;
+  --color-info-hover: #BAE6FD;
 
   --color-exito-bg: rgba(21, 128, 61, 0.2);
   --color-exito-border: rgba(34, 197, 94, 0.35);
@@ -330,7 +340,9 @@ a:hover {
 }
 
 /* Modo noche: el primario es dorado, el texto del botón va en azul marino */
-[data-theme="dark"] .btn-primary { color: #0F172A; border-color: transparent; }
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-danger,
+[data-theme="dark"] .btn-success { color: #0F172A; border-color: transparent; }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primario-hover);
@@ -658,6 +670,11 @@ a:hover {
   pointer-events: none;
   transition: color var(--transition-fast);
   z-index: 2;
+}
+
+/* lucide copia la clase del icono en su <svg>: sin esto se desplaza dos veces y pisa el texto. */
+.input-icon svg {
+  position: static;
 }
 
 .input-group .form-control {
