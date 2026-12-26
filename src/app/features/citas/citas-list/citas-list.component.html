@@ -20,12 +20,6 @@
     </div>
   </header>
 
-  <div class="metricas">
-    <app-tarjeta-metrica icono="calendar-check" tono="dorado" [valor]="citasHoy()" etiqueta="Citas hoy" />
-    <app-tarjeta-metrica icono="calendar-days" tono="marino" [valor]="citasSemana()" etiqueta="Citas esta semana" />
-    <app-tarjeta-metrica icono="clock" tono="alerta" [valor]="pendientes()" etiqueta="Pendientes en pantalla" />
-  </div>
-
   <section class="card card-glass barra">
     <div class="segmentos" role="group" aria-label="Vista de la agenda">
       @for (v of vistas; track v.valor) {

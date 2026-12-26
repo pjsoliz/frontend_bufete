@@ -19,9 +19,6 @@ const ESTADO_TEXTOS: Record<string, string> = {
   cancelada: 'Cancelada'
 };
 
-const URGENCIA_CLASES: Record<string, string> = { alta: 'urgencia-alta', media: 'urgencia-media', baja: 'urgencia-baja' };
-const URGENCIA_TEXTOS: Record<string, string> = { alta: 'Alta', media: 'Media', baja: 'Baja' };
-
 /** Vista «Lista» de la agenda: la tabla de citas con sus filtros y acciones rápidas. */
 @Component({
   standalone: true,
@@ -44,13 +41,11 @@ export class CitasTablaComponent {
 
   readonly filtroEstado = signal('todos');
   readonly filtroFecha = signal('');
-  readonly filtroUrgencia = signal('todos');
   readonly filtroBusqueda = signal('');
 
   readonly citasFiltradas = computed(() => {
     const estado = this.filtroEstado();
     const fecha = this.filtroFecha();
-    const urgencia = this.filtroUrgencia();
     const busqueda = this.filtroBusqueda().toLowerCase().trim();
 
     return this.citas()
@@ -63,7 +58,6 @@ export class CitasTablaComponent {
           cita.areaDerecho?.nombre ?? ''
         ].some(val => val.toLowerCase().includes(busqueda));
         return (estado === 'todos' || cita.estado === estado)
-          && (urgencia === 'todos' || cita.urgencia === urgencia)
           && (!fecha || normalizarFecha(cita.fecha) === fecha)
           && cumpleBusqueda;
       })
@@ -119,8 +113,6 @@ export class CitasTablaComponent {
 
   getEstadoClass(estado: string): string { return ESTADO_CLASES[estado] ?? ''; }
   getEstadoTexto(estado: string): string { return ESTADO_TEXTOS[estado] ?? estado; }
-  getUrgenciaClass(urgencia: string): string { return URGENCIA_CLASES[urgencia] ?? ''; }
-  getUrgenciaTexto(urgencia: string): string { return URGENCIA_TEXTOS[urgencia] ?? urgencia; }
 
   formatearFecha(fecha: Date | string): string {
     return parsearFecha(fecha).toLocaleDateString('es-ES', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });

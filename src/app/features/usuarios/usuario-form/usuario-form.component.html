@@ -96,7 +96,7 @@
             type="password"
             id="password"
             formControlName="password"
-            [placeholder]="isEditMode() ? 'Dejar en blanco para no cambiar' : 'Mínimo 6 caracteres'"
+            [placeholder]="isEditMode() ? 'Dejar en blanco para no cambiar' : 'Mínimo 10 caracteres'"
             class="form-control"
             [class.is-invalid]="usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched"
           />

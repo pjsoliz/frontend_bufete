@@ -117,15 +117,10 @@
   cursor: pointer;
 }
 
-.forgot-link {
-  color: var(--color-secundario);
-  font-weight: 500;
-  transition: color 0.15s ease;
-}
-
-.forgot-link:hover {
-  color: var(--color-acento-dorado);
-  text-decoration: underline;
+.olvido-ayuda {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-texto-secundario);
 }
 
 .btn-block {

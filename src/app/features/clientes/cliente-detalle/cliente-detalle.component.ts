@@ -8,18 +8,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { etiquetaEstadoCivil } from '../../../core/models/cliente.model';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
 
-const PLATAFORMA_TEXTOS: Record<string, string> = {
-  whatsapp: 'WhatsApp',
-  telegram: 'Telegram',
-  panel_web: 'Panel Web'
-};
-
-const PLATAFORMA_CLASES: Record<string, string> = {
-  whatsapp: 'badge-whatsapp',
-  telegram: 'badge-telegram',
-  panel_web: 'badge-panel'
-};
-
 @Component({
   standalone: true,
   selector: 'app-cliente-detalle',
@@ -123,14 +111,6 @@ export class ClienteDetalleComponent implements OnInit {
         });
       }
     });
-  }
-
-  getPlataformaTexto(plataforma?: string): string {
-    return PLATAFORMA_TEXTOS[plataforma ?? ''] ?? 'Desconocido';
-  }
-
-  getPlataformaClass(plataforma?: string): string {
-    return PLATAFORMA_CLASES[plataforma ?? ''] ?? 'badge-default';
   }
 
   formatearFecha(fecha?: Date): string {

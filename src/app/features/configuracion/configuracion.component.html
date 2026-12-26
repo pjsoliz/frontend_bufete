@@ -56,6 +56,17 @@
                 [ngModel]="perfilForm().email" (ngModelChange)="onPerfilFieldChange('email', $event)"
                 [disabled]="loading()" />
             </div>
+            @if (cambiaEmail()) {
+              <div class="form-group">
+                <label class="form-label" for="perfil-actual">
+                  <i-lucide name="lock" [size]="14"></i-lucide>
+                  <span>Contraseña actual (para cambiar el correo)</span>
+                </label>
+                <input id="perfil-actual" type="password" class="form-control" autocomplete="current-password"
+                  [ngModel]="perfilForm().actual" (ngModelChange)="onPerfilFieldChange('actual', $event)"
+                  [disabled]="loading()" />
+              </div>
+            }
           </div>
           <div class="config-acciones">
             <button type="button" class="btn btn-secondary" (click)="restablecerPerfil()" [disabled]="loading()">Descartar cambios</button>
@@ -88,7 +99,7 @@
                 <i-lucide name="key" [size]="14"></i-lucide>
                 <span>Nueva contraseña</span>
               </label>
-              <input id="pwd-nuevo" type="password" class="form-control" placeholder="Mínimo 6 caracteres"
+              <input id="pwd-nuevo" type="password" class="form-control" placeholder="Mínimo 10 caracteres"
                 [ngModel]="seguridadForm().passwordNuevo" (ngModelChange)="onSeguridadFieldChange('passwordNuevo', $event)"
                 [disabled]="loading()" />
             </div>
@@ -103,9 +114,9 @@
             </div>
           </div>
           <div class="password-checks">
-            <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo.length >= 6">
-              <i-lucide [name]="seguridadForm().passwordNuevo.length >= 6 ? 'check' : 'x'" [size]="14"></i-lucide>
-              <span>Mínimo 6 caracteres</span>
+            <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo.length >= minClave">
+              <i-lucide [name]="seguridadForm().passwordNuevo.length >= minClave ? 'check' : 'x'" [size]="14"></i-lucide>
+              <span>Mínimo 10 caracteres</span>
             </div>
             <div class="check-item" [class.is-valid]="seguridadForm().passwordNuevo === seguridadForm().passwordConfirmar && seguridadForm().passwordNuevo.length > 0">
               <i-lucide [name]="seguridadForm().passwordNuevo === seguridadForm().passwordConfirmar && seguridadForm().passwordNuevo.length > 0 ? 'check' : 'x'" [size]="14"></i-lucide>

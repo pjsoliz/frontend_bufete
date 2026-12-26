@@ -174,22 +174,22 @@
                     <!-- Acciones -->
                     <td class="text-right" (click)="$event.stopPropagation()">
                       <div class="row-actions">
-                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarUsuario(usuario.id, $event)" title="Editar">
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarUsuario(usuario.id, $event)" title="Editar" aria-label="Editar">
                           <i-lucide name="pencil" [size]="15"></i-lucide>
                         </button>
 
                         @if (!esAdmin(usuario)) {
                           @if (usuario.activo) {
-                            <button class="btn btn-secondary btn-icon-only btn-sm" (click)="cambiarEstado(usuario, false, $event)" title="Suspender Acceso">
+                            <button class="btn btn-secondary btn-icon-only btn-sm" (click)="cambiarEstado(usuario, false, $event)" title="Suspender Acceso" aria-label="Suspender Acceso">
                               <i-lucide name="pause-circle" [size]="15"></i-lucide>
                             </button>
                           } @else {
-                            <button class="btn btn-success btn-icon-only btn-sm" (click)="cambiarEstado(usuario, true, $event)" title="Reactivar Acceso">
+                            <button class="btn btn-success btn-icon-only btn-sm" (click)="cambiarEstado(usuario, true, $event)" title="Reactivar Acceso" aria-label="Reactivar Acceso">
                               <i-lucide name="play-circle" [size]="15"></i-lucide>
                             </button>
                           }
 
-                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarUsuario(usuario, $event)" title="Eliminar Usuario">
+                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarUsuario(usuario, $event)" title="Eliminar Usuario" aria-label="Eliminar Usuario">
                             <i-lucide name="trash-2" [size]="15"></i-lucide>
                           </button>
                         }

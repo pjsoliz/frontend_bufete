@@ -8,7 +8,7 @@ import { CasoConfirmar, PasoCaso } from '../../../../core/models/admision.model'
 import { CasoOpcion, PasosAdmisionEstado } from './pasos-admision.state';
 
 type Modo = '' | 'existente' | 'nuevo' | 'omitir';
-interface ValoresCaso { titulo: string; descripcion: string; areaDerechoId: string; tipoCasoId: string; prioridad: string; juzgado: string; nurej: string; }
+interface ValoresCaso { titulo: string; descripcion: string; areaDerechoId: string; juzgado: string; nurej: string; }
 const texto = (v: string): string | undefined => (v.trim() ? v.trim() : undefined);
 const CERRADOS: readonly string[] = ['cerrado', 'archivado'];
 
@@ -63,18 +63,9 @@ const CERRADOS: readonly string[] = ['cerrado', 'archivado'];
               <div class="form-group pa-ancha"><label class="form-label" for="pcs-desc"><i-lucide name="message-square" [size]="16"></i-lucide><span>Descripción</span></label>
                 <textarea id="pcs-desc" rows="3" class="form-control" formControlName="descripcion"></textarea></div>
               <div class="form-group"><label class="form-label" for="pcs-area"><i-lucide name="book" [size]="16"></i-lucide><span>Área del derecho</span></label>
-                <select id="pcs-area" class="form-control" formControlName="areaDerechoId" (change)="alCambiarArea()">
+                <select id="pcs-area" class="form-control" formControlName="areaDerechoId">
                   <option value="">Sin definir</option>
                   @for (a of estado.areas(); track a.id) { <option [value]="a.id">{{ a.nombre }}</option> }
-                </select></div>
-              <div class="form-group"><label class="form-label" for="pcs-tipo"><i-lucide name="tag" [size]="16"></i-lucide><span>Tipo de caso</span></label>
-                <select id="pcs-tipo" class="form-control" formControlName="tipoCasoId">
-                  <option value="">Sin definir</option>
-                  @for (t of tiposFiltrados(); track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
-                </select></div>
-              <div class="form-group"><label class="form-label" for="pcs-prio"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>Prioridad</span></label>
-                <select id="pcs-prio" class="form-control" formControlName="prioridad">
-                  <option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option>
                 </select></div>
               <div class="form-group"><label class="form-label" for="pcs-juz"><i-lucide name="scale" [size]="16"></i-lucide><span>Juzgado</span></label>
                 <input id="pcs-juz" class="form-control" formControlName="juzgado" autocomplete="off" /></div>
@@ -103,13 +94,10 @@ export class PasoCasoComponent {
     titulo: ['', [Validators.required, Validators.minLength(4)]],
     descripcion: [''],
     areaDerechoId: [''],
-    tipoCasoId: [''],
-    prioridad: ['media'],
     juzgado: [''],
     nurej: ['']
   });
   private readonly valor = toSignal(this.form.valueChanges.pipe(startWith(null), map(() => this.form.getRawValue())), { requireSync: true });
-  readonly tiposFiltrados = computed(() => this.estado.tiposDelArea(this.valor().areaDerechoId));
   private readonly clienteExistente = computed(() => {
     const c = this.estado.cliente();
     return c?.modo === 'existente' ? c.clienteId : '';
@@ -123,7 +111,7 @@ export class PasoCasoComponent {
         if (!id) return of<CasoOpcion[]>([]);
         if (p?.candidatos?.cliente?.id === id) return of<CasoOpcion[]>(p.candidatos.casos);
         return this.casosService.getCasos({ clienteId: id }).pipe(
-          map((l): CasoOpcion[] => l.filter((c) => !CERRADOS.includes(c.estado)).map((c) => ({ id: c.id, codigoCaso: c.codigoCaso, titulo: c.titulo, estado: c.estado, tipoCaso: c.tipoCaso?.nombre ?? null }))),
+          map((l): CasoOpcion[] => l.filter((c) => !CERRADOS.includes(c.estado)).map((c) => ({ id: c.id, codigoCaso: c.codigoCaso, titulo: c.titulo, estado: c.estado, areaDerecho: c.areaDerecho?.nombre ?? null }))),
           catchError(() => of<CasoOpcion[]>([]))
         );
       })
@@ -136,7 +124,7 @@ export class PasoCasoComponent {
       const p = this.estado.propuesta();
       if (!p) return;
       untracked(() => this.form.reset({ titulo: p.caso.titulo, descripcion: p.caso.descripcion, areaDerechoId: p.caso.areaDerechoId ?? '',
-        tipoCasoId: p.caso.tipoCasoId ?? '', prioridad: p.caso.prioridad || 'media', juzgado: p.caso.juzgado ?? '', nurej: p.caso.nurej ?? '' }));
+ juzgado: p.caso.juzgado ?? '', nurej: p.caso.nurej ?? '' }));
     });
     effect(() => {
       const m = this.modo();
@@ -145,10 +133,6 @@ export class PasoCasoComponent {
       const hayCliente = !!this.estado.cliente();
       untracked(() => this.estado.caso.set(hayCliente ? this.decision(m, id, v) : null));
     });
-  }
-
-  alCambiarArea(): void {
-    if (!this.tiposFiltrados().some((t) => t.id === this.valor().tipoCasoId)) this.form.patchValue({ tipoCasoId: '' });
   }
 
   valorDe(evento: Event): string {
@@ -160,8 +144,7 @@ export class PasoCasoComponent {
     if (m === 'existente') return casoId ? { modo: 'existente', casoId } : null;
     if (m !== 'nuevo' || v.titulo.trim().length < 4) return null;
     const datos: CasoConfirmar = { titulo: v.titulo.trim() };
-    const extras: Partial<CasoConfirmar> = { descripcion: texto(v.descripcion), areaDerechoId: v.areaDerechoId || undefined, tipoCasoId: v.tipoCasoId || undefined,
-      prioridad: v.prioridad || undefined, juzgado: texto(v.juzgado), nurej: texto(v.nurej) };
+    const extras: Partial<CasoConfirmar> = { descripcion: texto(v.descripcion), areaDerechoId: v.areaDerechoId || undefined, juzgado: texto(v.juzgado), nurej: texto(v.nurej) };
     return { modo: 'nuevo', datos: Object.assign(datos, Object.fromEntries(Object.entries(extras).filter(([, x]) => x !== undefined))) };
   }
 }

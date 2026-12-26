@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { map, startWith } from 'rxjs';
@@ -6,10 +6,10 @@ import { LucideAngularModule } from 'lucide-angular';
 import { CitaConfirmar } from '../../../../core/models/admision.model';
 import { PasosAdmisionEstado } from './pasos-admision.state';
 
-interface ValoresCita { crear: boolean; fecha: string; hora: string; tipoCitaId: string; descripcion: string; areaDerechoId: string; tipoCasoId: string; }
+interface ValoresCita { crear: boolean; fecha: string; hora: string; tipoCitaId: string; descripcion: string; areaDerechoId: string; }
 const texto = (v: string): string | undefined => (v.trim() ? v.trim() : undefined);
 
-/** Paso 3 (opcional): agendar una cita con fecha, hora y tipo. Si se omitió el caso, la cita pide también área y tipo de caso. */
+/** Paso 3 (opcional): agendar una cita con fecha, hora y tipo. Si se omitió el caso, la cita pide también el área. */
 @Component({
   standalone: true,
   selector: 'app-paso-cita',
@@ -35,16 +35,11 @@ const texto = (v: string): string | undefined => (v.trim() ? v.trim() : undefine
               @for (t of estado.tiposCita(); track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
             </select></div>
           @if (estado.pideAreaTipo()) {
-            <p class="pa-nota pa-ancha"><i-lucide name="info" [size]="13"></i-lucide> La cita necesita el área y el tipo de caso (el caso no los tiene o no se guardará).</p>
+            <p class="pa-nota pa-ancha"><i-lucide name="info" [size]="13"></i-lucide> La cita necesita el área del derecho (el caso no la tiene o no se guardará).</p>
             <div class="form-group"><label class="form-label" for="pci-area"><i-lucide name="book" [size]="16"></i-lucide><span>Área del derecho</span></label>
-              <select id="pci-area" class="form-control" formControlName="areaDerechoId" (change)="alCambiarArea()">
+              <select id="pci-area" class="form-control" formControlName="areaDerechoId">
                 <option value="">Elige un área…</option>
                 @for (a of estado.areas(); track a.id) { <option [value]="a.id">{{ a.nombre }}</option> }
-              </select></div>
-            <div class="form-group"><label class="form-label" for="pci-tipo-caso"><i-lucide name="tag" [size]="16"></i-lucide><span>Tipo de caso</span></label>
-              <select id="pci-tipo-caso" class="form-control" formControlName="tipoCasoId">
-                <option value="">Elige un tipo…</option>
-                @for (t of tiposFiltrados(); track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
               </select></div>
           }
           <div class="form-group pa-ancha"><label class="form-label" for="pci-motivo"><i-lucide name="message-square" [size]="16"></i-lucide><span>Motivo</span></label>
@@ -59,17 +54,16 @@ export class PasoCitaComponent {
   private fb = inject(FormBuilder).nonNullable;
 
   readonly form = this.fb.group({
-    crear: [false], fecha: [''], hora: [''], tipoCitaId: [''], descripcion: [''], areaDerechoId: [''], tipoCasoId: ['']
+    crear: [false], fecha: [''], hora: [''], tipoCitaId: [''], descripcion: [''], areaDerechoId: ['']
   });
   readonly valor = toSignal(this.form.valueChanges.pipe(startWith(null), map((): ValoresCita => this.form.getRawValue())), { requireSync: true });
-  readonly tiposFiltrados = computed(() => this.estado.tiposDelArea(this.valor().areaDerechoId));
 
   constructor() {
     effect(() => {
       const c = this.estado.propuesta()?.cita;
       if (!c) return;
       untracked(() => this.form.patchValue({ fecha: c.fechaSugerida, hora: c.horaSugerida.slice(0, 5), tipoCitaId: c.tipoCitaId ?? '',
-        descripcion: c.descripcion, areaDerechoId: c.areaDerechoId ?? '', tipoCasoId: c.tipoCasoId ?? '' }));
+        descripcion: c.descripcion, areaDerechoId: c.areaDerechoId ?? '' }));
     });
     effect(() => {
       const v = this.valor();
@@ -79,23 +73,19 @@ export class PasoCitaComponent {
     });
   }
 
-  alCambiarArea(): void {
-    if (!this.tiposFiltrados().some((t) => t.id === this.valor().tipoCasoId)) this.form.patchValue({ tipoCasoId: '' });
-  }
-
   private publicar(v: ValoresCita, sinCaso: boolean, pideTipoCita: boolean): void {
     if (!v.crear) {
       this.estado.cita.set(null);
       this.estado.citaIncompleta.set(false);
       return;
     }
-    const completa = !!v.fecha && !!v.hora && (!pideTipoCita || !!v.tipoCitaId) && (!sinCaso || (!!v.areaDerechoId && !!v.tipoCasoId));
+    const completa = !!v.fecha && !!v.hora && (!pideTipoCita || !!v.tipoCitaId) && (!sinCaso || !!v.areaDerechoId);
     this.estado.citaIncompleta.set(!completa);
     if (!completa) return this.estado.cita.set(null);
-    const cita: CitaConfirmar = { fecha: v.fecha, hora: v.hora, urgencia: this.estado.propuesta()?.cita.urgencia ?? 'media' };
+    const cita: CitaConfirmar = { fecha: v.fecha, hora: v.hora };
     if (v.tipoCitaId) cita.tipoCitaId = v.tipoCitaId;
     if (texto(v.descripcion)) cita.descripcion = texto(v.descripcion);
-    if (sinCaso) Object.assign(cita, { areaDerechoId: v.areaDerechoId, tipoCasoId: v.tipoCasoId });
+    if (sinCaso) cita.areaDerechoId = v.areaDerechoId;
     this.estado.cita.set(cita);
   }
 }

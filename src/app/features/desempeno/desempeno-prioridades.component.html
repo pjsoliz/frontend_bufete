@@ -1,0 +1,88 @@
+<section class="seccion-pagina bloque">
+  <div class="seccion-cabecera">
+    <div>
+      <h2 class="titulo-icono"><i-lucide name="alert-circle" [size]="20"></i-lucide>Prioridades</h2>
+      <p>Lo que vence pronto y lo que necesita tu atención</p>
+    </div>
+  </div>
+
+  <div class="rejilla-metricas">
+    <app-tarjeta-metrica icono="alert-triangle" tono="peligro" [valor]="vencidos()" etiqueta="Plazos vencidos" detalle="Revisa la etapa de cada caso" />
+    <app-tarjeta-metrica icono="calendar-x" tono="alerta" [valor]="sinResultado()" etiqueta="Citas sin resultado" detalle="Pasaron y no se marcaron" />
+    <app-tarjeta-metrica icono="folder-clock" tono="info" [valor]="sinMovimiento().length" etiqueta="Casos sin movimiento" />
+  </div>
+
+  <div class="rejilla-2">
+    <div class="card tarjeta">
+      <div class="card-header">
+        <div class="card-title-group"><i-lucide name="calendar-days" [size]="18"></i-lucide><h3 class="card-title">Próximos 15 días</h3></div>
+        <a routerLink="/citas" class="btn btn-secondary btn-sm">Agenda</a>
+      </div>
+      @for (g of grupos(); track g.fecha) {
+        <h4 class="grupo-dia">{{ g.dia | date:'EEEE d MMMM' }}</h4>
+        <ul class="lista">
+          @for (p of g.items; track $index) {
+            <li>
+              @if (p.tipo === 'cita' && p.citaId) {
+                <button type="button" class="fila-cita" (click)="verCita.emit(p.citaId)">
+                  <span class="tipo-icono" [attr.data-tipo]="p.tipo"><i-lucide [name]="icono(p.tipo)" [size]="16"></i-lucide></span>
+                  <span class="fila-texto">
+                    <span class="fila-titulo">{{ p.titulo }}</span>
+                    <span class="fila-detalle">{{ etiqueta(p.tipo) }}@if (p.hora) { · {{ p.hora.slice(0, 5) }} }@if (p.codigoCaso) { · {{ p.codigoCaso }} }</span>
+                  </span>
+                  <i-lucide name="arrow-right" [size]="16"></i-lucide>
+                </button>
+              } @else if (p.casoId) {
+                <a class="fila-cita fila-enlace" [routerLink]="['/casos', p.casoId]">
+                  <span class="tipo-icono" [attr.data-tipo]="p.tipo"><i-lucide [name]="icono(p.tipo)" [size]="16"></i-lucide></span>
+                  <span class="fila-texto">
+                    <span class="fila-titulo">{{ p.titulo }}</span>
+                    <span class="fila-detalle">{{ etiqueta(p.tipo) }}@if (p.hora) { · {{ p.hora.slice(0, 5) }} }@if (p.codigoCaso) { · {{ p.codigoCaso }} }</span>
+                  </span>
+                  <i-lucide name="arrow-right" [size]="16"></i-lucide>
+                </a>
+              } @else {
+                <div class="fila-cita">
+                  <span class="tipo-icono" [attr.data-tipo]="p.tipo"><i-lucide [name]="icono(p.tipo)" [size]="16"></i-lucide></span>
+                  <span class="fila-texto"><span class="fila-titulo">{{ p.titulo }}</span><span class="fila-detalle">{{ etiqueta(p.tipo) }}</span></span>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      } @empty {
+        <div class="vacio"><i-lucide name="calendar" [size]="22"></i-lucide><p>No hay plazos, audiencias ni citas en los próximos 15 días.</p></div>
+      }
+    </div>
+
+    <div class="card tarjeta">
+      <div class="card-header"><div class="card-title-group"><i-lucide name="folder-clock" [size]="18"></i-lucide><h3 class="card-title">Casos sin movimiento</h3></div></div>
+      @if (sinMovimiento().length > 0) {
+        <ul class="lista">
+          @for (c of sinMovimiento(); track c.casoId) {
+            <li>
+              <a class="fila-cita fila-enlace" [routerLink]="['/casos', c.casoId]">
+                <span class="fila-texto">
+                  <span class="fila-titulo">{{ c.codigoCaso }} · {{ c.titulo }}</span>
+                  <span class="fila-detalle">{{ c.diasSinMovimiento }} días sin movimiento</span>
+                </span>
+                <i-lucide name="arrow-right" [size]="16"></i-lucide>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="vacio"><i-lucide name="check-circle" [size]="22"></i-lucide><p>Todos tus casos tienen actividad reciente.</p></div>
+      }
+    </div>
+  </div>
+
+  <div class="card tarjeta">
+    <div class="card-header"><div class="card-title-group"><i-lucide name="bar-chart-2" [size]="18"></i-lucide><h3 class="card-title">Días promedio por etapa</h3></div></div>
+    @if (etiquetasEtapa().length > 0) {
+      <app-grafica tipo="barras" [etiquetas]="etiquetasEtapa()" [series]="serieEtapa()" descripcion="Días promedio que tardan tus casos en cada etapa procesal" />
+    } @else {
+      <div class="vacio"><p>Aún no hay suficientes datos de etapas.</p></div>
+    }
+  </div>
+</section>

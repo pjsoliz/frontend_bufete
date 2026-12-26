@@ -107,11 +107,8 @@
           <span class="checkmark"></span>
           <span class="checkbox-label">Recordar credenciales</span>
         </label>
-
-        <a href="#" class="forgot-link" (click)="abrirRecuperarModal($event)">
-          ¿Olvidaste tu contraseña?
-        </a>
       </div>
+      <p class="olvido-ayuda">Si olvidaste tu contraseña, pide al administrador que la restablezca.</p>
 
       <!-- Botón de Entrada (Apple Physics Button) -->
       <button
@@ -189,51 +186,3 @@
   </div>
 </div>
 
-<!-- Recuperación de contraseña (modal estándar) -->
-<app-modal [abierto]="showRecuperarModal()" titulo="Recuperar contraseña" tamano="sm" (cerrado)="cerrarRecuperarModal()">
-  @if (showRecuperarModal()) {
-    <p class="recuperar-ayuda">Le enviaremos un enlace seguro para restablecer su clave.</p>
-
-    @if (recuperarError()) {
-      <div class="alert alert-danger">
-        <i-lucide name="alert-circle" [size]="18"></i-lucide>
-        <span>{{ recuperarError() }}</span>
-      </div>
-    }
-
-    @if (recuperarSuccess()) {
-      <div class="alert alert-success">
-        <i-lucide name="check-circle" [size]="18"></i-lucide>
-        <span>{{ recuperarSuccess() }}</span>
-      </div>
-    }
-
-    <div class="form-group">
-      <label class="form-label" for="recuperar-email">
-        <i-lucide name="mail" [size]="15"></i-lucide>
-        <span>Correo institucional registrado</span>
-      </label>
-      <input
-        id="recuperar-email"
-        type="email"
-        [ngModel]="recuperarEmail()"
-        (ngModelChange)="onRecuperarEmailChange($event)"
-        class="form-control"
-        placeholder="abogado@genesis.com"
-        [disabled]="recuperarLoading()"
-      />
-    </div>
-  }
-
-  <div modalPie>
-    <button type="button" class="btn btn-secondary" (click)="cerrarRecuperarModal()" [disabled]="recuperarLoading()">Cancelar</button>
-    <button type="button" class="btn btn-primary" (click)="enviarRecuperacion()" [disabled]="recuperarLoading() || !recuperarEmail()">
-      @if (recuperarLoading()) {
-        <div class="spinner spinner-sm"></div>
-        <span>Enviando...</span>
-      } @else {
-        <span>Enviar instrucciones</span>
-      }
-    </button>
-  </div>
-</app-modal>

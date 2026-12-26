@@ -10,6 +10,7 @@ import { CasosService, Caso } from '../../../core/services/casos.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { diasHasta, fechaParaMostrar } from '../../../core/utils/fechas';
 
 const ESTADO_LABELS: Record<string, string> = {
   en_evaluacion: 'En Evaluación',
@@ -27,12 +28,6 @@ const ESTADO_CLASES: Record<string, string> = {
   sentencia: 'badge-secondary',
   cerrado: 'badge-success',
   archivado: 'badge-neutral'
-};
-
-const PRIORIDAD_CLASES: Record<string, string> = {
-  alta: 'badge-danger',
-  media: 'badge-warning',
-  baja: 'badge-success'
 };
 
 @Component({
@@ -53,17 +48,15 @@ export class CasosListComponent implements OnInit {
   readonly casos = signal<Caso[]>([]);
   readonly loading = signal(true);
   readonly filtroEstado = signal('todos');
-  readonly filtroPrioridad = signal('todos');
   readonly filtroBusqueda = signal('');
+  readonly orden = signal<'reciente' | 'vencimiento'>('reciente');
 
   readonly casosFiltrados = computed(() => {
     const estado = this.filtroEstado();
-    const prioridad = this.filtroPrioridad();
     const q = this.filtroBusqueda().toLowerCase().trim();
 
     return this.casos().filter(c => {
       const okEstado = estado === 'todos' || c.estado === estado;
-      const okPrioridad = prioridad === 'todos' || c.prioridad === prioridad;
       const okBusqueda = !q || [
         c.codigoCaso,
         c.titulo,
@@ -71,7 +64,7 @@ export class CasosListComponent implements OnInit {
         c.cliente?.nombreCompleto ?? '',
         c.abogado?.nombre ?? ''
       ].some(v => v.toLowerCase().includes(q));
-      return okEstado && okPrioridad && okBusqueda;
+      return okEstado && okBusqueda;
     });
   });
 
@@ -81,7 +74,7 @@ export class CasosListComponent implements OnInit {
 
   cargarCasos(): void {
     this.loading.set(true);
-    this.casosService.getCasos().subscribe({
+    this.casosService.getCasos(this.orden() === 'vencimiento' ? { orden: 'vencimiento' } : undefined).subscribe({
       next: (data) => {
         this.casos.set(data);
         this.loading.set(false);
@@ -91,6 +84,20 @@ export class CasosListComponent implements OnInit {
         this.swal.error('Error de carga', 'No se pudieron obtener los casos jurídicos.');
       }
     });
+  }
+
+  cambiarOrden(valor: 'reciente' | 'vencimiento'): void {
+    this.orden.set(valor);
+    this.cargarCasos();
+  }
+
+  /** Vencimiento del caso: rojo si ya pasó, ámbar si faltan 7 días o menos. Los casos cerrados o archivados no se marcan. */
+  vence(caso: Caso): { texto: string; clase: string } | null {
+    if (!caso.fechaProximoVencimiento) return null;
+    const texto = fechaParaMostrar(caso.fechaProximoVencimiento).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+    if (caso.estado === 'cerrado' || caso.estado === 'archivado') return { texto, clase: '' };
+    const dias = diasHasta(caso.fechaProximoVencimiento);
+    return { texto, clase: dias < 0 ? 'badge badge-danger' : dias <= 7 ? 'badge badge-warning' : '' };
   }
 
   nuevoCaso(): void { this.ficha.set({ modo: 'nuevo' }); }
@@ -126,7 +133,6 @@ export class CasosListComponent implements OnInit {
 
   getEstadoTexto(estado: string): string { return ESTADO_LABELS[estado] ?? estado; }
   getEstadoClass(estado: string): string { return ESTADO_CLASES[estado] ?? 'badge-neutral'; }
-  getPrioridadClass(prioridad: string): string { return PRIORIDAD_CLASES[prioridad] ?? 'badge-neutral'; }
 
   formatearFecha(fecha?: string | null): string {
     if (!fecha) return '-';

@@ -4,14 +4,22 @@ import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 
-export interface CasoSolicitado { tipoCaso?: string; total: string; }
 export interface AbogadoSolicitado { abogado?: string; total: string; }
 export interface AreaDerechoReporte { areaDerecho?: string; total: string; }
 export interface EstadisticasMes {
   totalCitas: number;
   citasPorEstado: Array<{ estado: string; total: string }>;
   citasPorOrigen: Array<{ origen: string; total: string }>;
-  citasPorUrgencia: Array<{ urgencia: string; total: string }>;
+}
+
+export interface ProximoDesempeno {
+  tipo: 'plazo' | 'audiencia' | 'cita';
+  fecha: string;
+  hora: string | null;
+  titulo: string;
+  casoId: string | null;
+  codigoCaso: string | null;
+  citaId: string | null;
 }
 
 export type NivelRecomendacion = 'info' | 'atencion' | 'alerta';
@@ -34,7 +42,13 @@ export interface MiDesempeno {
   };
   citasPorMes: Array<{ mes: string; total: number; atendidas: number; canceladas: number }>;
   casosPorEstado: Array<{ estado: string; total: number }>;
-  casosPorTipo: Array<{ tipo: string; total: number }>;
+  casosPorArea: Array<{ area: string; total: number }>;
+  /** Plazos, audiencias y citas de los próximos 15 días. */
+  proximos?: ProximoDesempeno[];
+  plazosVencidos?: number;
+  casosSinMovimiento?: Array<{ casoId: string; codigoCaso: string; titulo: string; diasSinMovimiento: number }>;
+  citasSinResultado?: number;
+  diasPromedioPorEtapa?: Array<{ etapa: string; dias: number }>;
   proximasCitas: Array<{ id: string; fecha: string; hora: string; cliente: string; tipoCita: string | null; casoCodigo: string | null }>;
   recomendaciones: Array<{ nivel: NivelRecomendacion; titulo: string; detalle: string; enlace: string | null }>;
 }
@@ -45,13 +59,6 @@ export interface MiDesempeno {
 export class ReportesService {
   private apiUrl = `${environment.apiUrl}/reportes`;
   private http = inject(HttpClient);
-
-  getCasosMasSolicitados(mes?: number, anio?: number): Observable<CasoSolicitado[]> {
-    let params = new HttpParams();
-    if (mes) params = params.set('mes', mes.toString());
-    if (anio) params = params.set('anio', anio.toString());
-    return this.http.get<CasoSolicitado[]>(`${this.apiUrl}/casos-mas-solicitados`, { params });
-  }
 
   getAbogadosMasSolicitados(mes?: number, anio?: number): Observable<AbogadoSolicitado[]> {
     let params = new HttpParams();

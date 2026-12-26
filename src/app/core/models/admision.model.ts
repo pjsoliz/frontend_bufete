@@ -57,12 +57,10 @@ export interface ParteAdmision {
 /** Fase 9: cita sugerida a partir de los documentos (editable antes de confirmar). */
 export interface PropuestaCita {
   descripcion: string;
-  urgencia: 'baja' | 'media' | 'alta';
   fechaSugerida: string;
   horaSugerida: string;
   tipoCitaId: string | null;
   areaDerechoId: string | null;
-  tipoCasoId: string | null;
 }
 
 export type MotivoDuplicado = 'ci' | 'telefono' | 'correo' | 'nombre';
@@ -81,8 +79,7 @@ export interface CasoCandidato {
   codigoCaso: string;
   titulo: string;
   estado: string;
-  prioridad: string;
-  tipoCaso: string | null;
+  areaDerecho: string | null;
   createdAt: string;
 }
 
@@ -102,10 +99,8 @@ export interface PropuestaCaso {
   descripcion: string;
   tipoProceso: string;
   areaDerechoId: string | null;
-  tipoCasoId: string | null;
   juzgado: string | null;
   nurej: string | null;
-  prioridad: string;
 }
 
 export interface PropuestaAdmision {
@@ -137,8 +132,6 @@ export interface CasoConfirmar {
   titulo: string;
   descripcion?: string;
   areaDerechoId?: string;
-  tipoCasoId?: string;
-  prioridad?: string;
   juzgado?: string;
   nurej?: string;
 }
@@ -147,12 +140,9 @@ export interface CitaConfirmar {
   fecha: string;
   hora: string;
   tipoCitaId?: string;
-  oficinaId?: string;
   descripcion?: string;
-  urgencia?: string;
   /** Solo se exigen cuando el caso se omite. */
   areaDerechoId?: string;
-  tipoCasoId?: string;
 }
 
 export type PasoCliente = { modo: 'existente'; clienteId: string } | { modo: 'nuevo'; datos: ClienteNuevoDatos };

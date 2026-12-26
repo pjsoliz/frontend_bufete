@@ -47,18 +47,6 @@
           }
         </div>
       </div>
-
-      <div class="form-group filtro-item">
-        <label class="form-label" for="plataforma-clientes">
-          <i-lucide name="filter" [size]="14"></i-lucide>
-          <span>Canal de Ingreso</span>
-        </label>
-        <select id="plataforma-clientes" class="form-control" [ngModel]="filtroPlatforma()" (ngModelChange)="onFiltroPlatformaChange($event)">
-          <option value="todos">Todos los canales</option>
-          <option value="telegram">Telegram</option>
-          <option value="panel_web">Panel Web</option>
-        </select>
-      </div>
     </div>
   </section>
 
@@ -100,7 +88,6 @@
                   <th>Cliente</th>
                   <th>Teléfono</th>
                   <th>Correo Electrónico</th>
-                  <th>Canal</th>
                   <th>Estado</th>
                   <th>Última actividad</th>
                   <th class="text-right">Acciones</th>
@@ -143,13 +130,6 @@
                       }
                     </td>
 
-                    <!-- Canal / Plataforma -->
-                    <td>
-                      <span class="badge badge-neutral">
-                        {{ getPlataformaTexto(cliente.plataforma) }}
-                      </span>
-                    </td>
-
                     <!-- Estado -->
                     <td>
                       @if (esActivo(cliente)) {
@@ -171,14 +151,14 @@
                     <!-- Acciones -->
                     <td class="text-right" (click)="$event.stopPropagation()">
                       <div class="row-actions">
-                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="verDetalle(cliente.id)" title="Ver Ficha del Cliente">
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="verDetalle(cliente.id)" title="Ver Ficha del Cliente" aria-label="Ver Ficha del Cliente">
                           <i-lucide name="eye" [size]="15"></i-lucide>
                         </button>
-                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarCliente(cliente.id, $event)" title="Editar Información">
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarCliente(cliente.id, $event)" title="Editar Información" aria-label="Editar Información">
                           <i-lucide name="edit-2" [size]="15"></i-lucide>
                         </button>
                         @if (esAdmin) {
-                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarCliente(cliente.id, $event)" title="Eliminar Cliente">
+                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarCliente(cliente.id, $event)" title="Eliminar Cliente" aria-label="Eliminar Cliente">
                             <i-lucide name="trash-2" [size]="15"></i-lucide>
                           </button>
                         }

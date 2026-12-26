@@ -15,6 +15,7 @@ import { GraficaComponent } from '../../shared/grafica/grafica.component';
 import { ModalComponent } from '../../shared/modal/modal.component';
 import { EstadoFicha, tamanoFicha, tituloFicha } from '../../shared/modal/estado-ficha';
 import { TarjetaMetricaComponent } from '../../shared/tarjeta-metrica/tarjeta-metrica.component';
+import { DesempenoPrioridadesComponent } from './desempeno-prioridades.component';
 import { CitaDetalleComponent } from '../citas/cita-detalle/cita-detalle.component';
 import { CitaFormComponent } from '../citas/cita-form/cita-form.component';
 
@@ -34,7 +35,7 @@ function capitalizar(texto: string): string {
 @Component({
   standalone: true,
   selector: 'app-desempeno',
-  imports: [DatePipe, FormsModule, RouterLink, LucideAngularModule, GraficaComponent, TarjetaMetricaComponent, ModalComponent, CitaDetalleComponent, CitaFormComponent],
+  imports: [DatePipe, FormsModule, RouterLink, LucideAngularModule, GraficaComponent, TarjetaMetricaComponent, ModalComponent, DesempenoPrioridadesComponent, CitaDetalleComponent, CitaFormComponent],
   templateUrl: './desempeno.component.html',
   styleUrl: './desempeno.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -69,8 +70,8 @@ export class DesempenoComponent implements OnInit {
   readonly hayCitas = computed(() => (this.datos()?.citasPorMes ?? []).some(m => m.total > 0));
   readonly etiquetasEstado = computed(() => (this.datos()?.casosPorEstado ?? []).map(e => capitalizar(e.estado)));
   readonly serieEstado = computed<SerieGrafica[]>(() => [{ nombre: 'Casos', datos: (this.datos()?.casosPorEstado ?? []).map(e => e.total) }]);
-  readonly etiquetasTipo = computed(() => (this.datos()?.casosPorTipo ?? []).map(t => t.tipo));
-  readonly serieTipo = computed<SerieGrafica[]>(() => [{ nombre: 'Casos', datos: (this.datos()?.casosPorTipo ?? []).map(t => t.total) }]);
+  readonly etiquetasArea = computed(() => (this.datos()?.casosPorArea ?? []).map(t => t.area));
+  readonly serieArea = computed<SerieGrafica[]>(() => [{ nombre: 'Casos', datos: (this.datos()?.casosPorArea ?? []).map(t => t.total) }]);
   readonly tasa = computed(() => {
     const t = this.datos()?.resumen.tasaAsistencia;
     return t === null || t === undefined ? 'Sin datos' : `${Math.round(t * 100)}%`;

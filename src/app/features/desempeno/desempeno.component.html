@@ -42,6 +42,8 @@
       <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">Reintentar</button>
     </div>
   } @else if (datos(); as d) {
+    <app-desempeno-prioridades [datos]="d" (verCita)="verCita($event)" />
+
     <section class="rejilla-metricas">
       <app-tarjeta-metrica icono="briefcase" [valor]="d.resumen.casosActivos" etiqueta="Casos activos"
         [detalle]="'+' + d.resumen.casosNuevosPeriodo + ' nuevos · ' + d.resumen.casosCerradosPeriodo + ' cerrados'" />
@@ -73,7 +75,7 @@
       <div class="seccion-cabecera">
         <div>
           <h2 class="titulo-icono"><i-lucide name="folder-open" [size]="20"></i-lucide>Cartera de casos</h2>
-          <p>Cómo se reparten tus expedientes por estado y por tipo</p>
+          <p>Cómo se reparten tus expedientes por estado y por área</p>
         </div>
       </div>
       <div class="rejilla-2">
@@ -84,9 +86,9 @@
           } @else { <div class="vacio"><p>Sin casos registrados.</p></div> }
         </div>
         <div class="card tarjeta">
-          <div class="card-header"><div class="card-title-group"><i-lucide name="tag" [size]="18"></i-lucide><h3 class="card-title">Casos por tipo</h3></div></div>
-          @if (d.casosPorTipo.length > 0) {
-            <app-grafica tipo="barras-horizontales" [etiquetas]="etiquetasTipo()" [series]="serieTipo()" descripcion="Casos por tipo" />
+          <div class="card-header"><div class="card-title-group"><i-lucide name="book" [size]="18"></i-lucide><h3 class="card-title">Casos por área</h3></div></div>
+          @if (d.casosPorArea.length > 0) {
+            <app-grafica tipo="barras-horizontales" [etiquetas]="etiquetasArea()" [series]="serieArea()" descripcion="Casos por área del derecho" />
           } @else { <div class="vacio"><p>Sin casos registrados.</p></div> }
         </div>
       </div>

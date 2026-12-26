@@ -14,27 +14,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { FiltroEstadoCliente } from '../../../core/models/cliente.model';
 import { fechaRelativa } from '../../../core/utils/fechas';
 
-type Plataforma = 'whatsapp' | 'telegram' | 'panel_web';
-
-interface ClienteStats {
-  total: number;
-  whatsapp: number;
-  telegram: number;
-  panel_web: number;
-}
-
-const PLATAFORMA_TEXTOS: Record<string, string> = {
-  whatsapp: 'WhatsApp',
-  telegram: 'Telegram',
-  panel_web: 'Panel Web'
-};
-
-const PLATAFORMA_CLASES: Record<string, string> = {
-  whatsapp: 'badge-whatsapp',
-  telegram: 'badge-telegram',
-  panel_web: 'badge-panel'
-};
-
 @Component({
   standalone: true,
   selector: 'app-clientes-list',
@@ -56,7 +35,6 @@ export class ClientesListComponent implements OnInit {
   readonly clientes = signal<Cliente[]>([]);
   readonly loading = signal(true);
   readonly filtroBusqueda = signal('');
-  readonly filtroPlatforma = signal('todos');
   readonly filtroEstado = signal<FiltroEstadoCliente>('todos');
   readonly estados: ReadonlyArray<{ valor: FiltroEstadoCliente; etiqueta: string }> = [
     { valor: 'todos', etiqueta: 'Todos' },
@@ -64,27 +42,15 @@ export class ClientesListComponent implements OnInit {
     { valor: 'inactivos', etiqueta: 'Inactivos' }
   ];
 
-  readonly stats = computed<ClienteStats>(() => {
-    const list = this.clientes();
-    return {
-      total: list.length,
-      whatsapp: list.filter(c => c.plataforma === 'whatsapp').length,
-      telegram: list.filter(c => c.plataforma === 'telegram').length,
-      panel_web: list.filter(c => c.plataforma === 'panel_web').length
-    };
-  });
-
   readonly clientesFiltrados = computed(() => {
     const busqueda = this.filtroBusqueda().toLowerCase().trim();
-    const plataforma = this.filtroPlatforma();
     return this.clientes().filter(c => {
-      const cumplePlataforma = plataforma === 'todos' || c.plataforma === plataforma;
       const cumpleBusqueda = !busqueda ||
         c.nombreCompleto.toLowerCase().includes(busqueda) ||
         (c.telefono?.includes(busqueda) ?? false) ||
         (c.email?.toLowerCase().includes(busqueda) ?? false) ||
         (c.ci?.toLowerCase().includes(busqueda) ?? false);
-      return cumplePlataforma && cumpleBusqueda;
+      return cumpleBusqueda;
     });  // El orden lo da el servidor: activos primero y, dentro de cada grupo, la actividad más reciente.
   });
 
@@ -124,10 +90,6 @@ export class ClientesListComponent implements OnInit {
 
   actividad(c: Cliente): string {
     return fechaRelativa(c.ultimaActividad);
-  }
-
-  onFiltroPlatformaChange(value: string): void {
-    this.filtroPlatforma.set(value);
   }
 
   nuevoCliente(): void {
@@ -172,14 +134,6 @@ export class ClientesListComponent implements OnInit {
         });
       }
     });
-  }
-
-  getPlataformaTexto(plataforma?: string): string {
-    return PLATAFORMA_TEXTOS[plataforma ?? ''] ?? 'Desconocido';
-  }
-
-  getPlataformaClass(plataforma?: string): string {
-    return PLATAFORMA_CLASES[plataforma ?? ''] ?? 'badge-default';
   }
 
   formatearFecha(fecha?: Date): string {

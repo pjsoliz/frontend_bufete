@@ -50,7 +50,7 @@ export class SidebarComponent implements OnInit {
   readonly userRole = signal<string>(this.authService.getUserRole() || '');
 
   readonly isAdmin = computed(() =>
-    this.userRole() === 'admin' || this.userRole() === 'administrador'
+    this.userRole() === 'admin'
   );
 
   ngOnInit(): void {

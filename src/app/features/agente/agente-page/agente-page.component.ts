@@ -1,3 +1,4 @@
+import { AvisoIaComponent } from '../../../shared/aviso-ia/aviso-ia.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { PreferenciasService } from '../../../core/services/preferencias.service';
 import { AgenteUiService } from '../agente-ui.service';
@@ -11,7 +12,7 @@ const MOVIL = '(max-width: 768px)';
 @Component({
   standalone: true,
   selector: 'app-agente-page',
-  imports: [ConversacionesListaComponent, ChatHiloComponent, AgenteModalesComponent],
+  imports: [AvisoIaComponent, ConversacionesListaComponent, ChatHiloComponent, AgenteModalesComponent],
   templateUrl: './agente-page.component.html',
   styleUrl: './agente-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

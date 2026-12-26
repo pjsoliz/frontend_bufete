@@ -1,3 +1,4 @@
+import { AvisoIaComponent } from '../../../shared/aviso-ia/aviso-ia.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, output, signal, viewChild, ElementRef } from '@angular/core';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -32,7 +33,7 @@ const ESTADO_TEXTO: Record<EstadoTexto, { etiqueta: string; clase: string }> = {
 @Component({
   standalone: true,
   selector: 'app-caso-documentos',
-  imports: [FormsModule, LucideAngularModule, AnonimizarDocumentoBotonComponent, ResumirDocumentoIaComponent, AnalizarDocumentoBotonComponent],
+  imports: [AvisoIaComponent, FormsModule, LucideAngularModule, AnonimizarDocumentoBotonComponent, ResumirDocumentoIaComponent, AnalizarDocumentoBotonComponent],
   templateUrl: './caso-documentos.component.html',
   styleUrls: ['./caso-documentos.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -51,6 +51,12 @@ export function parsearFecha(valor: string | Date, hora = '00:00'): Date {
   return new Date(anio, mes - 1, dia, horas || 0, minutos || 0, 0, 0);
 }
 
+/** Días de calendario desde hoy (Bolivia) hasta `fecha`: negativo si ya pasó. */
+export function diasHasta(fecha: string | Date): number {
+  const dia = 86_400_000;
+  return Math.round((parsearFecha(fecha).getTime() - parsearFecha(hoyBolivia()).getTime()) / dia);
+}
+
 /** Fecha y hora local legibles de un instante ISO; '' si falta o no es válido. */
 export function fechaHoraLegible(valor: string | null): string {
   if (!valor) return '';

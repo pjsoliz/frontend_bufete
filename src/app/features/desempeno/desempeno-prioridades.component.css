@@ -1,0 +1,7 @@
+.bloque { display: flex; flex-direction: column; gap: 1.25rem; }
+.grupo-dia { margin: 0.75rem 0 0.4rem; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; color: var(--color-texto-secundario); }
+.grupo-dia:first-child { margin-top: 0; }
+.fila-enlace { text-decoration: none; }
+.tipo-icono { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: var(--color-primario-light); color: var(--color-primario); }
+.tipo-icono[data-tipo='plazo'] { background: var(--color-advertencia-bg); color: var(--color-advertencia); }
+.tipo-icono[data-tipo='audiencia'] { background: var(--color-peligro-bg); color: var(--color-peligro); }

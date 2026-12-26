@@ -25,13 +25,13 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'administrador'] },
+        data: { roles: ['admin'] },
         loadComponent: () => import('./features/dashboard/admin-dashboard/admin-dashboard.component').then(m => m.DashboardAdminComponent)
       },
       {
         path: 'desempeno',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'administrador', 'abogado'] },
+        data: { roles: ['admin', 'abogado'] },
         loadComponent: () => import('./features/desempeno/desempeno.component').then(m => m.DesempenoComponent)
       },
       {
@@ -133,7 +133,7 @@ export const routes: Routes = [
       {
         path: 'reportes',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'administrador'] },
+        data: { roles: ['admin'] },
         children: [
           {
             path: '',
@@ -144,7 +144,7 @@ export const routes: Routes = [
       {
         path: 'usuarios',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'administrador'] },
+        data: { roles: ['admin'] },
         children: [
           {
             path: '',

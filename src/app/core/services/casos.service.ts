@@ -8,7 +8,6 @@ import { AmbitoActuacion, AvanzarEtapaDto, ControlProcesal } from '../models/con
 
 export type { EtapaProcesal };
 export type EstadoCaso = 'en_evaluacion' | 'en_proceso' | 'audiencia' | 'sentencia' | 'cerrado' | 'archivado';
-export type PrioridadCaso = 'alta' | 'media' | 'baja';
 
 export interface CasoActuacion {
   id: string;
@@ -27,10 +26,8 @@ export interface Caso {
   clienteId: string;
   abogadoId: string;
   areaDerechoId?: string | null;
-  tipoCasoId?: string | null;
   estado: EstadoCaso;
   etapaProcesal: EtapaProcesal;
-  prioridad: PrioridadCaso;
   nurej?: string | null;
   juzgado?: string | null;
   fechaInicio: string;
@@ -40,7 +37,6 @@ export interface Caso {
   cliente?: { id: string; nombreCompleto: string; telefono?: string; email?: string };
   abogado?: { id: string; nombre: string; especialidad?: string };
   areaDerecho?: { id: string; nombre: string } | null;
-  tipoCaso?: { id: string; nombre: string } | null;
   documentos?: DocumentoResumen[];
   actuaciones?: CasoActuacion[];
 }
@@ -51,10 +47,8 @@ export interface CasoCreate {
   clienteId: string;
   abogadoId?: string;
   areaDerechoId?: string;
-  tipoCasoId?: string;
   estado?: EstadoCaso;
   etapaProcesal?: EtapaProcesal;
-  prioridad?: PrioridadCaso;
   nurej?: string;
   juzgado?: string;
   fechaInicio?: string;
@@ -68,10 +62,10 @@ export class CasosService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/casos`;
 
-  getCasos(filtros?: { estado?: string; prioridad?: string; busqueda?: string; clienteId?: string }): Observable<Caso[]> {
+  getCasos(filtros?: { estado?: string; busqueda?: string; clienteId?: string; orden?: 'vencimiento' }): Observable<Caso[]> {
     let params = new HttpParams();
     if (filtros?.estado && filtros.estado !== 'todos') params = params.set('estado', filtros.estado);
-    if (filtros?.prioridad && filtros.prioridad !== 'todos') params = params.set('prioridad', filtros.prioridad);
+    if (filtros?.orden) params = params.set('orden', filtros.orden);
     if (filtros?.clienteId) params = params.set('clienteId', filtros.clienteId);
     if (filtros?.busqueda?.trim()) params = params.set('busqueda', filtros.busqueda.trim());
     return this.http.get<Caso[]>(this.apiUrl, { params });

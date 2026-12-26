@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } 
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { forkJoin } from 'rxjs';
-import { AbogadoSolicitado, AreaDerechoReporte, CasoSolicitado, EstadisticasMes, ReportesService } from '../../../core/services/reportes.service';
+import { AbogadoSolicitado, AreaDerechoReporte, EstadisticasMes, ReportesService } from '../../../core/services/reportes.service';
 import { SerieGrafica, TonoGrafica } from '../../../core/utils/graficas';
 import { GraficaComponent } from '../../../shared/grafica/grafica.component';
 import { TarjetaMetricaComponent } from '../../../shared/tarjeta-metrica/tarjeta-metrica.component';
@@ -31,13 +31,6 @@ function tonoEstado(estado: string): TonoGrafica | undefined {
   return 'pizarra';
 }
 
-function tonoUrgencia(urgencia: string): TonoGrafica {
-  const u = urgencia.toLowerCase();
-  if (u.includes('alta') || u.includes('urgent')) return 'peligro';
-  if (u.includes('media') || u.includes('normal')) return 'alerta';
-  return 'exito';
-}
-
 function mayor(conteos: Conteo[]): Conteo | null {
   return conteos.reduce<Conteo | null>((m, c) => (!m || c.total > m.total ? c : m), null);
 }
@@ -61,7 +54,6 @@ export class ReportesListComponent implements OnInit {
   readonly anios = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
 
   private readonly estadisticas = signal<EstadisticasMes | null>(null);
-  private readonly casos = signal<CasoSolicitado[]>([]);
   private readonly abogados = signal<AbogadoSolicitado[]>([]);
   private readonly areas = signal<AreaDerechoReporte[]>([]);
 
@@ -70,8 +62,6 @@ export class ReportesListComponent implements OnInit {
 
   readonly porEstado = computed<Conteo[]>(() => (this.estadisticas()?.citasPorEstado ?? []).map(e => ({ nombre: capitalizar(e.estado), total: Number(e.total) })));
   readonly porOrigen = computed<Conteo[]>(() => (this.estadisticas()?.citasPorOrigen ?? []).map(o => ({ nombre: capitalizar(o.origen), total: Number(o.total) })));
-  readonly porUrgencia = computed<Conteo[]>(() => (this.estadisticas()?.citasPorUrgencia ?? []).map(u => ({ nombre: capitalizar(u.urgencia), total: Number(u.total) })));
-  readonly tiposCaso = computed<Conteo[]>(() => this.casos().map(c => ({ nombre: c.tipoCaso ?? 'Sin especificar', total: Number(c.total) })));
   readonly areasDerecho = computed<Conteo[]>(() => this.areas().map(a => ({ nombre: a.areaDerecho ?? 'Sin especificar', total: Number(a.total) })));
   readonly abogadosCitas = computed<Conteo[]>(() => this.abogados().map(a => ({ nombre: a.abogado ?? 'Sin asignar', total: Number(a.total) })));
 
@@ -88,13 +78,10 @@ export class ReportesListComponent implements OnInit {
   readonly tasaCancelacion = computed(() => this.porcentaje(this.canceladas()));
   readonly tasaAtencion = computed(() => this.porcentaje(this.completadas()));
   readonly areaTop = computed(() => mayor(this.areasDerecho()));
-  readonly tipoTop = computed(() => mayor(this.tiposCaso()));
   readonly abogadoTop = computed(() => mayor(this.abogadosCitas()));
 
   readonly serieEstado = computed<SerieGrafica[]>(() => [{ nombre: 'Citas', datos: this.porEstado().map(e => e.total), tonosPuntos: this.porEstado().map(e => tonoEstado(e.nombre)) }]);
   readonly serieOrigen = computed<SerieGrafica[]>(() => [{ nombre: 'Citas', datos: this.porOrigen().map(o => o.total) }]);
-  readonly serieUrgencia = computed<SerieGrafica[]>(() => [{ nombre: 'Citas', datos: this.porUrgencia().map(u => u.total), tonosPuntos: this.porUrgencia().map(u => tonoUrgencia(u.nombre)) }]);
-  readonly serieTipos = computed<SerieGrafica[]>(() => [{ nombre: 'Casos', datos: this.tiposCaso().map(c => c.total) }]);
   readonly serieAreas = computed<SerieGrafica[]>(() => [{ nombre: 'Casos', datos: this.areasDerecho().map(a => a.total) }]);
   readonly serieAbogados = computed<SerieGrafica[]>(() => [{ nombre: 'Citas', datos: this.abogadosCitas().map(a => a.total) }]);
 
@@ -109,13 +96,11 @@ export class ReportesListComponent implements OnInit {
     const anio = Number(this.anio());
     forkJoin({
       estadisticas: this.reportesService.getEstadisticasMes(mes, anio),
-      casos: this.reportesService.getCasosMasSolicitados(mes, anio),
       abogados: this.reportesService.getAbogadosMasSolicitados(mes, anio),
       areas: this.reportesService.getAreasMasSolicitadas(mes, anio)
     }).subscribe({
       next: (d) => {
         this.estadisticas.set(d.estadisticas);
-        this.casos.set(d.casos);
         this.abogados.set(d.abogados);
         this.areas.set(d.areas);
         this.loading.set(false);

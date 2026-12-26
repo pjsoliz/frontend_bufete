@@ -61,8 +61,6 @@
 
 .header-acciones { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
-.metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; }
-
 /* Barra de vistas y navegación */
 .barra { display: flex; align-items: center; gap: 1rem 1.5rem; flex-wrap: wrap; padding: 0.85rem 1.25rem; }
 .segmentos { display: inline-flex; padding: 3px; background: var(--color-superficie-hover); border: 1px solid var(--color-borde); border-radius: var(--radius-pill, 999px); }

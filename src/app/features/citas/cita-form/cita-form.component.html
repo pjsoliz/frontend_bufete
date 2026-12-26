@@ -125,40 +125,6 @@
           }
         </div>
 
-        <!-- Tipo de Caso -->
-        <div class="form-group">
-          <label class="form-label" for="tipoCasoId">
-            <i-lucide name="folder" [size]="14"></i-lucide>
-            <span>Tipo de Caso *</span>
-          </label>
-          <select id="tipoCasoId" formControlName="tipoCasoId" class="form-control"
-            [class.is-invalid]="citaForm.get('tipoCasoId')?.invalid && citaForm.get('tipoCasoId')?.touched">
-            <option value="">Seleccione el tipo de caso</option>
-            @for (tipoCaso of tiposCaso(); track tipoCaso.id) {
-              <option [value]="tipoCaso.id">{{ tipoCaso.nombre }}</option>
-            }
-          </select>
-          @if (citaForm.get('tipoCasoId')?.invalid && citaForm.get('tipoCasoId')?.touched) {
-            <div class="invalid-feedback">
-              <i-lucide name="alert-circle" [size]="13"></i-lucide>
-              <span>El tipo de caso es obligatorio</span>
-            </div>
-          }
-        </div>
-
-        <!-- Urgencia -->
-        <div class="form-group">
-          <label class="form-label" for="urgencia">
-            <i-lucide name="alert-triangle" [size]="14"></i-lucide>
-            <span>Nivel de Urgencia *</span>
-          </label>
-          <select id="urgencia" formControlName="urgencia" class="form-control">
-            @for (urg of urgencias; track urg.value) {
-              <option [value]="urg.value">{{ urg.label }}</option>
-            }
-          </select>
-        </div>
-
         <!-- Tipo de Cita -->
         <div class="form-group">
           <label class="form-label" for="tipoCitaId">
@@ -170,21 +136,6 @@
             <option value="">Seleccione el tipo de cita</option>
             @for (tc of tiposCita(); track tc.id) {
               <option [value]="tc.id">{{ tc.nombre }}</option>
-            }
-          </select>
-        </div>
-
-        <!-- Oficina -->
-        <div class="form-group">
-          <label class="form-label" for="oficinaId">
-            <i-lucide name="map-pin" [size]="14"></i-lucide>
-            <span>Oficina / Sede *</span>
-          </label>
-          <select id="oficinaId" formControlName="oficinaId" class="form-control"
-            [class.is-invalid]="citaForm.get('oficinaId')?.invalid && citaForm.get('oficinaId')?.touched">
-            <option value="">Seleccione la oficina</option>
-            @for (of of oficinas(); track of.id) {
-              <option [value]="of.id">{{ of.nombre }}</option>
             }
           </select>
         </div>

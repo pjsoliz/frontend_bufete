@@ -35,23 +35,6 @@ export class AuthService {
     );
   }
 
-  recuperarContrasena(email: string): Observable<unknown> {
-    return this.http.post(`${this.apiUrl}/auth/recuperar-contrasena`, { email }).pipe(
-      catchError(error => throwError(() => error))
-    );
-  }
-
-  restablecerContrasena(token: string, nuevaContrasena: string): Observable<unknown> {
-    return this.http.post(`${this.apiUrl}/auth/restablecer-contrasena`, { token, nuevaContrasena }).pipe(
-      catchError(error => throwError(() => error))
-    );
-  }
-
-  register(userData: Record<string, unknown>): Observable<unknown> {
-    return this.http.post(`${this.apiUrl}/auth/register`, userData).pipe(
-      catchError(error => throwError(() => error))
-    );
-  }
 
   logout(): void {
     this.storage.removeItem('token');
@@ -84,19 +67,18 @@ export class AuthService {
 
   isAdmin(): boolean {
     const rol = this.getUserRole();
-    return rol === 'admin' || rol === 'administrador';
+    return rol === 'admin';
   }
 
-  updateUser(userData: Partial<UserPayload>): Observable<UserPayload> {
-    const userId = this.getUserId();
-    return this.http.put<UserPayload>(`${this.apiUrl}/usuarios/${userId}`, userData).pipe(
-      tap((response) => {
-        const currentUser = this.getUser();
-        if (currentUser) {
-          this.storage.setJson('user', { ...currentUser, ...response });
-        }
-      }),
-      catchError(error => throwError(() => error))
+  /** PUT /auth/perfil: 409 con `codigo: 'email_en_uso'` si el correo ya existe. Guarda el usuario devuelto. */
+  actualizarPerfil(datos: { nombreCompleto?: string; email?: string; actual?: string }): Observable<UserPayload> {
+    return this.http.put<UserPayload>(`${this.apiUrl}/auth/perfil`, datos).pipe(
+      tap((usuario) => this.storage.setJson('user', { ...this.getUser(), ...usuario }))
     );
+  }
+
+  /** PUT /auth/contrasena: 204, o 400 con `codigo: 'contrasena_actual_incorrecta'`. Los tokens anteriores dejan de valer. */
+  cambiarContrasena(datos: { actual: string; nueva: string }): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/auth/contrasena`, datos);
   }
 }

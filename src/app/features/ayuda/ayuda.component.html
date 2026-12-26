@@ -2,80 +2,44 @@
   <header class="ayuda-header">
     <div class="header-badge">
       <i-lucide name="help-circle" [size]="14"></i-lucide>
-      <span>Asistencia & Soporte</span>
+      <span>Centro de Ayuda</span>
     </div>
-    <h1>Centro de Ayuda Institucional</h1>
-    <p>Guía de uso del sistema jurídico, preguntas frecuentes y canales de soporte técnico.</p>
+    <h1>¿Cómo podemos ayudarte?</h1>
+    <p>Pasos para empezar y respuestas sobre cada parte del sistema.</p>
   </header>
 
-  <div class="ayuda-grid">
-    <!-- FAQs -->
-    <div class="card faqs-card">
-      <div class="card-header card-header-gold">
-        <div class="card-title-group">
-          <i-lucide name="book-open" [size]="18"></i-lucide>
-          <h2 class="card-title">Preguntas Frecuentes</h2>
-        </div>
-      </div>
-      
-      <div class="faq-list">
-        @for (faq of faqs(); track faq.pregunta) {
-          <div class="faq-item">
-            <div class="faq-question">
-              <i-lucide name="help-circle" [size]="16" class="faq-icon"></i-lucide>
-              <h3>{{ faq.pregunta }}</h3>
-            </div>
-            <p class="faq-answer">{{ faq.respuesta }}</p>
-          </div>
-        }
-      </div>
-    </div>
-
-    <!-- Contacto de Soporte -->
-    <div class="card contact-card">
-      <div class="card-header card-header-gold">
-        <div class="card-title-group">
-          <i-lucide name="mail" [size]="18"></i-lucide>
-          <h2 class="card-title">Soporte Técnico</h2>
-        </div>
-      </div>
-      
-      <div class="contact-details">
-        <div class="contact-row">
-          <div class="contact-icon-box">
-            <i-lucide name="mail" [size]="18"></i-lucide>
-          </div>
-          <div class="contact-text">
-            <span class="label">Correo de Soporte</span>
-            <strong class="value">soporte@genesis.com</strong>
-          </div>
-        </div>
-
-        <div class="contact-row">
-          <div class="contact-icon-box">
-            <i-lucide name="phone" [size]="18"></i-lucide>
-          </div>
-          <div class="contact-text">
-            <span class="label">Línea de Asistencia</span>
-            <strong class="value">+591 77973096</strong>
-          </div>
-        </div>
-
-        <div class="contact-row">
-          <div class="contact-icon-box">
-            <i-lucide name="clock" [size]="18"></i-lucide>
-          </div>
-          <div class="contact-text">
-            <span class="label">Horario de Atención</span>
-            <span class="value">Lunes a Viernes · 8:00 AM – 4:00 PM</span>
-          </div>
-        </div>
-
-        <button class="btn btn-primary btn-block btn-lg mt-base" (click)="contactarSoporte()">
-          <i-lucide name="send" [size]="16"></i-lucide>
-          <span>Contactar con Soporte</span>
-        </button>
-      </div>
-    </div>
+  <div class="form-group ayuda-buscador">
+    <label class="form-label" for="ayuda-busqueda"><i-lucide name="search" [size]="14"></i-lucide><span>Buscar en la ayuda</span></label>
+    <input #entrada id="ayuda-busqueda" type="search" class="form-control" placeholder="Ej: contraseña, plazo, anonimizar..."
+      [value]="busqueda()" (input)="buscar(entrada.value)" />
   </div>
+
+  @if (!buscando()) {
+    <section class="card ayuda-pasos" aria-labelledby="ayuda-inicio">
+      <div class="card-header card-header-gold">
+        <div class="card-title-group"><i-lucide name="check-circle" [size]="18"></i-lucide><h2 id="ayuda-inicio" class="card-title">Cómo empezar en 5 pasos</h2></div>
+      </div>
+      <ol class="pasos-lista">
+        @for (p of pasos; track p.titulo) {
+          <li><strong>{{ p.titulo }}</strong><span>{{ p.detalle }}</span></li>
+        }
+      </ol>
+    </section>
+  }
+
+  @for (s of secciones(); track s.id) {
+    <section class="card ayuda-seccion" [attr.aria-labelledby]="'ayuda-' + s.id">
+      <div class="card-header card-header-gold">
+        <div class="card-title-group"><i-lucide [name]="s.icono" [size]="18"></i-lucide><h2 [id]="'ayuda-' + s.id" class="card-title">{{ s.titulo }}</h2></div>
+      </div>
+      @for (p of s.preguntas; track p.pregunta) {
+        <details class="faq-item" [open]="buscando()">
+          <summary>{{ p.pregunta }}</summary>
+          <p class="faq-answer">{{ p.respuesta }}</p>
+        </details>
+      }
+    </section>
+  } @empty {
+    <div class="card ayuda-vacio"><i-lucide name="search" [size]="22"></i-lucide><p>No encontramos nada para «{{ busqueda() }}». Prueba con otra palabra o consulta al administrador del bufete.</p></div>
+  }
 </div>

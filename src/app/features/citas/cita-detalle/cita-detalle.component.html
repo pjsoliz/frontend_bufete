@@ -46,12 +46,6 @@
                   <span class="badge-dot"></span>
                   {{ getEstadoTexto(c.estado) }}
                 </span>
-                @if (c.urgencia === 'alta') {
-                  <span class="badge badge-danger">
-                    <i-lucide name="alert-triangle" [size]="12"></i-lucide>
-                    <span>URGENTE</span>
-                  </span>
-                }
                 @if (esHoy()) {
                   <span class="badge badge-warning">
                     <i-lucide name="clock" [size]="12"></i-lucide>
@@ -245,26 +239,6 @@
               <div class="meta-row">
                 <span class="label">Área de Derecho</span>
                 <span class="value">{{ c.areaDerecho ? c.areaDerecho.nombre : 'General' }}</span>
-              </div>
-
-              @if (c.tipoCaso) {
-                <div class="meta-row">
-                  <span class="label">Tipo de Caso</span>
-                  <span class="value">{{ c.tipoCaso.nombre }}</span>
-                </div>
-              }
-
-              <div class="meta-row">
-                <span class="label">Urgencia</span>
-                <span class="value">
-                  @if (c.urgencia === 'alta') {
-                    <span class="badge badge-danger">Alta</span>
-                  } @else if (c.urgencia === 'media') {
-                    <span class="badge badge-warning">Media</span>
-                  } @else {
-                    <span class="badge badge-success">Baja</span>
-                  }
-                </span>
               </div>
 
               <div class="meta-row">

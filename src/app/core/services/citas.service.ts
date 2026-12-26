@@ -24,17 +24,7 @@ export interface TipoCita {
   nombre: string;
 }
 
-export interface TipoCaso {
-  id: string;
-  nombre: string;
-}
 
-export interface Oficina {
-  id: string;
-  nombre: string;
-  direccion?: string;
-  telefono?: string;
-}
 
 export interface Cita {
   id: string;
@@ -46,12 +36,9 @@ export interface Cita {
   abogado: Abogado;
   areaDerecho: AreaDerecho;
   tipoCita?: TipoCita;
-  tipoCaso: TipoCaso;
-  oficina?: Oficina;
   descripcion?: string;
   notasAdicionales?: string;
   estado: 'pendiente' | 'confirmada' | 'completada' | 'cancelada' | 'no_asistio';
-  urgencia: 'alta' | 'media' | 'baja';
   origen?: 'chatbot' | 'panel_web' | 'presencial';
   telefonoContacto?: string;
   recordatorioEnviado: boolean;
@@ -67,11 +54,8 @@ export interface CitaCreate {
   abogadoId?: string;
   areaDerechoId: string;
   tipoCitaId?: string;
-  tipoCasoId: string;
-  oficinaId?: string;
   descripcion?: string;
   notasAdicionales?: string;
-  urgencia: 'alta' | 'media' | 'baja';
   origen?: 'chatbot' | 'panel_web' | 'presencial';
   telefonoContacto?: string;
   /** Opcional al crear; al editar, `null` desliga la cita del caso. */

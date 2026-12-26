@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { ModalComponent } from '../../../shared/modal/modal.component';
-import { TarjetaMetricaComponent } from '../../../shared/tarjeta-metrica/tarjeta-metrica.component';
 import { EstadoFicha, tituloFicha, tamanoFicha } from '../../../shared/modal/estado-ficha';
 import { CitaDetalleComponent } from '../cita-detalle/cita-detalle.component';
 import { CitaFormComponent } from '../cita-form/cita-form.component';
@@ -19,7 +18,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { Bloqueo } from '../../../core/models/bloqueo.model';
 import { hoyBolivia, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
-import { VistaAgenda, diasDeSemana, esFinDeSemana, moverAncla, rangoVisible, sumarDias, lunesDe, tituloRango } from '../../../core/utils/agenda';
+import { VistaAgenda, diasDeSemana, esFinDeSemana, moverAncla, rangoVisible, sumarDias, tituloRango } from '../../../core/utils/agenda';
 
 interface Precarga { fecha?: string; hora?: string }
 
@@ -28,7 +27,7 @@ interface Precarga { fecha?: string; hora?: string }
   standalone: true,
   selector: 'app-citas-list',
   imports: [
-    FormsModule, LucideAngularModule, ModalComponent, TarjetaMetricaComponent, CitaDetalleComponent, CitaFormComponent,
+    FormsModule, LucideAngularModule, ModalComponent, CitaDetalleComponent, CitaFormComponent,
     AgendaGrillaComponent, AgendaMesComponent, BloqueoFormComponent, CitasTablaComponent
   ],
   templateUrl: './citas-list.component.html',
@@ -100,13 +99,6 @@ export class CitasListComponent implements OnInit {
   readonly dias = computed(() => (this.vista() === 'dia' ? [this.ancla()] : diasDeSemana(this.ancla(), this.conFinde())));
   readonly titulo = computed(() => tituloRango(this.vista(), this.ancla(), this.conFinde()));
 
-  readonly citasHoy = computed(() => (this.citasPorFecha().get(this.hoy()) ?? []).filter(c => c.estado !== 'cancelada').length);
-  readonly citasSemana = computed(() => {
-    const lunes = lunesDe(this.hoy());
-    return this.citasDe(lunes, sumarDias(lunes, 6)).filter(c => c.estado !== 'cancelada').length;
-  });
-  readonly pendientes = computed(() => this.citasAbogado().filter(c => c.estado === 'pendiente').length);
-
   ngOnInit(): void {
     const reloj = setInterval(() => this.hoy.set(hoyBolivia()), 60_000);
     const alCambiarPantalla = (e: MediaQueryListEvent): void => { if (e.matches && this.vista() === 'semana') this.cambiarVista('dia'); };
@@ -151,7 +143,7 @@ export class CitasListComponent implements OnInit {
     }
   }
 
-  /** Lista: todas las citas. Agenda: solo el rango visible (más la semana de hoy para las métricas) y los bloqueos del abogado. */
+  /** Lista: todas las citas. Agenda: solo el rango visible y los bloqueos del abogado. */
   recargar(): void {
     this.cargarCitas();
     this.cargarBloqueos();
@@ -160,9 +152,8 @@ export class CitasListComponent implements OnInit {
   cargarCitas(): void {
     const abogadoId = this.esAdmin ? this.abogadoSel() || undefined : undefined;
     if (this.vista() === 'lista') { this.pedirCitas.next(undefined); return; }
-    const lunes = lunesDe(this.hoy());
     const { desde, hasta } = this.rango();
-    this.pedirCitas.next({ fechaInicio: desde < lunes ? desde : lunes, fechaFin: hasta > sumarDias(lunes, 6) ? hasta : sumarDias(lunes, 6), abogadoId });
+    this.pedirCitas.next({ fechaInicio: desde, fechaFin: hasta, abogadoId });
   }
 
   cargarBloqueos(): void {

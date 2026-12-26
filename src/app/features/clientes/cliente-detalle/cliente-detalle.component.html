@@ -39,9 +39,6 @@
             <div class="header-info">
               <h1>{{ c.nombreCompleto }}</h1>
               <div class="badges-row">
-                <span class="badge badge-secondary">
-                  {{ getPlataformaTexto(c.plataforma) }}
-                </span>
                 <span class="badge badge-neutral">
                   <i-lucide name="hash" [size]="12"></i-lucide>
                   <span>ID: {{ clienteIdCorto() }}</span>
@@ -86,10 +83,10 @@
               </div>
               @if (c.telefono) {
               <div class="contact-actions">
-                <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarWhatsApp()" title="Abrir WhatsApp">
+                <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarWhatsApp()" title="Abrir WhatsApp" aria-label="Abrir WhatsApp">
                   <i-lucide name="phone" [size]="15"></i-lucide>
                 </button>
-                <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(c.telefono, 'Teléfono')" title="Copiar Teléfono">
+                <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(c.telefono, 'Teléfono')" title="Copiar Teléfono" aria-label="Copiar Teléfono">
                   <i-lucide name="file" [size]="15"></i-lucide>
                 </button>
               </div>
@@ -108,10 +105,10 @@
               </div>
               @if (c.email) {
                 <div class="contact-actions">
-                  <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarEmail()" title="Enviar Correo">
+                  <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enviarEmail()" title="Enviar Correo" aria-label="Enviar Correo">
                     <i-lucide name="mail" [size]="15"></i-lucide>
                   </button>
-                  <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(c.email, 'Email')" title="Copiar Email">
+                  <button class="btn btn-secondary btn-icon-only btn-sm" (click)="copiarAlPortapapeles(c.email, 'Email')" title="Copiar Email" aria-label="Copiar Email">
                     <i-lucide name="file" [size]="15"></i-lucide>
                   </button>
                 </div>
@@ -150,26 +147,16 @@
           </div>
         }
 
-        <!-- Información de Plataforma -->
+        <!-- Información de registro -->
         <div class="card detail-card">
           <div class="card-header card-header-gold">
             <div class="card-title-group">
-              <i-lucide name="globe" [size]="18"></i-lucide>
-              <h2 class="card-title">Origen & Plataforma</h2>
+              <i-lucide name="calendar" [size]="18"></i-lucide>
+              <h2 class="card-title">Registro</h2>
             </div>
           </div>
 
           <div class="metadata-list">
-            <div class="meta-row">
-              <span class="label">Canal de Registro</span>
-              <span class="badge badge-secondary">{{ getPlataformaTexto(c.plataforma) }}</span>
-            </div>
-
-            <div class="meta-row">
-              <span class="label">ID en Plataforma</span>
-              <span class="value">{{ c.userIdPlataforma || 'Sin ID externo' }}</span>
-            </div>
-
             <div class="meta-row">
               <span class="label">Fecha de Registro</span>
               <span class="value">{{ formatearFechaCorta(c.createdAt) }}</span>

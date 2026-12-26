@@ -1,3 +1,4 @@
+import { AvisoIaComponent } from '../../../shared/aviso-ia/aviso-ia.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -24,7 +25,7 @@ const PASOS: ReadonlyArray<{ clave: 'analisis' | PasoFlujo; etiqueta: string }> 
 @Component({
   standalone: true,
   selector: 'app-analisis-documento',
-  imports: [LucideAngularModule, AnalisisHallazgosComponent, AnalisisPerspectivasComponent, AnalisisRespuestaComponent],
+  imports: [AvisoIaComponent, LucideAngularModule, AnalisisHallazgosComponent, AnalisisPerspectivasComponent, AnalisisRespuestaComponent],
   templateUrl: './analisis-documento.component.html',
   styleUrl: './analisis-documento.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

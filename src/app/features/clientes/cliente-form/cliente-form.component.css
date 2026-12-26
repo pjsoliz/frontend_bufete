@@ -97,3 +97,6 @@
     width: 100%;
   }
 }
+
+.duplicados-lista { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.duplicados-lista a { font-weight: 600; color: var(--color-primario); }

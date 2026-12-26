@@ -65,7 +65,6 @@ export class CasoFormComponent implements OnInit {
   readonly clientes = signal<Cliente[]>([]);
   readonly abogados = signal<CatalogoItem[]>([]);
   readonly areasDerecho = signal<CatalogoItem[]>([]);
-  readonly tiposCaso = signal<CatalogoItem[]>([]);
 
   private casoId: string | null = null;
 
@@ -75,10 +74,8 @@ export class CasoFormComponent implements OnInit {
     clienteId: ['', Validators.required],
     abogadoId: ['', Validators.required],
     areaDerechoId: [''],
-    tipoCasoId: [''],
     estado: ['en_evaluacion', Validators.required],
     etapaProcesal: ['inicio', Validators.required],
-    prioridad: ['media', Validators.required],
     nurej: [''],
     juzgado: [''],
     fechaInicio: [hoyIso()],
@@ -102,14 +99,12 @@ export class CasoFormComponent implements OnInit {
     forkJoin({
       clientes: this.clientesService.getClientes(),
       abogados: this.abogadosService.getAbogados(),
-      areas: this.http.get<CatalogoItem[]>(`${environment.apiUrl}/areas-derecho`),
-      tiposCaso: this.http.get<CatalogoItem[]>(`${environment.apiUrl}/tipos-caso`)
+      areas: this.http.get<CatalogoItem[]>(`${environment.apiUrl}/areas-derecho`)
     }).subscribe({
       next: (data) => {
         this.clientes.set(data.clientes);
         this.abogados.set(data.abogados);
         this.areasDerecho.set(data.areas);
-        this.tiposCaso.set(data.tiposCaso);
         this.loading.set(false);
       },
       error: () => {
@@ -129,10 +124,8 @@ export class CasoFormComponent implements OnInit {
           clienteId: caso.clienteId,
           abogadoId: caso.abogadoId,
           areaDerechoId: caso.areaDerechoId ?? '',
-          tipoCasoId: caso.tipoCasoId ?? '',
           estado: caso.estado,
           etapaProcesal: caso.etapaProcesal,
-          prioridad: caso.prioridad,
           nurej: caso.nurej ?? '',
           juzgado: caso.juzgado ?? '',
           fechaInicio: caso.fechaInicio,
@@ -168,10 +161,8 @@ export class CasoFormComponent implements OnInit {
       abogadoId: v.abogadoId,
       estado: v.estado,
       etapaProcesal: v.etapaProcesal,
-      prioridad: v.prioridad,
       ...(v.descripcion?.trim() && { descripcion: v.descripcion.trim() }),
       ...(v.areaDerechoId && { areaDerechoId: v.areaDerechoId }),
-      ...(v.tipoCasoId && { tipoCasoId: v.tipoCasoId }),
       ...(v.nurej?.trim() && { nurej: v.nurej.trim() }),
       ...(v.juzgado?.trim() && { juzgado: v.juzgado.trim() }),
       ...(v.fechaInicio && { fechaInicio: v.fechaInicio }),
@@ -184,11 +175,9 @@ export class CasoFormComponent implements OnInit {
         abogadoId: v.abogadoId,
         estado: v.estado,
         etapaProcesal: v.etapaProcesal,
-        prioridad: v.prioridad,
-        ...(v.descripcion?.trim() && { descripcion: v.descripcion.trim() }),
+          ...(v.descripcion?.trim() && { descripcion: v.descripcion.trim() }),
         ...(v.areaDerechoId && { areaDerechoId: v.areaDerechoId }),
-        ...(v.tipoCasoId && { tipoCasoId: v.tipoCasoId }),
-        ...(v.nurej?.trim() && { nurej: v.nurej.trim() }),
+          ...(v.nurej?.trim() && { nurej: v.nurej.trim() }),
         ...(v.juzgado?.trim() && { juzgado: v.juzgado.trim() }),
         ...(v.fechaProximoVencimiento && { fechaProximoVencimiento: v.fechaProximoVencimiento })
       };

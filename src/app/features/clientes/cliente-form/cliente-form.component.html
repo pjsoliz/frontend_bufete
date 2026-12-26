@@ -28,6 +28,21 @@
         <span>{{ errorMessage() }}</span>
       </div>
     }
+    @if (candidatos().length > 0) {
+      <div class="card form-section-card">
+        <div class="card-body">
+          <ul class="duplicados-lista">
+            @for (c of candidatos(); track c.id) {
+              <li>
+                <a [routerLink]="['/clientes', c.id]" target="_blank" rel="noopener">{{ c.nombreCompleto }}</a>
+                <span class="text-muted">@if (c.ci) { CI {{ c.ci }} } @if (c.telefono) { · Tel. {{ c.telefono }} }</span>
+              </li>
+            }
+          </ul>
+          <button type="button" class="btn btn-secondary" (click)="crearIgualmente()" [disabled]="loading()">Crear igualmente</button>
+        </div>
+      </div>
+    }
     <!-- Sección: Información Personal -->
     <div class="card form-section-card">
       <div class="card-header card-header-gold">
@@ -154,45 +169,6 @@
           <label class="form-label" for="notas"><i-lucide name="clipboard-list" [size]="16"></i-lucide><span>Notas internas</span></label>
           <textarea id="notas" formControlName="notas" rows="3" maxlength="5000" class="form-control"
             placeholder="Solo las ve el abogado responsable y el administrador."></textarea>
-        </div>
-      </div>
-    </div>
-    <!-- Sección: Canal de Ingreso -->
-    <div class="card form-section-card">
-      <div class="card-header card-header-gold">
-        <div class="card-title-group">
-          <i-lucide name="globe" [size]="18"></i-lucide>
-          <h2 class="card-title">Canal de Contacto & Plataforma</h2>
-        </div>
-      </div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label class="form-label" for="plataforma">
-            <i-lucide name="smartphone" [size]="14"></i-lucide>
-            <span>Plataforma de Origen *</span>
-          </label>
-          <select 
-            id="plataforma" 
-            formControlName="plataforma"
-            class="form-control"
-            [class.is-invalid]="clienteForm.get('plataforma')?.invalid && clienteForm.get('plataforma')?.touched">
-            @for (plat of plataformas; track plat.value) {
-              <option [value]="plat.value">{{ plat.label }}</option>
-            }
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="userIdPlataforma">
-            <i-lucide name="hash" [size]="14"></i-lucide>
-            <span>ID de Usuario en Plataforma (Opcional)</span>
-          </label>
-          <input
-            type="text"
-            id="userIdPlataforma"
-            formControlName="userIdPlataforma"
-            placeholder="Ej: @usuario_telegram"
-            class="form-control"
-          />
         </div>
       </div>
     </div>

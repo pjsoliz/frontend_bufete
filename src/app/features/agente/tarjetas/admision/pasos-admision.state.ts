@@ -8,8 +8,7 @@ import { CitaConfirmar, PasoCaso, PasoCliente, PropuestaAdmision } from '../../.
 import { mensajeErrorAdmision } from '../../../../core/utils/admision-errores';
 
 export interface ItemCatalogo { id: string; nombre: string; }
-export interface CasoOpcion { id: string; codigoCaso: string; titulo: string; estado: string; tipoCaso?: string | null; }
-export interface TipoCatalogo extends ItemCatalogo { areaDerechoId: string; activo: boolean; }
+export interface CasoOpcion { id: string; codigoCaso: string; titulo: string; estado: string; areaDerecho?: string | null }
 
 /**
  * Estado compartido de la tarjeta «¿Qué hacemos con este documento?»: la propuesta, los catálogos y la decisión
@@ -32,7 +31,6 @@ export class PasosAdmisionEstado {
   /** Casos del cliente existente elegido (los publica el paso 2). */
   readonly casosCliente = signal<CasoOpcion[]>([]);
   readonly areas = signal<ItemCatalogo[]>([]);
-  readonly tipos = signal<TipoCatalogo[]>([]);
   readonly tiposCita = signal<ItemCatalogo[]>([]);
 
   /** Decisiones (null = sin decidir o incompleta). */
@@ -44,13 +42,13 @@ export class PasosAdmisionEstado {
   readonly citaIncompleta = signal(false);
 
   readonly sinCaso = computed(() => this.caso()?.modo === 'omitir');
-  /** La cita debe indicar área y tipo de caso: sin caso, o con un caso sin área o tipo. */
+  /** La cita debe indicar el área: sin caso, o con un caso, nuevo o existente, sin área. */
   readonly pideAreaTipo = computed(() => {
     const c = this.caso();
     if (!c) return false;
     if (c.modo === 'omitir') return true;
-    if (c.modo === 'nuevo') return !c.datos.areaDerechoId || !c.datos.tipoCasoId;
-    return !this.casosCliente().find((x) => x.id === c.casoId)?.tipoCaso;
+    if (c.modo === 'nuevo') return !c.datos.areaDerechoId;
+    return !this.casosCliente().find((x) => x.id === c.casoId)?.areaDerecho;
   });
   readonly puedeGuardar = computed(() => !!this.cliente() && !!this.caso() && !this.citaIncompleta());
 
@@ -59,12 +57,10 @@ export class PasosAdmisionEstado {
     this.pedidoCatalogos?.unsubscribe();
     this.pedidoCatalogos = forkJoin({
       areas: this.http.get<ItemCatalogo[]>(`${environment.apiUrl}/areas-derecho`),
-      tipos: this.http.get<TipoCatalogo[]>(`${environment.apiUrl}/tipos-caso`, { params: { activo: 'true' } }),
       tiposCita: this.http.get<ItemCatalogo[]>(`${environment.apiUrl}/tipos-cita`)
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (c) => {
         this.areas.set(c.areas);
-        this.tipos.set(c.tipos);
         this.tiposCita.set(c.tiposCita);
       },
       error: () => undefined // los catálogos son opcionales: sin ellos solo se pierden las listas
@@ -85,9 +81,5 @@ export class PasosAdmisionEstado {
         else this.errorPropuesta.set(m);
       }
     });
-  }
-
-  tiposDelArea(areaId: string): TipoCatalogo[] {
-    return this.tipos().filter((t) => t.activo && t.areaDerechoId === areaId);
   }
 }

@@ -5,7 +5,6 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { StorageService } from '../../../core/services/storage.service';
 import { LucideAngularModule } from 'lucide-angular';
-import { ModalComponent } from '../../../shared/modal/modal.component';
 
 interface HttpErrorResponse {
   status: number;
@@ -15,7 +14,7 @@ interface HttpErrorResponse {
 @Component({
   standalone: true,
   selector: 'app-login',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule, ModalComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -31,12 +30,6 @@ export class LoginComponent implements OnInit {
   readonly showPassword = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
-
-  readonly showRecuperarModal = signal(false);
-  readonly recuperarEmail = signal('');
-  readonly recuperarLoading = signal(false);
-  readonly recuperarError = signal('');
-  readonly recuperarSuccess = signal('');
 
   ngOnInit(): void {
     this.initForm();
@@ -59,44 +52,6 @@ export class LoginComponent implements OnInit {
   }
 
   togglePassword(): void { this.showPassword.update(v => !v); }
-
-  abrirRecuperarModal(event: Event): void {
-    event.preventDefault();
-    this.showRecuperarModal.set(true);
-    this.recuperarEmail.set('');
-    this.recuperarError.set('');
-    this.recuperarSuccess.set('');
-  }
-
-  cerrarRecuperarModal(): void {
-    this.showRecuperarModal.set(false);
-    this.recuperarEmail.set('');
-    this.recuperarError.set('');
-    this.recuperarSuccess.set('');
-  }
-
-  onRecuperarEmailChange(value: string): void { this.recuperarEmail.set(value); }
-
-  enviarRecuperacion(): void {
-    this.recuperarError.set('');
-    this.recuperarSuccess.set('');
-    const email = this.recuperarEmail();
-    if (!email) { this.recuperarError.set('Debes ingresar un correo electrónico'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { this.recuperarError.set('Ingresa un correo válido'); return; }
-    this.recuperarLoading.set(true);
-
-    this.authService.recuperarContrasena(email).subscribe({
-      next: () => {
-        this.recuperarLoading.set(false);
-        this.recuperarSuccess.set('¡Correo enviado! Revisa tu bandeja de entrada.');
-        setTimeout(() => this.cerrarRecuperarModal(), 3000);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.recuperarLoading.set(false);
-        this.recuperarError.set(error.error?.message ?? 'No se pudo enviar el correo. Verifica el email ingresado.');
-      }
-    });
-  }
 
   onSubmit(): void {
     if (this.loginForm.invalid) {
@@ -128,6 +83,7 @@ export class LoginComponent implements OnInit {
   }
 
   private getErrorMessage(error: HttpErrorResponse): string {
+    if (error.status === 429) return error.error?.message ?? 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
     if (error.status === 401) return 'Credenciales incorrectas. Por favor, verifica tu email y contraseña.';
     if (error.status === 0) return 'No se pudo conectar con el servidor. Verifica tu conexión a internet.';
     return error.error?.message ?? 'Ocurrió un error inesperado. Por favor, intenta nuevamente.';

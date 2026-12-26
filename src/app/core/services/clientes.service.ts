@@ -10,8 +10,6 @@ export interface Cliente {
   nombreCompleto: string;
   telefono: string | null;
   email?: string;
-  plataforma?: string;
-  userIdPlataforma?: string;
   abogadoId?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
@@ -35,8 +33,6 @@ export interface ClienteCreate {
   nombreCompleto: string;
   telefono: string | null;
   email?: string;
-  plataforma?: string;
-  userIdPlataforma?: string;
   abogadoId?: string | null;
   ci?: string | null;
   ciExtension?: string | null;
@@ -45,6 +41,15 @@ export interface ClienteCreate {
   estadoCivil?: string | null;
   ocupacion?: string | null;
   notas?: string | null;
+  /** Crear aunque el servidor avise de un posible duplicado. */
+  forzar?: boolean;
+}
+
+export interface ClienteCandidato {
+  id: string;
+  nombreCompleto: string;
+  ci: string | null;
+  telefono: string | null;
 }
 
 type ClienteRaw = Omit<Cliente, 'nombreCompleto'> & {

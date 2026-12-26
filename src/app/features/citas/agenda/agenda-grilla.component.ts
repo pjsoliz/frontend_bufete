@@ -73,7 +73,7 @@ export class AgendaGrillaComponent {
       const hora = c.hora.slice(0, 5);
       const h = parseInt(hora, 10);
       if (!col || h < HORAS_GRILLA[0] || h > HORAS_GRILLA[HORAS_GRILLA.length - 1]) continue;
-      const tipo = c.tipoCita?.nombre ?? c.tipoCaso?.nombre ?? '';
+      const tipo = c.tipoCita?.nombre ?? c.areaDerecho?.nombre ?? '';
       const fila = h - HORAS_GRILLA[0] + 2;
       const clave = `${col}-${fila}`;
       const grupo = porHueco.get(clave) ?? { clave, col, fila, items: [] };

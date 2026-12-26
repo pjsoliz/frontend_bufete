@@ -75,16 +75,6 @@
             }
           </select>
         </div>
-
-        <div class="form-group">
-          <label class="form-label" for="tipoCasoId"><i-lucide name="tag" [size]="16"></i-lucide><span>Tipo de Proceso</span></label>
-          <select id="tipoCasoId" formControlName="tipoCasoId" class="form-control">
-            <option value="">Seleccione el tipo</option>
-            @for (tc of tiposCaso(); track tc.id) {
-              <option [value]="tc.id">{{ tc.nombre }}</option>
-            }
-          </select>
-        </div>
       </div>
     </div>
 
@@ -119,15 +109,6 @@
           @if (etapaBloqueada()) {
             <small class="text-muted">El caso está cerrado o archivado: la etapa ya no se puede cambiar. Las etapas se avanzan desde el control procesal del caso.</small>
           }
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="prioridad"><i-lucide name="alert-triangle" [size]="16"></i-lucide><span>Prioridad *</span></label>
-          <select id="prioridad" formControlName="prioridad" class="form-control">
-            <option value="alta">Alta</option>
-            <option value="media">Media</option>
-            <option value="baja">Baja</option>
-          </select>
         </div>
 
         <div class="form-group">

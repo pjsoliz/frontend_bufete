@@ -52,7 +52,6 @@
         <app-tarjeta-metrica icono="check-circle" tono="exito" [valor]="tasaAtencion()" etiqueta="Tasa de atención" [detalle]="completadas() + ' completadas'" />
         <app-tarjeta-metrica icono="x-circle" tono="peligro" [valor]="tasaCancelacion()" etiqueta="Tasa de cancelación" [detalle]="canceladas() + ' canceladas'" />
         <app-tarjeta-metrica icono="book" tono="dorado" [valor]="areaTop()?.nombre ?? 'Sin datos'" etiqueta="Área más solicitada" [detalle]="areaTop() ? areaTop()?.total + ' casos' : null" />
-        <app-tarjeta-metrica icono="briefcase" tono="info" [valor]="tipoTop()?.nombre ?? 'Sin datos'" etiqueta="Tipo de caso más frecuente" [detalle]="tipoTop() ? tipoTop()?.total + ' casos' : null" />
         <app-tarjeta-metrica icono="award" tono="dorado" [valor]="abogadoTop()?.nombre ?? 'Sin datos'" etiqueta="Abogado con más citas" [detalle]="abogadoTop() ? abogadoTop()?.total + ' citas' : null" />
       </div>
     </section>
@@ -61,12 +60,12 @@
       <div class="seccion-cabecera">
         <div>
           <h2 class="titulo-icono"><i-lucide name="calendar" [size]="20"></i-lucide>Distribución de citas</h2>
-          <p>Estado, canal de entrada y prioridad</p>
+          <p>Estado y canal de entrada</p>
         </div>
         <span class="seccion-etiqueta">{{ nombreMes() }} {{ anio() }}</span>
       </div>
       @if (totalCitas() > 0) {
-        <div class="rejilla-3">
+        <div class="rejilla-2">
           <div class="card tarjeta-grafica">
             <div class="card-header"><div class="card-title-group"><i-lucide name="pie-chart" [size]="18"></i-lucide><h3 class="card-title">Por estado</h3></div></div>
             <app-grafica tipo="dona" [etiquetas]="nombres(porEstado())" [series]="serieEstado()" descripcion="Citas por estado" />
@@ -74,10 +73,6 @@
           <div class="card tarjeta-grafica">
             <div class="card-header"><div class="card-title-group"><i-lucide name="inbox" [size]="18"></i-lucide><h3 class="card-title">Canal de entrada</h3></div></div>
             <app-grafica tipo="barras" [etiquetas]="nombres(porOrigen())" [series]="serieOrigen()" descripcion="Citas por canal de entrada" />
-          </div>
-          <div class="card tarjeta-grafica">
-            <div class="card-header"><div class="card-title-group"><i-lucide name="alert-triangle" [size]="18"></i-lucide><h3 class="card-title">Prioridad y urgencia</h3></div></div>
-            <app-grafica tipo="pastel" [etiquetas]="nombres(porUrgencia())" [series]="serieUrgencia()" descripcion="Citas por urgencia" />
           </div>
         </div>
       } @else {
@@ -89,22 +84,13 @@
       <div class="seccion-cabecera">
         <div>
           <h2 class="titulo-icono"><i-lucide name="briefcase" [size]="20"></i-lucide>Demanda por materia</h2>
-          <p>Tipos de caso y áreas del derecho más solicitadas</p>
+          <p>Áreas del derecho más solicitadas</p>
         </div>
       </div>
       <div class="rejilla-2">
         <div class="card tarjeta-grafica">
           <div class="card-header">
-            <div class="card-title-group"><i-lucide name="tag" [size]="18"></i-lucide><h3 class="card-title">Tipos de caso más frecuentes</h3></div>
-            <span class="badge badge-primary">{{ tiposCaso().length }}</span>
-          </div>
-          @if (tiposCaso().length > 0) {
-            <app-grafica tipo="barras-horizontales" tamano="lg" [etiquetas]="nombres(tiposCaso())" [series]="serieTipos()" descripcion="Casos por tipo" />
-          } @else { <div class="vacio-seccion"><p>Sin datos en el periodo.</p></div> }
-        </div>
-        <div class="card tarjeta-grafica">
-          <div class="card-header">
-            <div class="card-title-group"><i-lucide name="book" [size]="18"></i-lucide><h3 class="card-title">Áreas del derecho requeridas</h3></div>
+            <div class="card-title-group"><i-lucide name="book" [size]="18"></i-lucide><h3 class="card-title">Áreas más solicitadas</h3></div>
             <span class="badge badge-secondary">{{ areasDerecho().length }}</span>
           </div>
           @if (areasDerecho().length > 0) {
@@ -135,9 +121,9 @@
           <div class="card-header">
             <div class="card-title-group"><i-lucide name="award" [size]="18"></i-lucide><h3 class="card-title">Rankings</h3></div>
           </div>
-          <h4 class="ranking-titulo">Top 5 tipos de caso</h4>
+          <h4 class="ranking-titulo">Top 5 áreas</h4>
           <div class="ranking-lista">
-            @for (c of tiposCaso().slice(0, 5); track c.nombre) {
+            @for (c of areasDerecho().slice(0, 5); track c.nombre) {
               <div class="ranking-fila"><span class="ranking-pos">{{ $index + 1 }}</span><span class="ranking-nombre">{{ c.nombre }}</span><span class="badge badge-primary">{{ c.total }}</span></div>
             } @empty { <p class="ranking-vacio">Sin datos.</p> }
           </div>

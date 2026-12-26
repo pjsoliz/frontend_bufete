@@ -2,7 +2,7 @@ import { Component, OnInit, input, output, inject, signal, ChangeDetectionStrate
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { ClientesService, ClienteCreate } from '../../../core/services/clientes.service';
+import { ClientesService, ClienteCreate, ClienteCandidato } from '../../../core/services/clientes.service';
 import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
@@ -12,7 +12,7 @@ import { hoyIso } from '../../../core/utils/fechas';
 
 interface HttpErrorResponse {
   status: number;
-  error?: { message?: string | string[] };
+  error?: { message?: string | string[]; codigo?: string; candidatos?: ClienteCandidato[] };
 }
 
 /** YYYY-MM-DD, entre 1900 y hoy. Vacío es válido (el dato es opcional). */
@@ -48,6 +48,9 @@ export class ClienteFormComponent implements OnInit {
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
   readonly errorMessage = signal('');
+  /** Clientes parecidos que avisó el servidor al crear; el usuario decide si crea igualmente. */
+  readonly candidatos = signal<ClienteCandidato[]>([]);
+  private pendiente: ClienteCreate | null = null;
 
   private clienteId: string | null = null;
 
@@ -56,18 +59,10 @@ export class ClienteFormComponent implements OnInit {
   readonly hoy = hoyIso();
   readonly nacimientoMinimo = '1900-01-01';
 
-  readonly plataformas = [
-    { value: 'whatsapp', label: 'WhatsApp' },
-    { value: 'telegram', label: 'Telegram' },
-    { value: 'panel_web', label: 'Panel Web' }
-  ];
-
   clienteForm: FormGroup = this.fb.group({
     nombreCompleto: ['', [Validators.required, Validators.minLength(3)]],
     telefono: ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
     email: ['', [Validators.email]],
-    plataforma: ['panel_web', Validators.required],
-    userIdPlataforma: [''],
     abogadoId: [''],
     ci: ['', [Validators.pattern(/^[0-9A-Za-z-]{3,20}$/)]],
     ciExtension: [''],
@@ -102,8 +97,6 @@ export class ClienteFormComponent implements OnInit {
             nombreCompleto: cliente.nombreCompleto,
             telefono: cliente.telefono,
             email: cliente.email ?? '',
-            plataforma: cliente.plataforma ?? 'panel_web',
-            userIdPlataforma: cliente.userIdPlataforma ?? '',
             abogadoId: cliente.abogadoId ?? '',
             ci: cliente.ci ?? '',
             ciExtension: cliente.ciExtension ?? '',
@@ -131,8 +124,7 @@ export class ClienteFormComponent implements OnInit {
       const formValue = this.clienteForm.value;
       const clienteData: ClienteCreate = {
         nombreCompleto: formValue.nombreCompleto.trim(),
-        telefono: formValue.telefono.trim(),
-        plataforma: formValue.plataforma
+        telefono: formValue.telefono.trim()
       };
 
       if (this.esAdmin) {
@@ -141,7 +133,6 @@ export class ClienteFormComponent implements OnInit {
       }
       Object.assign(clienteData, this.datosAdicionales(formValue));
       if (formValue.email?.trim()) clienteData.email = formValue.email.trim();
-      if (formValue.userIdPlataforma?.trim()) clienteData.userIdPlataforma = formValue.userIdPlataforma.trim();
 
       if (this.isEditMode() && this.clienteId) {
         this.clientesService.updateCliente(this.clienteId, clienteData).subscribe({
@@ -156,22 +147,40 @@ export class ClienteFormComponent implements OnInit {
           }
         });
       } else {
-        this.clientesService.createCliente(clienteData).subscribe({
-          next: () => {
-            this.loading.set(false);
-            this.swal.toast('Cliente creado exitosamente');
-            this.salir(true);
-          },
-          error: (error: HttpErrorResponse) => {
-            this.errorMessage.set(this.getErrorMessageFromResponse(error));
-            this.loading.set(false);
-          }
-        });
+        this.crear(clienteData);
       }
     } else {
       this.errorMessage.set('Por favor complete todos los campos requeridos correctamente');
       Object.keys(this.clienteForm.controls).forEach(key => this.clienteForm.get(key)?.markAsTouched());
     }
+  }
+
+  /** `forzar` reenvía la creación cuando el usuario confirma que no es un duplicado. */
+  crear(datos: ClienteCreate, forzar = false): void {
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.candidatos.set([]);
+    this.pendiente = datos;
+    this.clientesService.createCliente(forzar ? { ...datos, forzar: true } : datos).subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.swal.toast('Cliente creado exitosamente');
+        this.salir(true);
+      },
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 409 && error.error?.codigo === 'cliente_posible_duplicado') {
+          this.candidatos.set(error.error.candidatos ?? []);
+          this.errorMessage.set('Ya existen clientes parecidos. Revisa si es la misma persona.');
+        } else {
+          this.errorMessage.set(this.getErrorMessageFromResponse(error));
+        }
+        this.loading.set(false);
+      }
+    });
+  }
+
+  crearIgualmente(): void {
+    if (this.pendiente) this.crear(this.pendiente, true);
   }
 
   /** Al editar, un campo vacío se envía como null para borrarlo; al crear simplemente se omite. */
@@ -211,13 +220,6 @@ export class ClienteFormComponent implements OnInit {
     if (control?.hasError('fechaInvalida')) return 'La fecha no puede ser futura ni anterior a 1900';
     if (control?.hasError('maxlength')) return `Máximo ${control.errors?.['maxlength'].requiredLength} caracteres`;
     return '';
-  }
-
-  getMensajeAyudaPlataforma(): string {
-    const p = this.clienteForm.get('plataforma')?.value;
-    if (p === 'whatsapp') return 'Número de WhatsApp con código de país (ej: 59171234567)';
-    if (p === 'telegram') return 'ID de usuario de Telegram (opcional)';
-    return 'No requerido para Panel Web';
   }
 
   private getErrorMessageFromResponse(error: HttpErrorResponse): string {

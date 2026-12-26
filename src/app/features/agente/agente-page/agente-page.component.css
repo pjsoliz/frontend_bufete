@@ -1,5 +1,5 @@
-:host { display: block; height: 100%; min-height: 30rem; max-width: none; }
-.ap-pagina { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: var(--spacing-md); height: 100%; min-height: 0; }
+:host { display: flex; flex-direction: column; gap: var(--spacing-sm); height: 100%; min-height: 30rem; max-width: none; }
+.ap-pagina { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: var(--spacing-md); flex: 1 1 0; min-height: 0; }
 .ap-lista { min-height: 0; min-width: 0; }
 .ap-hilo { min-width: 0; min-height: 0; }
 .ap-fondo { display: none; }

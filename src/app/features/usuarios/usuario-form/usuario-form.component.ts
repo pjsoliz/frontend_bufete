@@ -47,7 +47,7 @@ export class UsuarioFormComponent implements OnInit {
   usuarioForm: FormGroup = this.fb.group({
     nombreCompleto: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, Validators.minLength(10)]],
     rol: ['abogado', Validators.required],
     perfilAbogado: ['nuevo']
   });
@@ -57,7 +57,7 @@ export class UsuarioFormComponent implements OnInit {
     if (id) {
       this.isEditMode.set(true);
       this.usuarioId = id;
-      this.usuarioForm.get('password')?.clearValidators();
+      this.usuarioForm.get('password')?.setValidators([Validators.minLength(10)]);
       this.usuarioForm.get('password')?.updateValueAndValidity();
       this.usuarioForm.patchValue({ perfilAbogado: '' });
       this.cargarUsuario(id);
