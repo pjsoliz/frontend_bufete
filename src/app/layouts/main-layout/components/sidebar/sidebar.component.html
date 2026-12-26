@@ -16,6 +16,13 @@
         <a [routerLink]="e.ruta" routerLinkActive="active" class="nav-item" [attr.title]="e.ayuda" (click)="navegado.emit()">
           <span class="nav-icon-wrapper"><i-lucide [name]="e.icono" [size]="20"></i-lucide></span>
           <span class="nav-text">{{ e.texto }}</span>
+          @if (e.ruta === '/agente') {
+            @if (actividad.trabajando(); as n) {
+              <span class="badge badge-warning nav-aviso" [attr.aria-label]="n + ' en curso'">{{ n }}</span>
+            } @else if (actividad.listas().size; as n) {
+              <span class="badge badge-success nav-aviso" [attr.aria-label]="n + ' sin leer'">{{ n }}</span>
+            }
+          }
           <span class="active-indicator"></span>
         </a>
       }

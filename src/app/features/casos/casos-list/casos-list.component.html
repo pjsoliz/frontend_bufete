@@ -31,7 +31,7 @@
             type="text"
             placeholder="Ej: CASO-2026, Asistencia Familiar, NUREJ..."
             [ngModel]="filtroBusqueda()"
-            (ngModelChange)="filtroBusqueda.set($event)"
+            (ngModelChange)="buscar($event)"
             class="form-control"
           />
         </div>
@@ -42,14 +42,14 @@
           <i-lucide name="filter" [size]="14"></i-lucide>
           <span>Estado del Caso</span>
         </label>
-        <select id="estado-casos" class="form-control" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
+        <select id="estado-casos" class="form-control" [ngModel]="filtroEstado()" (ngModelChange)="cambiarEstado($event)">
           <option value="todos">Todos los estados</option>
           <option value="en_evaluacion">En Evaluación</option>
           <option value="en_proceso">En Proceso</option>
           <option value="audiencia">Audiencia</option>
           <option value="sentencia">Sentencia</option>
           <option value="cerrado">Cerrado</option>
-          <option value="archivado">Archivado</option>
+          <option value="archivado">Archivados</option>
         </select>
       </div>
 
@@ -73,13 +73,7 @@
     </div>
   } @else {
     <div class="casos-content">
-      <div class="casos-toolbar">
-        <span class="results-counter">
-          Mostrando <strong>{{ casosFiltrados().length }}</strong> de <strong>{{ casos().length }}</strong> expedientes
-        </span>
-      </div>
-
-      @if (casosFiltrados().length === 0) {
+      @if (casos().length === 0) {
         <div class="card empty-state-card">
           <div class="empty-icon-box">
             <i-lucide name="folder-open" [size]="48"></i-lucide>
@@ -108,7 +102,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (caso of casosFiltrados(); track caso.id) {
+                @for (caso of casos(); track caso.id) {
                   <tr class="caso-row" (click)="verDetalle(caso.id)">
                     <td>
                       <div class="cell-case">
@@ -146,11 +140,9 @@
                         <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarCaso(caso.id, $event)" title="Editar" aria-label="Editar">
                           <i-lucide name="edit-2" [size]="15"></i-lucide>
                         </button>
-                        @if (esAdmin) {
-                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarCaso(caso, $event)" title="Eliminar" aria-label="Eliminar">
-                            <i-lucide name="trash-2" [size]="15"></i-lucide>
-                          </button>
-                        }
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="archivar(caso)" [attr.title]="caso.estado === 'archivado' ? 'Restaurar' : 'Archivar'" [attr.aria-label]="caso.estado === 'archivado' ? 'Restaurar' : 'Archivar'">
+                          <i-lucide [name]="caso.estado === 'archivado' ? 'archive-restore' : 'archive'" [size]="15"></i-lucide>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -159,6 +151,7 @@
             </table>
           </div>
         </div>
+        <app-paginador [pagina]="pagina()" [porPagina]="porPagina" [total]="total()" (cambio)="pagina.set($event)" />
       }
     </div>
   }

@@ -46,12 +46,10 @@
               <i-lucide name="edit" [size]="16"></i-lucide>
               <span>Editar Datos</span>
             </button>
-            @if (esAdmin) {
-              <button class="btn btn-danger" (click)="eliminarCliente()">
-                <i-lucide name="trash-2" [size]="16"></i-lucide>
-                <span>Eliminar</span>
-              </button>
-            }
+            <button class="btn btn-secondary" (click)="archivar()">
+              <i-lucide [name]="c.archivadoEn ? 'archive-restore' : 'archive'" [size]="16"></i-lucide>
+              <span>{{ c.archivadoEn ? 'Restaurar' : 'Archivar' }}</span>
+            </button>
           </div>
         </div>
       </header>

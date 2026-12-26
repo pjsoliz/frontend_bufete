@@ -1,6 +1,7 @@
 import { Component, OnInit, input, output, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService, UserPayload } from '../../../../core/services/auth.service';
+import { ActividadAgenteService } from '../../../../core/services/actividad-agente.service';
 import { LucideAngularModule } from 'lucide-angular';
 
 interface EnlaceMenu { ruta: string; icono: string; texto: string; ayuda: string; }
@@ -39,6 +40,7 @@ export class SidebarComponent implements OnInit {
   readonly isCollapsed = input<boolean>(false);
   /** Móvil: panel deslizante abierto. */
   readonly mobileOpen = input<boolean>(false);
+  readonly actividad = inject(ActividadAgenteService);
   readonly navegado = output<void>();
   /** Pide plegar o desplegar el menú (escritorio). */
   readonly alternar = output<void>();

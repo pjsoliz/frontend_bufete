@@ -1,7 +1,8 @@
-import { Component, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
+import { ActividadAgenteService } from '../../core/services/actividad-agente.service';
 import { PreferenciasService } from '../../core/services/preferencias.service';
 
 const CONSULTA_MOVIL = '(max-width: 768px)';
@@ -18,6 +19,12 @@ export class MainLayoutComponent {
   readonly preferencias = inject(PreferenciasService);
   /** En móvil el menú es un panel deslizante: abierto/cerrado. */
   readonly menuMovilAbierto = signal(false);
+
+  constructor() {
+    // Esta pantalla solo se destruye al cerrar sesión.
+    const actividad = inject(ActividadAgenteService);
+    inject(DestroyRef).onDestroy(() => actividad.olvidar());
+  }
 
   /** En escritorio pliega/despliega el menú (y recuerda la preferencia); en móvil abre/cierra el panel. */
   toggleSidebar(): void {

@@ -1,4 +1,6 @@
-import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError, debounce, switchMap, timer } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ModalComponent } from '../../../shared/modal/modal.component';
@@ -7,7 +9,9 @@ import { CasoDetalleComponent } from '../caso-detalle/caso-detalle.component';
 import { CasoFormComponent } from '../caso-form/caso-form.component';
 import { FormsModule } from '@angular/forms';
 import { CasosService, Caso } from '../../../core/services/casos.service';
-import { AuthService } from '../../../core/services/auth.service';
+import { ArchivoService } from '../../../core/services/archivo.service';
+import { POR_PAGINA } from '../../../core/models/listado.model';
+import { PaginadorComponent } from '../../../shared/paginador/paginador.component';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
 import { diasHasta, fechaParaMostrar } from '../../../core/utils/fechas';
@@ -33,17 +37,18 @@ const ESTADO_CLASES: Record<string, string> = {
 @Component({
   standalone: true,
   selector: 'app-casos-list',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, ModalComponent, CasoDetalleComponent, CasoFormComponent],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, ModalComponent, CasoDetalleComponent, CasoFormComponent, PaginadorComponent],
   templateUrl: './casos-list.component.html',
   styleUrls: ['./casos-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CasosListComponent implements OnInit {
+export class CasosListComponent {
   private casosService = inject(CasosService);
   readonly ficha = signal<EstadoFicha | null>(null);
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'caso', 'el'));
   private swal = inject(SwalService);
-  readonly esAdmin = inject(AuthService).isAdmin();
+  private archivo = inject(ArchivoService);
+  private destroyRef = inject(DestroyRef);
 
   readonly casos = signal<Caso[]>([]);
   readonly loading = signal(true);
@@ -51,45 +56,34 @@ export class CasosListComponent implements OnInit {
   readonly filtroBusqueda = signal('');
   readonly orden = signal<'reciente' | 'vencimiento'>('reciente');
 
-  readonly casosFiltrados = computed(() => {
-    const estado = this.filtroEstado();
-    const q = this.filtroBusqueda().toLowerCase().trim();
+  readonly pagina = signal(1);
+  readonly total = signal(0);
+  readonly porPagina = POR_PAGINA;
+  private readonly version = signal(0);
 
-    return this.casos().filter(c => {
-      const okEstado = estado === 'todos' || c.estado === estado;
-      const okBusqueda = !q || [
-        c.codigoCaso,
-        c.titulo,
-        c.nurej ?? '',
-        c.cliente?.nombreCompleto ?? '',
-        c.abogado?.nombre ?? ''
-      ].some(v => v.toLowerCase().includes(q));
-      return okEstado && okBusqueda;
-    });
-  });
-
-  ngOnInit(): void {
-    this.cargarCasos();
-  }
-
-  cargarCasos(): void {
-    this.loading.set(true);
-    this.casosService.getCasos(this.orden() === 'vencimiento' ? { orden: 'vencimiento' } : undefined).subscribe({
-      next: (data) => {
-        this.casos.set(data);
-        this.loading.set(false);
-      },
-      error: () => {
+  constructor() {
+    // El servidor busca, filtra, ordena y pagina. Al teclear se espera un momento para no pedir por cada letra.
+    toObservable(computed(() => ({ pagina: this.pagina(), estado: this.filtroEstado(), busqueda: this.filtroBusqueda(), orden: this.orden(), v: this.version() }))).pipe(
+      debounce((f) => timer(f.busqueda ? 250 : 0)),
+      switchMap((f) => this.casosService.getPagina(f).pipe(catchError(() => {
         this.loading.set(false);
         this.swal.error('Error de carga', 'No se pudieron obtener los casos jurídicos.');
-      }
+        return EMPTY;
+      }))),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ filas, total }) => {
+      this.casos.set(filas);
+      this.total.set(total);
+      this.loading.set(false);
+      // Se archivó lo último de la página final: se vuelve a la anterior.
+      if (filas.length === 0 && this.pagina() > 1) this.pagina.update((p) => p - 1);
     });
   }
 
-  cambiarOrden(valor: 'reciente' | 'vencimiento'): void {
-    this.orden.set(valor);
-    this.cargarCasos();
-  }
+  cargarCasos(): void { this.version.update((v) => v + 1); }
+  buscar(valor: string): void { this.filtroBusqueda.set(valor); this.pagina.set(1); }
+  cambiarEstado(valor: string): void { this.filtroEstado.set(valor); this.pagina.set(1); }
+  cambiarOrden(valor: 'reciente' | 'vencimiento'): void { this.orden.set(valor); this.pagina.set(1); }
 
   /** Vencimiento del caso: rojo si ya pasó, ámbar si faltan 7 días o menos. Los casos cerrados o archivados no se marcan. */
   vence(caso: Caso): { texto: string; clase: string } | null {
@@ -113,22 +107,9 @@ export class CasosListComponent implements OnInit {
     this.ficha.set({ modo: 'editar', id });
   }
 
-  eliminarCaso(caso: Caso, event: Event): void {
-    event.stopPropagation();
-    this.swal.confirmDelete(
-      '¿Eliminar caso?',
-      `Se eliminará el expediente "${caso.codigoCaso} - ${caso.titulo}" de forma permanente.`
-    ).then(ok => {
-      if (ok) {
-        this.casosService.deleteCaso(caso.id).subscribe({
-          next: () => {
-            this.swal.toast('Caso eliminado exitosamente');
-            this.cargarCasos();
-          },
-          error: () => this.swal.error('Error', 'No se pudo eliminar el caso.')
-        });
-      }
-    });
+  async archivar(caso: Caso): Promise<void> {
+    const hecho = caso.estado === 'archivado' ? await this.archivo.restaurarCaso(caso) : await this.archivo.archivarCaso(caso);
+    if (hecho) this.cargarCasos();
   }
 
   getEstadoTexto(estado: string): string { return ESTADO_LABELS[estado] ?? estado; }

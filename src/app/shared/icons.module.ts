@@ -108,7 +108,9 @@ import {
   FilePlus,
   FileSearch,
   PenLine,
-  Paperclip
+  Paperclip,
+  Archive,
+  ArchiveRestore
 } from 'lucide-angular';
 
 export const ICONS = {
@@ -219,7 +221,9 @@ export const ICONS = {
   FilePlus,
   FileSearch,
   PenLine,
-  Paperclip
+  Paperclip,
+  Archive,
+  ArchiveRestore
 };
 
 /** Registra los iconos de Lucide para toda la aplicación (se llama desde app.config.ts). */

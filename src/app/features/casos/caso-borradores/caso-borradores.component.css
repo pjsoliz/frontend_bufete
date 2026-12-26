@@ -8,7 +8,7 @@
 .bd-item { border-bottom: 1px solid var(--color-borde); }
 .bd-item:last-child { border-bottom: 0; }
 .bd-enlace { width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.65rem 0; color: var(--color-texto-principal); text-decoration: none; }
-.bd-enlace:hover { color: var(--color-acento-dorado); }
+.bd-enlace:hover { color: var(--color-dorado-texto); }
 .bd-fecha { margin-left: auto; font-size: var(--font-size-xs); color: var(--color-texto-secundario); }
 
 .bd-progreso { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--color-borde); border-radius: var(--radius-md); background: var(--color-superficie); }

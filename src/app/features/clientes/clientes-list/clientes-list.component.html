@@ -58,15 +58,8 @@
     </div>
   } @else {
     <div class="clientes-content">
-      <!-- Toolbar -->
-      <div class="clientes-toolbar">
-        <span class="results-counter">
-          Mostrando <strong>{{ clientesFiltrados().length }}</strong> de <strong>{{ clientes().length }}</strong> clientes
-        </span>
-      </div>
-
       <!-- Estado Vacío -->
-      @if (clientesFiltrados().length === 0) {
+      @if (clientes().length === 0) {
         <div class="card empty-state-card">
           <div class="empty-icon-box">
             <i-lucide name="users" [size]="48"></i-lucide>
@@ -94,7 +87,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (cliente of clientesFiltrados(); track cliente.id) {
+                @for (cliente of clientes(); track cliente.id) {
                   <tr class="cliente-row" (click)="verDetalle(cliente.id)">
                     
                     <!-- Cliente con Avatar Apple -->
@@ -131,7 +124,9 @@
 
                     <!-- Estado -->
                     <td>
-                      @if (esActivo(cliente)) {
+                      @if (cliente.archivadoEn) {
+                        <span class="badge badge-neutral">Archivado</span>
+                      } @else if (esActivo(cliente)) {
                         <span class="badge badge-success">Activo</span>
                         @if (cliente.casosActivos) { <small class="text-muted"> {{ cliente.casosActivos }} {{ cliente.casosActivos === 1 ? 'caso' : 'casos' }}</small> }
                       } @else {
@@ -156,11 +151,9 @@
                         <button class="btn btn-secondary btn-icon-only btn-sm" (click)="editarCliente(cliente.id, $event)" title="Editar Información" aria-label="Editar Información">
                           <i-lucide name="edit-2" [size]="15"></i-lucide>
                         </button>
-                        @if (esAdmin) {
-                          <button class="btn btn-danger btn-icon-only btn-sm" (click)="eliminarCliente(cliente.id, $event)" title="Eliminar Cliente" aria-label="Eliminar Cliente">
-                            <i-lucide name="trash-2" [size]="15"></i-lucide>
-                          </button>
-                        }
+                        <button class="btn btn-secondary btn-icon-only btn-sm" (click)="archivar(cliente)" [attr.title]="cliente.archivadoEn ? 'Restaurar' : 'Archivar'" [attr.aria-label]="cliente.archivadoEn ? 'Restaurar' : 'Archivar'">
+                          <i-lucide [name]="cliente.archivadoEn ? 'archive-restore' : 'archive'" [size]="15"></i-lucide>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -169,6 +162,7 @@
             </table>
           </div>
         </div>
+        <app-paginador [pagina]="pagina()" [porPagina]="porPagina" [total]="total()" (cambio)="pagina.set($event)" />
       }
     </div>
   }

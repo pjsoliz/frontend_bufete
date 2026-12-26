@@ -11,4 +11,4 @@
 .rh-descripcion { font-weight: 600; }
 .rh-fragmento { margin: 0; padding: var(--spacing-xs) var(--spacing-sm); border-left: 3px solid var(--color-borde); color: var(--color-texto-secundario); font-style: italic; overflow-wrap: anywhere; }
 .rh-sugerencia { display: flex; gap: var(--spacing-xs); align-items: flex-start; }
-.rh-sugerencia i-lucide { flex: none; margin-top: 2px; color: var(--color-acento-dorado); }
+.rh-sugerencia i-lucide { flex: none; margin-top: 2px; color: var(--color-dorado-texto); }

@@ -100,7 +100,7 @@ function leyenda(paleta: PaletaGraficas, visible: boolean) {
 
 function ejes(paleta: PaletaGraficas, horizontal: boolean, apilado: boolean) {
   const base = { ticks: { color: paleta.textoSuave, font: { size: 11 } }, border: { display: false } };
-  const valor = { ...base, beginAtZero: true, grid: { color: paleta.rejilla }, stacked: apilado };
+  const valor = { ...base, ticks: { ...base.ticks, precision: 0 }, beginAtZero: true, grid: { color: paleta.rejilla }, stacked: apilado };
   const categoria = { ...base, grid: { display: false }, stacked: apilado };
   return horizontal ? { x: valor, y: categoria } : { x: categoria, y: valor };
 }

@@ -38,7 +38,7 @@
 .doc-item { border-bottom: 1px solid var(--color-borde); padding: 0.75rem 0; }
 .doc-item:last-child { border-bottom: 0; }
 .doc-fila { display: flex; align-items: center; gap: 0.75rem; }
-.doc-icono { color: var(--color-acento-dorado); display: inline-flex; flex-shrink: 0; }
+.doc-icono { color: var(--color-dorado-texto); display: inline-flex; flex-shrink: 0; }
 .doc-info { flex: 1; min-width: 0; }
 .doc-nombre {
   display: block; font-size: 0.875rem; color: var(--color-texto-principal);

@@ -38,7 +38,7 @@
   height: 64px;
   border-radius: 16px;
   background: var(--color-primario);
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -48,7 +48,7 @@
 .case-code {
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
   letter-spacing: 0.05em;
 }
 

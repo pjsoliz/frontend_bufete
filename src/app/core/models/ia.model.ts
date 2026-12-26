@@ -15,7 +15,7 @@ export interface TareaIa {
   updatedAt: string;
 }
 
-export type CodigoGuardia = 'documento_no_revisado' | 'documento_desactualizado' | 'riesgo_residual';
+export type CodigoGuardia = 'sin_consentimiento' | 'documento_no_revisado' | 'documento_desactualizado' | 'riesgo_residual';
 
 export interface RiesgoResidual {
   categoria: string;

@@ -1,6 +1,6 @@
 .ayuda-container { display: flex; flex-direction: column; gap: 1.5rem; max-width: 60rem; }
 .ayuda-header { display: flex; flex-direction: column; }
-.header-badge { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--color-acento-dorado); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem; }
+.header-badge { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--color-dorado-texto); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem; }
 .ayuda-header h1 { font-size: 1.85rem; font-weight: 700; color: var(--color-primario); letter-spacing: -0.03em; margin-bottom: 0.25rem; }
 .ayuda-header p { font-size: 0.875rem; color: var(--color-texto-secundario); }
 
@@ -20,7 +20,7 @@
 .faq-item { border-bottom: 1px solid var(--color-borde); padding: 0.85rem 0; }
 .faq-item:last-child { border-bottom: 0; padding-bottom: 0; }
 .faq-item summary { cursor: pointer; font-size: 0.9375rem; font-weight: 600; color: var(--color-texto-principal); list-style-position: inside; }
-.faq-item summary:hover { color: var(--color-acento-dorado); }
+.faq-item summary:hover { color: var(--color-dorado-texto); }
 .faq-answer { margin: 0.6rem 0 0; font-size: 0.875rem; line-height: 1.6; color: var(--color-texto-secundario); }
 
 .ayuda-vacio { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 2rem; text-align: center; color: var(--color-texto-muted); }

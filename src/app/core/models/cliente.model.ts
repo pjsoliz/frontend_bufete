@@ -12,7 +12,7 @@ export const ESTADOS_CIVILES: ReadonlyArray<{ valor: EstadoCivil; etiqueta: stri
   { valor: 'union_libre', etiqueta: 'Unión libre' }
 ];
 
-export type FiltroEstadoCliente = 'todos' | 'activos' | 'inactivos';
+export type FiltroEstadoCliente = 'todos' | 'activos' | 'inactivos' | 'archivados';
 
 export function etiquetaEstadoCivil(valor: string | null | undefined): string {
   return ESTADOS_CIVILES.find((e) => e.valor === valor)?.etiqueta ?? '';

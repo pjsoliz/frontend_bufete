@@ -50,12 +50,10 @@
               <i-lucide name="edit-2" [size]="16"></i-lucide>
               <span>Editar</span>
             </button>
-            @if (esAdmin) {
-              <button class="btn btn-danger" (click)="eliminarCaso()">
-                <i-lucide name="trash-2" [size]="16"></i-lucide>
-                <span>Eliminar</span>
-              </button>
-            }
+            <button class="btn btn-secondary" (click)="archivar()">
+              <i-lucide [name]="c.estado === 'archivado' ? 'archive-restore' : 'archive'" [size]="16"></i-lucide>
+              <span>{{ c.estado === 'archivado' ? 'Restaurar' : 'Archivar' }}</span>
+            </button>
           </div>
         </div>
       </header>
@@ -94,6 +92,10 @@
                 <div class="meta-row">
                   <span class="label">Próximo Vencimiento</span>
                   <span class="value">{{ formatearFecha(c.fechaProximoVencimiento) }}</span>
+                </div>
+                <div class="meta-row">
+                  <span class="label">El cliente autoriza usar IA</span>
+                  <app-caso-consentimiento class="value" [casoId]="c.id" [fecha]="c.iaConsentimientoEn ?? null" (cambio)="refrescarCaso()" />
                 </div>
               </div>
             </div>

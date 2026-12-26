@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { Listado, POR_PAGINA, comoListado } from '../models/listado.model';
 import { FiltroEstadoCliente } from '../models/cliente.model';
 
 export interface Cliente {
@@ -20,6 +21,8 @@ export interface Cliente {
   fechaNacimiento?: string | null;
   estadoCivil?: string | null;
   ocupacion?: string | null;
+  /** Cuándo se archivó; null = vigente. */
+  archivadoEn?: string | null;
   /** Solo llega en `GET /clientes/:id`. */
   notas?: string | null;
   /** Solo en la lista: casos que no están cerrados ni archivados. */
@@ -78,6 +81,17 @@ export class ClientesService {
     };
   }
 
+  /** Una página del listado, con el mismo orden que `getClientes`. */
+  getPagina(f: { pagina: number; estado: FiltroEstadoCliente; busqueda: string }): Observable<Listado<Cliente>> {
+    const params = { pagina: f.pagina, porPagina: POR_PAGINA, estado: f.estado, ...(f.busqueda.trim() ? { busqueda: f.busqueda.trim() } : {}) };
+    return this.http.get<ClienteRaw[]>(this.apiUrl, { params, observe: 'response' }).pipe(
+      map((r) => {
+        const { filas, total } = comoListado(r);
+        return { filas: filas.map((c) => this.transformarCliente(c)), total };
+      })
+    );
+  }
+
   /** El servidor ordena: activos primero y, dentro de cada grupo, la actividad más reciente primero. */
   getClientes(estado: FiltroEstadoCliente = 'todos'): Observable<Cliente[]> {
     return this.http.get<ClienteRaw[]>(this.apiUrl, { params: { estado } }).pipe(
@@ -103,7 +117,11 @@ export class ClientesService {
     );
   }
 
-  deleteCliente(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  archivar(id: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/${id}/archivar`, {});
+  }
+
+  restaurar(id: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/${id}/restaurar`, {});
   }
 }

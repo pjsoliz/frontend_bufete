@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { EMPTY, catchError, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideAngularModule } from 'lucide-angular';
 import { AgenteService } from '../../../core/services/agente.service';
+import { ActividadAgenteService } from '../../../core/services/actividad-agente.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { ConversacionResumen } from '../../../core/models/agente.model';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
@@ -38,8 +38,12 @@ import { fechaParaMostrar } from '../../../core/utils/fechas';
               <span class="ag-muted">
                 @if (c.casoCodigo) { {{ c.casoCodigo }} · } @else { Consulta general · }
                 {{ fecha(c.ultimoMensajeEn) }}
-                @if (c.procesando) { · respondiendo… }
               </span>
+              @if (c.procesando) {
+                <span class="cl-estado"><span class="spinner cl-giro" aria-hidden="true"></span>Trabajando…</span>
+              } @else if (actividad.listas().has(c.id)) {
+                <span class="cl-estado cl-lista-ok"><i-lucide name="check-circle" [size]="13"></i-lucide>Terminó, sin leer</span>
+              }
             </button>
             <button type="button" class="btn btn-secondary btn-icon-only cl-borrar" (click)="borrar(c)" [attr.aria-label]="'Borrar ' + c.titulo" title="Borrar">
               <i-lucide name="trash-2" [size]="15"></i-lucide>
@@ -62,30 +66,26 @@ export class ConversacionesListaComponent {
   readonly nueva = output<void>();
   readonly borrada = output<string>();
 
-  readonly conversaciones = signal<ConversacionResumen[]>([]);
-  readonly cargando = signal(true);
-  readonly error = signal(false);
-  private readonly version = signal(0);
+  readonly actividad = inject(ActividadAgenteService);
+  readonly conversaciones = this.actividad.conversaciones;
+  readonly cargando = computed(() => !this.actividad.cargado());
+  readonly error = this.actividad.error;
 
   constructor() {
-    toObservable(computed(() => ({ v: this.version(), r: this.recarga() }))).pipe(
-      switchMap(() => this.agente.listarConversaciones().pipe(catchError(() => {
-        this.error.set(true);
-        this.cargando.set(false);
-        return EMPTY;
-      }))),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe((lista) => {
-      this.conversaciones.set(lista);
-      this.error.set(false);
-      this.cargando.set(false);
+    effect(() => {
+      this.recarga();
+      untracked(() => this.actividad.refrescar());
     });
+    effect(() => {
+      const id = this.seleccionada();
+      untracked(() => this.actividad.ver(id));
+    });
+    // Al salir de la pantalla no hay ninguna abierta: lo que termine se avisa.
+    this.destroyRef.onDestroy(() => this.actividad.ver(null));
   }
 
   recargar(): void {
-    this.cargando.set(true);
-    this.error.set(false);
-    this.version.update((v) => v + 1);
+    this.actividad.refrescar();
   }
 
   fecha(valor: string | null): string {

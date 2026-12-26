@@ -6,6 +6,7 @@ import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 
 import { routes } from './app.routes';
+import { consentimientoInterceptor } from './core/interceptors/consentimiento.interceptor';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 
 registerLocaleData(localeEs);
@@ -15,7 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideAppIcons(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding(), withViewTransitions()),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, consentimientoInterceptor])),
     { provide: LOCALE_ID, useValue: 'es' }
   ]
 };

@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CodigoGuardia, ErrorGuardia, ResultadoResumen } from '../models/ia.model';
 
-const CODIGOS_GUARDIA: readonly string[] = ['documento_no_revisado', 'documento_desactualizado', 'riesgo_residual'];
+const CODIGOS_GUARDIA: readonly string[] = ['sin_consentimiento', 'documento_no_revisado', 'documento_desactualizado', 'riesgo_residual'];
+
+const MSG_SIN_CONSENTIMIENTO = 'Falta registrar que el cliente autoriza usar IA en este caso.';
 
 export interface BloqueoGuardia {
   codigo: CodigoGuardia;
@@ -17,6 +19,7 @@ export function bloqueoDeGuardia(err: HttpErrorResponse): BloqueoGuardia | null 
   if (!codigo || !CODIGOS_GUARDIA.includes(codigo)) return null;
   let mensaje: string;
   switch (codigo) {
+    case 'sin_consentimiento': mensaje = MSG_SIN_CONSENTIMIENTO; break;
     case 'documento_no_revisado':
       mensaje = cuerpo?.motivo === 'revision_automatica_no_permitida'
         ? 'Con el proveedor de IA real, confirma la revisión del documento.'
@@ -40,6 +43,7 @@ export function mensajeErrorIa(err: HttpErrorResponse): string {
 
 export function mensajeErrorTarea(codigo: string | null): string {
   switch (codigo) {
+    case 'sin_consentimiento': return MSG_SIN_CONSENTIMIENTO;
     case 'tope_diario': return 'Se alcanzó el límite diario de uso de IA. Inténtalo mañana.';
     case 'tarea_perdida': return 'La tarea se interrumpió (el servidor se reinició). Vuelve a generar el borrador.';
     case 'tiempo_agotado': return 'La IA tardó demasiado en responder. Inténtalo de nuevo.';

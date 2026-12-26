@@ -104,7 +104,7 @@ export class DashboardAdminComponent implements OnInit {
     forkJoin({
       citas: this.citasService.getCitas(),
       usuarios: this.usuariosService.getUsuarios(),
-      clientes: this.clientesService.getClientes(),
+      clientes: this.clientesService.getPagina({ pagina: 1, estado: 'todos', busqueda: '' }),
       abogados: this.abogadosService.getAbogados()
     }).subscribe({
       next: (data) => { this.procesarDatos(data); this.loading.set(false); },
@@ -149,8 +149,8 @@ export class DashboardAdminComponent implements OnInit {
       }));
   }
 
-  private procesarDatos(data: { citas: CitaRaw[]; usuarios: UsuarioRaw[]; clientes: unknown[]; abogados: AbogadoRaw[] }): void {
-    const valores = [data.citas.length, this.calcularCitasHoy(data.citas).length, data.clientes.length, data.usuarios.filter(u => u.activo).length];
+  private procesarDatos(data: { citas: CitaRaw[]; usuarios: UsuarioRaw[]; clientes: { total: number }; abogados: AbogadoRaw[] }): void {
+    const valores = [data.citas.length, this.calcularCitasHoy(data.citas).length, data.clientes.total, data.usuarios.filter(u => u.activo).length];
     this.estadisticas.update(lista => lista.map((e, i) => ({ ...e, valor: valores[i] })));
 
     this.citasProximas.set(this.buildProximas(data.citas));

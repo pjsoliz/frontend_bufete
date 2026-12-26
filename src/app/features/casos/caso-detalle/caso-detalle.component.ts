@@ -4,7 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CasosService, Caso } from '../../../core/services/casos.service';
 import { ControlProcesalComponent } from '../control-procesal/control-procesal.component';
-import { AuthService } from '../../../core/services/auth.service';
+import { ArchivoService } from '../../../core/services/archivo.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { fechaParaMostrar } from '../../../core/utils/fechas';
 import { LucideAngularModule } from 'lucide-angular';
@@ -30,10 +30,12 @@ const ESTADO_CLASES: Record<string, string> = {
   archivado: 'badge-neutral'
 };
 
+import { CasoConsentimientoComponent } from './caso-consentimiento.component';
+
 @Component({
   standalone: true,
   selector: 'app-caso-detalle',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, CasoDocumentosComponent, CasoBorradoresComponent, CasoPanelComponent, ControlProcesalComponent],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, CasoDocumentosComponent, CasoBorradoresComponent, CasoPanelComponent, ControlProcesalComponent, CasoConsentimientoComponent],
   templateUrl: './caso-detalle.component.html',
   styleUrls: ['./caso-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -42,7 +44,7 @@ export class CasoDetalleComponent implements OnInit {
   private router = inject(Router);
   private casosService = inject(CasosService);
   private swal = inject(SwalService);
-  readonly esAdmin = inject(AuthService).isAdmin();
+  private archivo = inject(ArchivoService);
 
   /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
   readonly id = input<string | undefined>(undefined);
@@ -94,22 +96,13 @@ export class CasoDetalleComponent implements OnInit {
     else this.router.navigate(['/casos/editar', c.id]);
   }
 
-  eliminarCaso(): void {
+  async archivar(): Promise<void> {
     const c = this.caso();
     if (!c) return;
-    this.swal.confirmDelete('¿Eliminar caso?', `Se eliminará "${c.codigoCaso} - ${c.titulo}" permanentemente.`)
-      .then(ok => {
-        if (ok) {
-          this.casosService.deleteCaso(c.id).subscribe({
-            next: () => {
-              this.swal.toast('Caso eliminado');
-              if (this.enModal()) this.guardado.emit();
-              else this.router.navigate(['/casos']);
-            },
-            error: () => this.swal.error('Error', 'No se pudo eliminar el caso.')
-          });
-        }
-      });
+    const hecho = c.estado === 'archivado' ? await this.archivo.restaurarCaso(c) : await this.archivo.archivarCaso(c);
+    if (!hecho) return;
+    if (this.enModal()) this.guardado.emit();
+    else this.cargarCaso(c.id);
   }
 
   getEstadoTexto(estado: string): string { return ESTADO_LABELS[estado] ?? estado; }

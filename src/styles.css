@@ -37,11 +37,12 @@
   --color-acento-dorado-light: rgba(184, 134, 11, 0.12);
   --color-acento-dorado-border: rgba(184, 134, 11, 0.28);
   --color-dorado-brillante: #D4AF37;
+  --color-dorado-texto: #85610A;         /* El mismo bronce, más oscuro: letras e iconos con contraste AA */
 
   /* ===== COLORES DE TEXTO (Legibilidad Óptima en Documentos Extensos) ===== */
   --color-texto-principal: #1E293B;     /* Gris Antracita de alto contraste */
-  --color-texto-secundario: #64748B;    /* Gris Neutro para metadatos y fechas */
-  --color-texto-muted: #94A3B8;         /* Placeholders y textos de apoyo */
+  --color-texto-secundario: #56657A;    /* Gris Neutro para metadatos y fechas */
+  --color-texto-muted: #5F6F85;         /* Placeholders y textos de apoyo */
   --color-texto-invertido: #FFFFFF;
 
   /* ===== BORDES Y SEPARADORES ===== */
@@ -187,13 +188,14 @@
   --color-secundario-hover: #CBD5E1;
 
   --color-acento-dorado: #D4AF37;        /* Oro Fino */
+  --color-dorado-texto: #D4AF37;
   --color-acento-dorado-hover: #E5C358;
   --color-acento-dorado-light: rgba(212, 175, 55, 0.16);
   --color-acento-dorado-border: rgba(212, 175, 55, 0.35);
 
   --color-texto-principal: #F1F5F9;     /* Blanco Humo */
-  --color-texto-secundario: #94A3B8;
-  --color-texto-muted: #8A9BB3;
+  --color-texto-secundario: #A3B1C6;
+  --color-texto-muted: #94A5BD;
   --color-texto-invertido: #0F172A;     /* texto sobre fondos dorados */
 
   --color-borde: #334155;
@@ -285,7 +287,7 @@ a {
 }
 
 a:hover {
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
 }
 
 /* ==========================================================================
@@ -498,6 +500,7 @@ a:hover {
 }
 
 .card-subtitle {
+  display: block;
   font-size: var(--font-size-xs);
   color: var(--color-texto-secundario);
   margin-top: 0.15rem;
@@ -560,7 +563,7 @@ a:hover {
 /* Prestigio Dorado */
 .badge-secondary, .badge-dorado {
   background-color: var(--color-acento-dorado-light);
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
   border: 1px solid var(--color-acento-dorado-border);
 }
 
@@ -904,6 +907,16 @@ a:hover {
    ACCESIBILIDAD Y REDUCED MOTION (Principio Apple #14)
    ========================================================================== */
 
+/* Foco del teclado: visible en todo lo que se puede pulsar (con el ratón no aparece) */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+.btn:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--color-acento-dorado);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -971,13 +984,13 @@ dialog > .swal2-container { position: fixed; inset: 0; z-index: 2147483647; }
 .text-right { text-align: right; }
 .text-center { text-align: center; }
 .mt-base { margin-top: var(--spacing-base); }
-.icono-dorado { color: var(--color-acento-dorado); }
+.icono-dorado { color: var(--color-dorado-texto); }
 .icono-info { color: var(--color-info); flex-shrink: 0; }
 .fondo-suave { background: var(--color-fondo-base); }
 .stat-primario { background: var(--color-primario-light); color: var(--color-primario); }
 .stat-exito { background: var(--color-exito-bg); color: var(--color-exito); }
 .stat-info { background: var(--color-info-bg); color: var(--color-info); }
-.stat-dorado { background: var(--color-acento-dorado-light); color: var(--color-acento-dorado); }
+.stat-dorado { background: var(--color-acento-dorado-light); color: var(--color-dorado-texto); }
 
 /* ==========================================================================
    ICONOS ALINEADOS CON SU TEXTO
@@ -1024,7 +1037,7 @@ dialog > .swal2-container { position: fixed; inset: 0; z-index: 2147483647; }
 }
 .form-label > i-lucide,
 .label-icono > i-lucide {
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
 }
 .form-label > i-lucide > svg,
 .label-icono > i-lucide > svg {
@@ -1049,7 +1062,7 @@ dialog > .swal2-container { position: fixed; inset: 0; z-index: 2147483647; }
   height: 2.125rem;
   border-radius: var(--radius-sm);
   background: var(--color-acento-dorado-light);
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
 }
 .card-title-group > i-lucide > svg,
 .card-title-icon > i-lucide > svg {
@@ -1064,7 +1077,7 @@ dialog > .swal2-container { position: fixed; inset: 0; z-index: 2147483647; }
   gap: var(--spacing-sm);
 }
 .titulo-icono > i-lucide {
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
 }
 .titulo-icono > i-lucide > svg {
   width: 1.25rem;
@@ -1124,7 +1137,7 @@ dialog.modal-centrado .modal-cuerpo .form-actions-bar .btn { padding: 0.55rem 1.
   gap: 0.4rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 0.35rem;
@@ -1154,7 +1167,7 @@ dialog.modal-centrado .modal-cuerpo .form-actions-bar .btn { padding: 0.55rem 1.
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
   border-radius: var(--radius-md);
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
 }
 .filtro-pildora select {
   border: none;
@@ -1182,7 +1195,7 @@ dialog.modal-centrado .modal-cuerpo .form-actions-bar .btn { padding: 0.55rem 1.
 .seccion-etiqueta {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-acento-dorado);
+  color: var(--color-dorado-texto);
   background: var(--color-acento-dorado-light);
   padding: 0.25rem 0.65rem;
   border-radius: var(--radius-pill);

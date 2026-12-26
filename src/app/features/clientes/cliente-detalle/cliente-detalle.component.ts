@@ -2,7 +2,7 @@ import { Component, OnInit, inject, input, output, signal, computed, ChangeDetec
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
-import { AuthService } from '../../../core/services/auth.service';
+import { ArchivoService } from '../../../core/services/archivo.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
 import { etiquetaEstadoCivil } from '../../../core/models/cliente.model';
@@ -20,7 +20,7 @@ export class ClienteDetalleComponent implements OnInit {
   private router = inject(Router);
   private clientesService = inject(ClientesService);
   private swal = inject(SwalService);
-  readonly esAdmin = inject(AuthService).isAdmin();
+  private archivo = inject(ArchivoService);
 
   /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
   readonly id = input<string | undefined>(undefined);
@@ -86,30 +86,13 @@ export class ClienteDetalleComponent implements OnInit {
     else this.router.navigate(['/clientes/editar', c.id]);
   }
 
-  eliminarCliente(): void {
+  async archivar(): Promise<void> {
     const c = this.cliente();
     if (!c) return;
-    this.swal.confirmDelete(
-      '¿Eliminar cliente?',
-      `Se eliminará a "${c.nombreCompleto}" permanentemente.`
-    ).then(confirmado => {
-      if (confirmado) {
-        this.clientesService.deleteCliente(c.id).subscribe({
-          next: () => {
-            this.swal.toast('Cliente eliminado exitosamente');
-            if (this.enModal()) this.guardado.emit();
-            else this.router.navigate(['/clientes']);
-          },
-          error: (error: { status: number; error?: { message?: string } }) => {
-            if (error.status === 400 && error.error?.message) {
-              this.swal.error('No se puede eliminar', error.error.message);
-            } else {
-              this.swal.error('Error', 'No se pudo eliminar. Puede que tenga citas asociadas.');
-            }
-          }
-        });
-      }
-    });
+    const hecho = c.archivadoEn ? await this.archivo.restaurarCliente(c) : await this.archivo.archivarCliente(c);
+    if (!hecho) return;
+    if (this.enModal()) this.guardado.emit();
+    else this.cargarCliente(c.id);
   }
 
   formatearFecha(fecha?: Date): string {

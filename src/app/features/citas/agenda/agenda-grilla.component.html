@@ -1,5 +1,5 @@
 <div class="grilla-scroll">
-  <div class="grilla" [class]="'grilla ' + claseColumnas()" role="grid" aria-label="Agenda por horas">
+  <div class="grilla" [class]="'grilla ' + claseColumnas()" role="group" aria-label="Agenda por horas">
     @for (cab of cabeceras(); track cab.fecha) {
       <div class="cabecera" [class.cabecera-hoy]="cab.hoy" [class.cabecera-finde]="cab.finde" [style.grid-column]="cab.col">
         <span class="cab-nombre">{{ cab.nombre }}</span>
@@ -12,8 +12,11 @@
     }
 
     @for (c of celdas(); track c.clave) {
-      <button type="button" class="celda" [class]="'celda celda-' + c.estado" [style.grid-column]="c.col" [style.grid-row]="c.fila"
-        [disabled]="c.estado !== 'libre'" [attr.aria-label]="c.estado === 'libre' ? c.etiqueta : null" (click)="pulsarCelda(c)"></button>
+      @if (c.estado === 'libre') {
+        <button type="button" class="celda celda-libre" [style.grid-column]="c.col" [style.grid-row]="c.fila" [attr.aria-label]="c.etiqueta" (click)="pulsarCelda(c)"></button>
+      } @else {
+        <div [class]="'celda celda-' + c.estado" [style.grid-column]="c.col" [style.grid-row]="c.fila"></div>
+      }
     }
 
     @for (b of bandas(); track b.clave) {

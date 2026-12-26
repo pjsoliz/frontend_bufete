@@ -1,0 +1,3 @@
+.pg { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--spacing-sm); padding-top: var(--spacing-md); }
+.pg-conteo { margin-right: auto; }
+.pg-conteo, .pg-pagina { font-size: 0.8125rem; color: var(--color-texto-secundario); font-variant-numeric: tabular-nums; }

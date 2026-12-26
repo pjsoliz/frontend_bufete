@@ -72,6 +72,7 @@ export const TIPOS_ACTUACION: { valor: string; etiqueta: string }[] = [
 export function etiquetaTipo(tipo: string): string {
   if (tipo === 'cambio_etapa') return 'Cambio de etapa';
   if (tipo === 'cambio_estado') return 'Cambio de estado';
+  if (tipo === 'consentimiento_ia') return 'Autorización de IA';
   return TIPOS_ACTUACION.find(t => t.valor === tipo)?.etiqueta ?? tipo;
 }
 

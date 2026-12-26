@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DocumentoResumen } from '../models/documento.model';
+import { Listado, POR_PAGINA, comoListado } from '../models/listado.model';
 import { EtapaProcesal } from '../models/etapas';
 import { AmbitoActuacion, AvanzarEtapaDto, ControlProcesal } from '../models/control-procesal.model';
 
@@ -32,6 +33,8 @@ export interface Caso {
   juzgado?: string | null;
   fechaInicio: string;
   fechaProximoVencimiento?: string | null;
+  /** Desde cuándo el cliente autoriza usar IA en el caso; null = sin autorización. */
+  iaConsentimientoEn?: string | null;
   createdAt: string;
   updatedAt: string;
   cliente?: { id: string; nombreCompleto: string; telefono?: string; email?: string };
@@ -71,6 +74,15 @@ export class CasosService {
     return this.http.get<Caso[]>(this.apiUrl, { params });
   }
 
+  /** Una página del listado. `todos` no incluye los archivados: esos se ven con el estado `archivado`. */
+  getPagina(f: { pagina: number; estado: string; busqueda: string; orden: 'reciente' | 'vencimiento' }): Observable<Listado<Caso>> {
+    let params = new HttpParams().set('pagina', f.pagina).set('porPagina', POR_PAGINA);
+    params = f.estado === 'todos' ? params.set('sinArchivados', 'true') : params.set('estado', f.estado);
+    if (f.busqueda.trim()) params = params.set('busqueda', f.busqueda.trim());
+    if (f.orden === 'vencimiento') params = params.set('orden', f.orden);
+    return this.http.get<Caso[]>(this.apiUrl, { params, observe: 'response' }).pipe(map((r) => comoListado(r)));
+  }
+
   getCasoById(id: string): Observable<Caso> {
     return this.http.get<Caso>(`${this.apiUrl}/${id}`);
   }
@@ -99,7 +111,7 @@ export class CasosService {
     return this.http.post<ControlProcesal>(`${this.apiUrl}/${id}/etapa/avanzar`, dto);
   }
 
-  deleteCaso(id: string): Observable<{ message: string }> {
-    return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`);
+  registrarConsentimientoIa(id: string, otorgado: boolean): Observable<{ otorgado: boolean; fecha: string | null }> {
+    return this.http.put<{ otorgado: boolean; fecha: string | null }>(`${this.apiUrl}/${id}/consentimiento-ia`, { otorgado });
   }
 }

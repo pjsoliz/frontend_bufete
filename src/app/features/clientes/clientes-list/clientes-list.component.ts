@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component, DestroyRef, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError, debounce, switchMap, timer } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { ModalComponent } from '../../../shared/modal/modal.component';
@@ -8,7 +9,9 @@ import { ClienteDetalleComponent } from '../cliente-detalle/cliente-detalle.comp
 import { ClienteFormComponent } from '../cliente-form/cliente-form.component';
 import { FormsModule } from '@angular/forms';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
-import { AuthService } from '../../../core/services/auth.service';
+import { ArchivoService } from '../../../core/services/archivo.service';
+import { POR_PAGINA } from '../../../core/models/listado.model';
+import { PaginadorComponent } from '../../../shared/paginador/paginador.component';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
 import { FiltroEstadoCliente } from '../../../core/models/cliente.model';
@@ -17,20 +20,20 @@ import { fechaRelativa } from '../../../core/utils/fechas';
 @Component({
   standalone: true,
   selector: 'app-clientes-list',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, ModalComponent, ClienteDetalleComponent, ClienteFormComponent],
+  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule, ModalComponent, ClienteDetalleComponent, ClienteFormComponent, PaginadorComponent],
   templateUrl: './clientes-list.component.html',
   styleUrls: ['./clientes-list.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ClientesListComponent implements OnInit {
+export class ClientesListComponent {
   private clientesService = inject(ClientesService);
   private router = inject(Router);
   readonly ficha = signal<EstadoFicha | null>(null);
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cliente', 'el'));
   readonly tamanoModal = computed(() => tamanoFicha(this.ficha()));
   private swal = inject(SwalService);
-  private carga: Subscription | null = null;
-  readonly esAdmin = inject(AuthService).isAdmin();
+  private archivo = inject(ArchivoService);
+  private destroyRef = inject(DestroyRef);
 
   readonly clientes = signal<Cliente[]>([]);
   readonly loading = signal(true);
@@ -39,50 +42,36 @@ export class ClientesListComponent implements OnInit {
   readonly estados: ReadonlyArray<{ valor: FiltroEstadoCliente; etiqueta: string }> = [
     { valor: 'todos', etiqueta: 'Todos' },
     { valor: 'activos', etiqueta: 'Activos' },
-    { valor: 'inactivos', etiqueta: 'Inactivos' }
+    { valor: 'inactivos', etiqueta: 'Inactivos' },
+    { valor: 'archivados', etiqueta: 'Archivados' }
   ];
 
-  readonly clientesFiltrados = computed(() => {
-    const busqueda = this.filtroBusqueda().toLowerCase().trim();
-    return this.clientes().filter(c => {
-      const cumpleBusqueda = !busqueda ||
-        c.nombreCompleto.toLowerCase().includes(busqueda) ||
-        (c.telefono?.includes(busqueda) ?? false) ||
-        (c.email?.toLowerCase().includes(busqueda) ?? false) ||
-        (c.ci?.toLowerCase().includes(busqueda) ?? false);
-      return cumpleBusqueda;
-    });  // El orden lo da el servidor: activos primero y, dentro de cada grupo, la actividad más reciente.
-  });
+  readonly pagina = signal(1);
+  readonly total = signal(0);
+  readonly porPagina = POR_PAGINA;
+  private readonly version = signal(0);
 
-  ngOnInit(): void {
-    this.cargarClientes();
-  }
-
-  cargarClientes(): void {
-    this.loading.set(true);
-    this.carga?.unsubscribe();
-    this.carga = this.clientesService.getClientes(this.filtroEstado()).subscribe({
-      next: (data) => {
-        this.clientes.set(data);
-        this.loading.set(false);
-      },
-      error: () => {
+  constructor() {
+    // El servidor busca, filtra, ordena (activos primero) y pagina. Al teclear se espera un momento.
+    toObservable(computed(() => ({ pagina: this.pagina(), estado: this.filtroEstado(), busqueda: this.filtroBusqueda(), v: this.version() }))).pipe(
+      debounce((f) => timer(f.busqueda ? 250 : 0)),
+      switchMap((f) => this.clientesService.getPagina(f).pipe(catchError(() => {
         this.loading.set(false);
         this.swal.error('Error de carga', 'Verifica la conexión con el servidor.');
-      }
+        return EMPTY;
+      }))),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ filas, total }) => {
+      this.clientes.set(filas);
+      this.total.set(total);
+      this.loading.set(false);
+      if (filas.length === 0 && this.pagina() > 1) this.pagina.update((p) => p - 1);
     });
   }
 
-  onFiltroBusquedaChange(value: string): void {
-    this.filtroBusqueda.set(value);
-  }
-
-  /** El filtro Activos/Inactivos lo resuelve el servidor, así que se vuelve a pedir la lista. */
-  onFiltroEstadoChange(valor: FiltroEstadoCliente): void {
-    if (valor === this.filtroEstado()) return;
-    this.filtroEstado.set(valor);
-    this.cargarClientes();
-  }
+  cargarClientes(): void { this.version.update((v) => v + 1); }
+  onFiltroBusquedaChange(valor: string): void { this.filtroBusqueda.set(valor); this.pagina.set(1); }
+  onFiltroEstadoChange(valor: FiltroEstadoCliente): void { this.filtroEstado.set(valor); this.pagina.set(1); }
 
   esActivo(c: Cliente): boolean {
     return c.activo ?? (this.filtroEstado() === 'activos' || (c.casosActivos ?? 0) > 0);
@@ -115,25 +104,9 @@ export class ClientesListComponent implements OnInit {
     this.ficha.set({ modo: 'editar', id });
   }
 
-  eliminarCliente(id: string, event: Event): void {
-    event.stopPropagation();
-    const cliente = this.clientes().find(c => c.id === id);
-    this.swal.confirmDelete(
-      '¿Eliminar cliente?',
-      `Se eliminará a "${cliente?.nombreCompleto}" permanentemente.`
-    ).then(confirmado => {
-      if (confirmado) {
-        this.clientesService.deleteCliente(id).subscribe({
-          next: () => {
-            this.swal.toast('Cliente eliminado exitosamente');
-            this.cargarClientes();
-          },
-          error: () => {
-            this.swal.error('Error', 'No se pudo eliminar. Puede que tenga citas asociadas.');
-          }
-        });
-      }
-    });
+  async archivar(cliente: Cliente): Promise<void> {
+    const hecho = cliente.archivadoEn ? await this.archivo.restaurarCliente(cliente) : await this.archivo.archivarCliente(cliente);
+    if (hecho) this.cargarClientes();
   }
 
   formatearFecha(fecha?: Date): string {

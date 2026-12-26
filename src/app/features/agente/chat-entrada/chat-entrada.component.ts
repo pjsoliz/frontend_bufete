@@ -144,6 +144,12 @@ export class ChatEntradaComponent {
       const id = this.conversacionId();
       untracked(() => {
         if (!id && this.tuvoConversacion) this.creadaAqui = null;
+        // Al pasar a otra conversación no se arrastra la confirmación ni el error de la anterior.
+        if (id !== this.creadaAqui) {
+          this.confirmacion.set(null);
+          this.error.set(null);
+          this.porRevisar.set(null);
+        }
         this.tuvoConversacion = !!id;
       });
     });

@@ -5,7 +5,7 @@
         <i-lucide name="trending-up" [size]="14"></i-lucide>
         <span>{{ esAdmin ? 'Desempeño por abogado' : 'Mi práctica jurídica' }}</span>
       </div>
-      <h1>Mi desempeño</h1>
+      <h1>{{ esAdmin ? 'Desempeño' : 'Mi desempeño' }}</h1>
       <p>
         @if (datos(); as d) { {{ d.abogado.nombreCompleto }} · }
         Casos, citas y uso del asistente en los últimos {{ meses() }} meses.

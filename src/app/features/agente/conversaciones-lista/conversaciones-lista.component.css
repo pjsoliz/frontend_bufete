@@ -8,3 +8,7 @@
 .cl-abrir:focus-visible { outline: 2px solid var(--color-acento-dorado); }
 .cl-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cl-borrar { flex: none; }
+
+.cl-estado { display: inline-flex; align-items: center; gap: var(--spacing-xs); font-size: 0.75rem; font-weight: 600; color: var(--color-texto-secundario); }
+.cl-giro { width: 12px; height: 12px; border-width: 2px; }
+.cl-lista-ok { color: var(--color-exito); }
