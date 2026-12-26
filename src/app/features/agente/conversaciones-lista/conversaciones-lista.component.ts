@@ -41,7 +41,7 @@ import { fechaParaMostrar } from '../../../core/utils/fechas';
                 @if (c.procesando) { · respondiendo… }
               </span>
             </button>
-            <button type="button" class="btn btn-danger btn-icon-only cl-borrar" (click)="borrar(c)" [attr.aria-label]="'Borrar ' + c.titulo" title="Borrar">
+            <button type="button" class="btn btn-secondary btn-icon-only cl-borrar" (click)="borrar(c)" [attr.aria-label]="'Borrar ' + c.titulo" title="Borrar">
               <i-lucide name="trash-2" [size]="15"></i-lucide>
             </button>
           </li>

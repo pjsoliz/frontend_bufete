@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
+import { citaLegible } from '../../../core/utils/citas-legales';
 import { AnalisisService } from '../../../core/services/analisis.service';
 import { AnalisisVista, TIPO_DOCUMENTO, URGENCIA } from '../../../core/models/analisis.model';
 import { mensajeErrorTarea } from '../../../core/utils/ia-errores';
@@ -42,7 +43,7 @@ const MAX_NORMAS = 4;
           <h5 class="ta-subtitulo">Normas citadas</h5>
           <ul class="ta-plazos">
             @for (n of normas(); track $index) {
-              <li><strong>{{ n.norma }}, art. {{ n.articulo }}</strong>@if (n.explicacion) { <span class="ta-explicacion">{{ n.explicacion }}</span> }</li>
+              <li><strong>{{ cita(n.norma, n.articulo) }}</strong>@if (n.explicacion) { <span class="ta-explicacion">{{ n.explicacion }}</span> }</li>
             }
           </ul>
         }
@@ -74,6 +75,7 @@ export class TarjetaAnalisisComponent {
   /** Tras guardar sin caso nuevo, el análisis ya no existe: se oculta «Ver completo». */
   readonly sinVerCompleto = input(false);
   private visto = false;
+  readonly cita = citaLegible;
   readonly analisis = signal<AnalisisVista | null>(null);
   readonly error = signal<string | null>(null);
 

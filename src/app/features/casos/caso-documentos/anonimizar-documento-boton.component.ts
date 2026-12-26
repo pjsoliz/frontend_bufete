@@ -11,8 +11,8 @@ import { mensajeErrorAnonimizacion } from '../../../core/utils/anonimizacion-err
 
 export const ESTADO_ANON: Record<EstadoAnonimizacion, { etiqueta: string; clase: string }> = {
   sin_anonimizar: { etiqueta: 'Sin anonimizar', clase: 'badge-neutral' },
-  borrador: { etiqueta: 'Anonimización: borrador', clase: 'badge-warning' },
-  revisado: { etiqueta: 'Anonimización: revisada', clase: 'badge-success' }
+  borrador: { etiqueta: 'Falta tu revisión', clase: 'badge-warning' },
+  revisado: { etiqueta: 'Revisado', clase: 'badge-success' }
 };
 
 /** Botón «Anonimizar» / «Revisar» de un documento: genera si hace falta y abre la pantalla de revisión. */

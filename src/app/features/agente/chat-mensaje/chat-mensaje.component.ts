@@ -17,6 +17,18 @@ const ETIQUETA_ACCION: Record<TipoAccionSugerida, string> = {
   estrategia_probatoria: 'Preparar estrategia probatoria'
 };
 
+/** Título de apartado que pone el servidor: «2) Fundamento» en una línea propia. */
+const TITULO_APARTADO = /^\d\) .{3,60}$/;
+
+function enBloques(texto: string): { titulo: string; texto: string }[] {
+  const bloques = [{ titulo: '', texto: '' }];
+  for (const linea of texto.split('\n')) {
+    if (TITULO_APARTADO.test(linea) && !/[.;:,]$/.test(linea)) bloques.push({ titulo: linea.replace(/^\d\) /, ''), texto: '' });
+    else bloques[bloques.length - 1].texto += `${linea}\n`;
+  }
+  return bloques.map((b) => ({ ...b, texto: b.texto.trim() })).filter((b) => b.titulo || b.texto);
+}
+
 /** Un mensaje del hilo: pregunta del abogado, respuesta del especialista o tarjeta con el resultado de una acción. */
 @Component({
   standalone: true,
@@ -40,7 +52,10 @@ const ETIQUETA_ACCION: Record<TipoAccionSugerida, string> = {
           } @else if (m.estado === 'fallido') {
             <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ errorTexto() }}</span></div>
           } @else if (m.respuesta; as r) {
-            <p class="ag-pre">{{ r.texto }}</p>
+            @for (b of bloques(); track $index) {
+              @if (b.titulo) { <h4 class="ag-titulo-seccion">{{ b.titulo }}</h4> }
+              @if (b.texto) { <p class="ag-pre">{{ b.texto }}</p> }
+            }
             <app-citas-fundamento [citas]="m.citas" [aCuidar]="m.citasACuidar" [otras]="r.fuentesNoVerificables" />
             @if (r.faltantes.length > 0) {
               <section aria-label="Datos que faltan">
@@ -77,6 +92,7 @@ export class ChatMensajeComponent {
     const a = this.mensaje().respuesta?.accionSugerida;
     return a && a.tipo !== 'ninguna' ? a : null;
   });
+  readonly bloques = computed(() => enBloques(this.mensaje().respuesta?.texto ?? ''));
   readonly errorTexto = computed(() => mensajeErrorTarea(this.mensaje().errorCodigo));
 
   etiquetaAccion(a: AccionSugerida): string {

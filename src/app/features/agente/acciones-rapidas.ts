@@ -57,7 +57,7 @@ const TODAS_LAS_ACCIONES: ReadonlyArray<AccionRapida> = [
   {
     clave: 'preguntar', etiqueta: 'Preguntar', icono: 'message-square', boton: 'Preguntar',
     ayuda: 'Consulta sobre Derecho de Familia boliviano. Si eliges un caso, tendré en cuenta sus documentos revisados.',
-    necesitaCaso: false, documentos: 'ninguno', usaTexto: true, placeholder: 'Escribe tu consulta… (Enter para enviar, Shift + Enter para otra línea)'
+    necesitaCaso: false, documentos: 'ninguno', usaTexto: true, placeholder: 'Escribe tu consulta…'
   }
 ];
 

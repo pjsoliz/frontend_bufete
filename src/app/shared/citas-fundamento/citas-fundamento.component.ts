@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
+import { motivoLegible } from '../../core/utils/citas-legales';
 import { CitaVerificada } from '../../core/models/redaccion.model';
 
 /**
@@ -30,7 +31,7 @@ import { CitaVerificada } from '../../core/models/redaccion.model';
             <li>
               <span class="badge" [class]="c.estado === 'derogada' ? 'badge-warning' : 'badge-danger'">{{ c.estado === 'derogada' ? 'Derogada' : 'No verificada' }}</span>
               <span>{{ c.cita }}</span>
-              @if (c.motivo) { <small class="ag-muted">{{ c.motivo }}</small> }
+              @if (c.motivo) { <small class="ag-muted">{{ motivo(c.motivo) }}</small> }
             </li>
           }
           @for (f of otras(); track $index) {
@@ -42,6 +43,7 @@ import { CitaVerificada } from '../../core/models/redaccion.model';
   `
 })
 export class CitasFundamentoComponent {
+  readonly motivo = motivoLegible;
   readonly citas = input<ReadonlyArray<CitaVerificada>>([]);
   /** Fuentes que el agente declaró no verificables (jurisprudencia, autos, etc.). */
   readonly otras = input<ReadonlyArray<string>>([]);

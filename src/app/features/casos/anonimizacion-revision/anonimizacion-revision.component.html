@@ -8,8 +8,8 @@
       <div class="cabecera-titulo">
         <h1 class="revision-titulo" [title]="nombreDocumento()">{{ nombreDocumento() }}</h1>
         @if (anon(); as a) {
-          <span class="badge" [class]="a.estado === 'revisado' ? 'badge-success' : 'badge-warning'">
-            {{ a.estado === 'revisado' ? 'Revisado' : 'Borrador: falta revisar' }}
+          <span class="badge" [class]="a.estado === 'revisado' && !a.automatica ? 'badge-success' : 'badge-warning'">
+            {{ a.estado !== 'revisado' ? 'Falta tu revisión' : a.automatica ? 'Falta que lo confirmes' : 'Revisado' }}
           </span>
         }
       </div>
@@ -115,7 +115,7 @@
     </div>
 
     <footer class="card pie-revision">
-      @if (a.estado === 'revisado') {
+      @if (a.estado === 'revisado' && !a.automatica) {
         <p class="pie-info" role="status">
           <i-lucide name="check-circle" [size]="16"></i-lucide>
           <span>Revisado{{ a.revisadoPor ? ' por ' + a.revisadoPor : '' }}{{ a.revisadoEn ? ' el ' + fechaHora(a.revisadoEn) : '' }}.</span>

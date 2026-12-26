@@ -138,6 +138,7 @@ export class ChatAdjuntosComponent {
   alternar(id: string): void {
     if (this.elegidos().includes(id)) return this.quitar(id);
     this.agregar(id);
+    this.abierto.set(false);
   }
 
   private agregar(id: string): void {

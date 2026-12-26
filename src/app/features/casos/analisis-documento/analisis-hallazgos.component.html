@@ -1,6 +1,8 @@
-@if (plazos().length > 0) {
-  <section class="ah-seccion" aria-labelledby="ah-plazos">
-    <h2 id="ah-plazos" class="ah-titulo"><i-lucide name="clock" [size]="18"></i-lucide> Plazos</h2>
+<section class="ah-seccion" aria-labelledby="ah-plazos">
+  <h2 id="ah-plazos" class="ah-titulo"><i-lucide name="clock" [size]="18"></i-lucide> Plazos</h2>
+  @if (plazos().length === 0) {
+    <p class="text-muted">El documento no fija plazos. Comprueba en la ley cuánto tienes para responder y anótalo en la agenda.</p>
+  } @else {
     <div class="ah-plazos">
       @for (p of plazos(); track $index) {
         <div class="ah-plazo">
@@ -10,8 +12,8 @@
         </div>
       }
     </div>
-  </section>
-}
+  }
+</section>
 
 <section class="ah-seccion" aria-labelledby="ah-peticiones">
   <h2 id="ah-peticiones" class="ah-titulo"><i-lucide name="file-text" [size]="18"></i-lucide> Peticiones</h2>
@@ -45,7 +47,7 @@
       @for (c of citas(); track $index) {
         <li class="ah-cita" [class]="'ah-cita ah-cita-' + c.estado">
           <i-lucide [name]="estadosCita[c.estado].icono" [size]="15"></i-lucide>
-          <span>{{ c.norma }}, art. {{ c.articulo }}: {{ estadosCita[c.estado].etiqueta }}@if (c.motivo) { ({{ c.motivo }}) }</span>
+          <span>{{ cita(c.norma, c.articulo) }}: {{ estadosCita[c.estado].etiqueta }}@if (c.motivo) { ({{ motivo(c.motivo) }}) }</span>
           @if (explicacionDe(c.norma, c.articulo); as e) { <p class="ah-explicacion">{{ e }}</p> }
         </li>
       }
@@ -53,7 +55,7 @@
   } @else if (normasSinVerificar().length > 0) {
     <ul class="ah-citas">
       @for (n of normasSinVerificar(); track $index) {
-        <li class="ah-cita"><i-lucide name="info" [size]="15"></i-lucide><span>{{ n.norma }}, art. {{ n.articulo }} (sin verificar)</span>
+        <li class="ah-cita"><i-lucide name="info" [size]="15"></i-lucide><span>{{ cita(n.norma, n.articulo) }} (sin verificar)</span>
           @if (n.explicacion) { <p class="ah-explicacion">{{ n.explicacion }}</p> }
         </li>
       }

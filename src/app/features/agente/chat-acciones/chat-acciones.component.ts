@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { TipoEscrito } from '../../../core/models/redaccion.model';
 import { ACCIONES_RAPIDAS, Intencion, accionDe } from '../acciones-rapidas';
@@ -7,7 +8,7 @@ import { ACCIONES_RAPIDAS, Intencion, accionDe } from '../acciones-rapidas';
 @Component({
   standalone: true,
   selector: 'app-chat-acciones',
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './chat-acciones.component.css',
   template: `
@@ -20,7 +21,7 @@ import { ACCIONES_RAPIDAS, Intencion, accionDe } from '../acciones-rapidas';
     </div>
     @if (accion(); as a) {
       <div class="cac-guia" role="status">
-        <p class="cac-ayuda"><i-lucide name="info" [size]="15"></i-lucide><span>{{ a.ayuda }}</span></p>
+        @if (a.clave !== 'redactar' || !tipoEscrito()) { <p class="cac-ayuda"><i-lucide name="info" [size]="15"></i-lucide><span>{{ a.ayuda }}</span></p> }
         @if (a.clave === 'redactar') {
           <div class="cac-tipo" role="group" aria-labelledby="cac-tipo-pregunta">
             <p id="cac-tipo-pregunta" class="cac-pregunta label-icono"><i-lucide name="file-text" [size]="16"></i-lucide><span>¿Qué tipo de documento quieres redactar?</span></p>
@@ -31,11 +32,16 @@ import { ACCIONES_RAPIDAS, Intencion, accionDe } from '../acciones-rapidas';
             </div>
           </div>
         }
-        @for (b of bloqueos(); track $index) {
-          <div class="alert alert-danger" role="alert"><i-lucide name="x-circle" [size]="16"></i-lucide><span><strong>Falta:</strong> {{ b }}</span></div>
-        }
-        @for (v of avisos(); track $index) {
-          <div class="alert alert-warning" role="note"><i-lucide name="alert-triangle" [size]="16"></i-lucide><span>{{ v }}</span></div>
+        @if (bloqueos().length + avisos().length > 0) {
+          <ul class="cac-requisitos" [attr.role]="bloqueos().length > 0 ? 'alert' : null">
+            @for (b of bloqueos(); track $index) {
+              <li class="cac-bloqueo"><i-lucide name="x-circle" [size]="15"></i-lucide><span>{{ b }} <strong>(obligatorio)</strong></span></li>
+            }
+            @for (v of avisos(); track $index) {
+              <li><i-lucide name="alert-triangle" [size]="15"></i-lucide><span>{{ v }}</span></li>
+            }
+          </ul>
+          @if (casoId(); as id) { <a class="btn btn-secondary btn-sm cac-completar" [routerLink]="['/casos/editar', id]">Completar datos del caso</a> }
         }
         @if (problema(); as p) { <p class="cac-problema"><i-lucide name="arrow-right" [size]="14"></i-lucide><span>{{ p }}</span></p> }
       </div>
@@ -59,6 +65,8 @@ export class ChatAccionesComponent {
   readonly problema = input<string | null>(null);
   readonly bloqueos = input<ReadonlyArray<string>>([]);
   readonly avisos = input<ReadonlyArray<string>>([]);
+  /** Caso al que le faltan datos, para enlazar a su edición. */
+  readonly casoId = input('');
   readonly accion = computed(() => accionDe(this.intencion()));
 
   alternar(clave: Intencion): void {

@@ -4,7 +4,7 @@ export interface SeccionAyuda { id: string; titulo: string; icono: string; pregu
 export const PASOS_INICIO: readonly { titulo: string; detalle: string }[] = [
   { titulo: 'Registra al cliente', detalle: 'En Clientes pulsa «Nuevo Cliente» y llena nombre y teléfono. Con eso basta; el resto lo puedes completar después.' },
   { titulo: 'Abre el caso', detalle: 'En Casos pulsa «Nuevo Caso», elige al cliente y el área del derecho. Indica juzgado y NUREJ cuando los tengas.' },
-  { titulo: 'Sube los documentos', detalle: 'Dentro del caso, en Documentos, sube el PDF, Word o TXT. El sistema oculta los datos personales automáticamente.' },
+  { titulo: 'Sube los documentos', detalle: 'Dentro del caso, en Documentos, sube el PDF, Word o TXT. El sistema oculta los datos personales; tú lo compruebas y pulsas «He revisado este documento».' },
   { titulo: 'Agenda tus citas y plazos', detalle: 'En Citas elige una franja libre de la agenda. Los plazos y audiencias se registran en el control procesal del caso.' },
   { titulo: 'Revisa tu desempeño', detalle: 'En «Mi desempeño» ves lo que vence en los próximos 15 días y los casos que llevan tiempo sin movimiento.' }
 ];

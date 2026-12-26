@@ -1,5 +1,5 @@
 <form class="ce-form" (ngSubmit)="enviar()">
-  <app-chat-acciones [(intencion)]="intencion" [(tipoEscrito)]="tipoEscrito" [problema]="problema()" [bloqueos]="bloqueos()" [avisos]="avisos()" />
+  <app-chat-acciones [(intencion)]="intencion" [(tipoEscrito)]="tipoEscrito" [problema]="problema()" [casoId]="caso()" [bloqueos]="bloqueos()" [avisos]="avisos()" />
 
   @if (confirmacion(); as c) {
     <div class="alert alert-warning ce-confirmar" role="alert">
@@ -14,12 +14,14 @@
     </div>
   }
   @if (error(); as e) {
-    <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ e }}</span></div>
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ e }}</span>
+      @if (porRevisar(); as id) { <button type="button" class="btn btn-secondary btn-sm" (click)="abrirRevision(id)">Revisar documento</button> }
+    </div>
   }
 
   <div class="ce-caja" [class.ce-resaltado]="resaltado()">
     <label class="ag-oculto" for="ce-texto">Tu mensaje</label>
-    <textarea #caja id="ce-texto" class="ce-texto" rows="2" [maxlength]="max" [placeholder]="accion()?.placeholder ?? 'Escribe tu consulta… (Enter para enviar, Shift + Enter para otra línea)'"
+    <textarea #caja id="ce-texto" class="ce-texto" rows="2" [maxlength]="max" [placeholder]="accion()?.placeholder ?? 'Escribe tu consulta…'"
       [ngModel]="texto()" (ngModelChange)="cambioTexto($event)" name="texto" (keydown)="alTeclear($event)" [disabled]="!!accion() && !accion()?.usaTexto"></textarea>
     <div class="ce-barra">
       <app-chat-adjuntos class="ce-adjuntos" [ambito]="ambito()" [habilitado]="!!ambito()" [motivo]="motivoAdjuntar()" [max]="maxAdjuntos()" [esAdmision]="esAdmision()"

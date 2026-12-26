@@ -11,6 +11,7 @@ import { mensajeErrorRevision } from '../../../core/services/revisiones.service'
 import { AVISO_SIN_CASO, ConfirmarAnonimizacion, RequisitosEscrito } from '../../../core/models/agente.model';
 import { DocumentoResumen } from '../../../core/models/documento.model';
 import { NuevoFlujo, TipoEscrito } from '../../../core/models/redaccion.model';
+import { bloqueoDeGuardia } from '../../../core/utils/ia-errores';
 import { mensajeErrorAccion, mensajeErrorChat } from '../agente-errores';
 import { AccionRapida, ES_REDACCION, Intencion, accionDe } from '../acciones-rapidas';
 import { AgenteUiService } from '../agente-ui.service';
@@ -18,19 +19,10 @@ import { ChatAccionesService } from '../chat-acciones.service';
 import { ChatAccionesComponent } from '../chat-acciones/chat-acciones.component';
 import { ChatAdjuntosComponent } from '../chat-adjuntos/chat-adjuntos.component';
 import { ChatContextoComponent } from '../chat-contexto/chat-contexto.component';
+import { Contexto, Resultado } from './chat-entrada.tipos';
 
 const MAX_TEXTO = 4000;
 const MSG_RIESGO = 'Las indicaciones contienen posibles datos personales: escríbelas sin nombres ni números.';
-type Resultado = 'hecho' | 'confirmar';
-
-/** Valores al pulsar enviar: la conversación puede cambiar de caso en pantalla mientras la petición sigue en curso. */
-interface Contexto {
-  caso: string;
-  admision: string;
-  documentoIds: string[];
-  tipo: TipoEscrito;
-  texto: string;
-}
 
 /**
  * Caja de mensaje única del Agente: texto, clip para adjuntar, chip de caso y acciones rápidas.
@@ -75,6 +67,8 @@ export class ChatEntradaComponent {
   readonly requisitos = signal<RequisitosEscrito | null>(null);
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
+  /** Documento que la guardia rechazó: el aviso de error ofrece abrir su revisión. */
+  readonly porRevisar = signal<string | null>(null);
   readonly confirmacion = signal<ConfirmarAnonimizacion | null>(null);
   readonly resaltado = signal(false);
   private creadaAqui: string | null = null;
@@ -175,6 +169,11 @@ export class ChatEntradaComponent {
     }
   }
 
+  abrirRevision(documentoId: string): void {
+    this.error.set(null);
+    this.ui.abrir({ tipo: 'anonimizacion', casoId: this.ambito(), documentoId, ...(this.esAdmision() ? { volver: 'admision' as const } : {}) });
+  }
+
   confirmar(): void {
     const c = this.confirmacion();
     if (c) this.enviar(c.huella);
@@ -184,6 +183,7 @@ export class ChatEntradaComponent {
     if (!this.puedeEnviar()) return;
     this.enviando.set(true);
     this.error.set(null);
+    this.porRevisar.set(null);
     const a = this.esPregunta() ? null : this.accion();
     const ctx: Contexto = { caso: this.caso(), admision: this.admisionId(), documentoIds: this.listos().map((d) => d.id), tipo: this.tipoEfectivo(), texto: this.texto().trim() };
     this.asegurarConversacion().pipe(
@@ -293,6 +293,7 @@ export class ChatEntradaComponent {
       return;
     }
     this.confirmacion.set(null);
+    this.porRevisar.set(bloqueoDeGuardia(err)?.documentoId ?? null);
     this.error.set(!a ? mensajeErrorChat(err) : a.clave === 'revisar' ? mensajeErrorRevision(err) : mensajeErrorAccion(err));
   }
 }

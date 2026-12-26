@@ -36,7 +36,8 @@
     <div class="ch-columna">
       <app-chat-entrada [conversacionId]="conversacionId()" [casoDeConversacion]="casoDeConversacion()"
         [ocupado]="hayProcesando()" (conversacionCreada)="conversacionCreada.emit($event)" (enviado)="alEnviar()" />
-      <small class="ag-muted ch-aviso">{{ aviso }}</small>
+      <!-- Con mensajes, cada respuesta ya lleva este aviso -->
+      @if (mensajes().length === 0) { <small class="ag-muted ch-aviso">{{ aviso }}</small> }
     </div>
   </div>
 </section>

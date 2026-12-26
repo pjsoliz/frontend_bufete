@@ -1,5 +1,6 @@
 :host { display: flex; flex-direction: column; gap: var(--spacing-sm); }
-.cac-chips { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); }
+.cac-chips { display: flex; gap: var(--spacing-xs); padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.cac-chips > * { flex: none; }
 .cac-guia { display: flex; flex-direction: column; gap: var(--spacing-sm); padding: var(--spacing-sm) var(--spacing-md); border: 1px solid var(--color-acento-dorado-border); border-radius: var(--radius-md); background: var(--color-acento-dorado-light); }
 .cac-guia p { margin: 0; }
 .cac-ayuda { display: flex; align-items: flex-start; gap: var(--spacing-xs); font-size: var(--font-size-sm); }
@@ -7,3 +8,8 @@
 .cac-tipo { display: flex; flex-direction: column; gap: var(--spacing-xs); }
 .cac-pregunta { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-texto-principal); }
 .cac-problema { display: flex; align-items: center; gap: var(--spacing-xs); font-size: var(--font-size-sm); font-weight: 600; color: var(--color-advertencia); }
+.cac-requisitos { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--font-size-sm); }
+.cac-requisitos li { display: flex; align-items: flex-start; gap: var(--spacing-xs); }
+.cac-requisitos i-lucide { flex: none; margin-top: 2px; color: var(--color-advertencia); }
+.cac-requisitos .cac-bloqueo, .cac-requisitos .cac-bloqueo i-lucide { color: var(--color-peligro); }
+.cac-completar { align-self: flex-start; }

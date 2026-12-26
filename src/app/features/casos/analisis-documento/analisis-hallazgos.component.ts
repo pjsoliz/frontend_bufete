@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { LucideAngularModule } from 'lucide-angular';
 import { CitaVerificada, EstadoCita } from '../../../core/models/redaccion.model';
 import { SalidaAnalista } from '../../../core/models/analisis.model';
+import { citaLegible, motivoLegible } from '../../../core/utils/citas-legales';
 
 const ESTADO_CITA: Record<EstadoCita, { etiqueta: string; icono: string }> = {
   verificada: { etiqueta: 'Verificada', icono: 'check-circle' },
@@ -23,6 +24,8 @@ export class AnalisisHallazgosComponent {
   readonly citas = input<CitaVerificada[]>([]);
 
   readonly estadosCita = ESTADO_CITA;
+  readonly cita = citaLegible;
+  readonly motivo = motivoLegible;
   readonly plazos = computed(() => this.resultado().plazos);
   readonly peticiones = computed(() => this.resultado().peticiones);
   readonly vicios = computed(() => this.resultado().vicios);
