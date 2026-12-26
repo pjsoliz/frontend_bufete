@@ -105,7 +105,6 @@
                         </div>
                         <div class="client-details">
                           <span class="name">{{ cliente.nombreCompleto }}</span>
-                          <span class="client-id">ID: {{ cliente.id.substring(0, 8) }}</span>
                         </div>
                       </div>
                     </td>
@@ -136,7 +135,7 @@
                         <span class="badge badge-success">Activo</span>
                         @if (cliente.casosActivos) { <small class="text-muted"> {{ cliente.casosActivos }} {{ cliente.casosActivos === 1 ? 'caso' : 'casos' }}</small> }
                       } @else {
-                        <span class="badge badge-neutral">Inactivo</span>
+                        <span class="badge badge-neutral" title="No tiene casos abiertos ni citas próximas">Sin asuntos activos</span>
                       }
                     </td>
 

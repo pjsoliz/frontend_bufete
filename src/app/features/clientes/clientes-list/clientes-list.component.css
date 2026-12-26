@@ -124,11 +124,6 @@
   font-size: 0.875rem;
 }
 
-.client-details .client-id {
-  font-size: 0.6875rem;
-  color: var(--color-texto-muted);
-}
-
 .cell-phone, .cell-email, .cell-date {
   display: inline-flex;
   align-items: center;

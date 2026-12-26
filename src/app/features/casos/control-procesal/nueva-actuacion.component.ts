@@ -11,7 +11,7 @@ import { hoyBolivia } from '../../../core/utils/fechas';
   imports: [FormsModule, LucideAngularModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
-    .formulario { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.85rem 1rem; align-items: start; }
+    .formulario { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 0.85rem 1rem; align-items: start; }
     .ancho { grid-column: 1 / -1; }
     .acciones { display: flex; justify-content: flex-end; }
     .form-group { margin: 0; }

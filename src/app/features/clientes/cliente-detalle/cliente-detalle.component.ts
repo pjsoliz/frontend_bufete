@@ -53,7 +53,6 @@ export class ClienteDetalleComponent implements OnInit {
   });
   readonly estadoCivil = computed(() => etiquetaEstadoCivil(this.cliente()?.estadoCivil));
 
-  readonly clienteIdCorto = computed(() => this.cliente()?.id?.substring(0, 8) ?? '');
 
   ngOnInit(): void {
     const id = this.id();

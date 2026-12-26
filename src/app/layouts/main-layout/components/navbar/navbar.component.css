@@ -106,49 +106,6 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* Botón de Icono */
-.icon-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #FFFFFF;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  position: relative;
-  transition: transform 0.1s ease, background 0.2s ease;
-}
-
-.icon-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.icon-btn:active {
-  transform: scale(0.95);
-}
-
-.notification-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  background-color: var(--color-acento-dorado);
-  color: #FFFFFF;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
-  border: 2px solid #1B2A4A;
-}
-
 /* Píldora de Usuario (Estilo Apple macOS / iPadOS) */
 .user-menu {
   position: relative;
@@ -233,9 +190,7 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  background: var(--color-superficie-translucida);
-  backdrop-filter: blur(24px) saturate(200%);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  background: var(--color-superficie);
   border: 1px solid var(--color-borde);
   border-radius: var(--radius-lg);
   box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.16),
@@ -353,116 +308,6 @@
   color: var(--color-peligro);
 }
 
-/* Notificaciones Dropdown */
-.notifications-dropdown {
-  width: 340px;
-  padding: 0;
-  overflow: hidden;
-}
-
-.notifications-dropdown .dropdown-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: var(--color-fondo-base);
-  border-bottom: 1px solid var(--color-divisor);
-}
-
-.header-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.header-title .title {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-texto-principal);
-}
-
-.text-btn {
-  background: transparent;
-  border: none;
-  color: var(--color-primario);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.text-btn:hover {
-  text-decoration: underline;
-}
-
-.notifications-list {
-  max-height: 320px;
-  overflow-y: auto;
-}
-
-.notification-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--color-divisor);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.notification-item:hover {
-  background-color: var(--color-superficie-hover);
-}
-
-.notification-item.unread {
-  background-color: rgba(240, 249, 255, 0.6);
-}
-
-.notif-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.notif-info { background: var(--color-info-bg); color: var(--color-info); }
-.notif-success { background: var(--color-exito-bg); color: var(--color-exito); }
-.notif-warning { background: var(--color-advertencia-bg); color: var(--color-advertencia); }
-.notif-error { background: var(--color-peligro-bg); color: var(--color-peligro); }
-
-.notif-content {
-  flex: 1;
-}
-
-.notif-message {
-  font-size: 0.8125rem;
-  color: var(--color-texto-principal);
-  line-height: 1.35;
-  margin-bottom: 0.2rem;
-}
-
-.notif-time {
-  font-size: 0.6875rem;
-  color: var(--color-texto-secundario);
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1rem;
-  color: var(--color-texto-muted);
-  gap: 0.5rem;
-}
-
-.empty-state p {
-  font-size: 0.8125rem;
-}
-
 @media (max-width: 768px) {
   .menu-toggle {
     display: flex;
@@ -482,11 +327,6 @@
 
   .dropdown-chevron {
     display: none;
-  }
-
-  .notifications-dropdown {
-    width: 300px;
-    right: -60px;
   }
 }
 

@@ -10,7 +10,7 @@
         <p><strong>Hay citas en ese horario.</strong> No se cancelarán: conviene reprogramarlas.</p>
         <ul>
           @for (c of lista; track c.id) {
-            <li>{{ c.fecha }} · {{ c.hora.slice(0, 5) }} · {{ c.cliente }}</li>
+            <li>{{ c.fecha | date: 'dd/MM/yyyy' }} · {{ c.hora.slice(0, 5) }} · {{ c.cliente }}</li>
           }
         </ul>
       </div>

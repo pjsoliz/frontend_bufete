@@ -19,54 +19,11 @@
   <!-- Acciones del Navbar (Material Translúcido Apple) -->
   <div class="navbar-actions">
     
-    <!-- Campana de Notificaciones Apple Style -->
-    <div class="navbar-item notifications-wrapper">
-      <button class="icon-btn" (click)="toggleNotifications()" title="Notificaciones" aria-label="Notificaciones">
-        <i-lucide name="bell" [size]="19"></i-lucide>
-        @if (unreadNotifications() > 0) {
-          <span class="notification-badge">{{ unreadNotifications() }}</span>
-        }
-      </button>
-
-      <!-- Dropdown Notificaciones -->
-      @if (showNotifications()) {
-        <div class="dropdown-menu notifications-dropdown fade-in">
-          <div class="dropdown-header">
-            <div class="header-title">
-              <span class="title">Notificaciones</span>
-              @if (unreadNotifications() > 0) {
-                <span class="badge badge-primary">{{ unreadNotifications() }} nuevas</span>
-              }
-            </div>
-            @if (unreadNotifications() > 0) {
-              <button class="text-btn" (click)="markAllAsRead()">Marcar leídas</button>
-            }
-          </div>
-
-          <div class="notifications-list">
-            @for (notif of notifications(); track notif.id) {
-              <div class="notification-item" [class.unread]="!notif.read" (click)="markAsRead(notif)">
-                <div class="notif-icon" [class]="'notif-' + notif.type">
-                  <i-lucide [name]="getNotificationIcon(notif.type)" [size]="16"></i-lucide>
-                </div>
-                <div class="notif-content">
-                  <p class="notif-message">{{ notif.message }}</p>
-                  <span class="notif-time">{{ notif.time }}</span>
-                </div>
-              </div>
-            } @empty {
-              <div class="empty-state">
-                <i-lucide name="check" [size]="24"></i-lucide>
-                <p>No tienes notificaciones pendientes</p>
-              </div>
-            }
-          </div>
-        </div>
-      }
-    </div>
-
-    <!-- Divisor Sutil -->
-    <div class="navbar-divider"></div>
+    <!-- La cuenta admin no tiene agenda propia: sin campana -->
+    @if (userRole() === 'abogado') {
+      <app-avisos />
+      <div class="navbar-divider"></div>
+    }
 
     <!-- Perfil de Usuario con Menú Translúcido -->
     <div class="navbar-item user-menu" (click)="toggleUserMenu()">

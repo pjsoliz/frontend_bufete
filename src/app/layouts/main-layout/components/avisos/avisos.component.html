@@ -1,0 +1,43 @@
+<button type="button" class="icon-btn" (click)="alternar()" title="Avisos" aria-label="Avisos" [attr.aria-expanded]="abierto()">
+  <i-lucide name="bell" [size]="19"></i-lucide>
+  @if (urgentes() > 0) {
+    <span class="notification-badge">{{ urgentes() }}</span>
+  }
+</button>
+
+@if (abierto()) {
+  <div class="panel-avisos fade-in">
+    <div class="dropdown-header">
+      <div class="header-title">
+        <span class="title">Avisos</span>
+        @if (urgentes() > 0) {
+          <span class="badge badge-primary">{{ urgentes() }} por atender</span>
+        }
+      </div>
+    </div>
+
+    <div class="notifications-list">
+      @for (aviso of avisos(); track aviso.clave) {
+        <a class="notification-item" [routerLink]="aviso.ruta" (click)="abierto.set(false)">
+          <div class="notif-icon" [class]="'notif-' + aviso.tipo">
+            <i-lucide [name]="aviso.icono" [size]="16"></i-lucide>
+          </div>
+          <div class="notif-content">
+            <p class="notif-message">{{ aviso.mensaje }}</p>
+            <span class="notif-time">{{ aviso.cuando }}</span>
+          </div>
+        </a>
+      } @empty {
+        <div class="empty-state">
+          @if (error()) {
+            <i-lucide name="alert-triangle" [size]="24"></i-lucide>
+            <p>No se pudieron cargar los avisos</p>
+          } @else {
+            <i-lucide name="check" [size]="24"></i-lucide>
+            <p>Nada pendiente en los próximos 15 días</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

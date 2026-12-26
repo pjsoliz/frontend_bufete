@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -12,7 +13,7 @@ import { hoyBolivia } from '../../../core/utils/fechas';
 @Component({
   standalone: true,
   selector: 'app-bloqueo-form',
-  imports: [ReactiveFormsModule, LucideAngularModule],
+  imports: [DatePipe, ReactiveFormsModule, LucideAngularModule],
   templateUrl: './bloqueo-form.component.html',
   styleUrl: './bloqueo-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -51,6 +52,8 @@ export class BloqueoFormComponent implements OnInit {
   ngOnInit(): void {
     this.form.patchValue({ fechaInicio: this.fecha(), fechaFin: this.fecha(), abogadoId: this.abogadoId() });
     this.form.controls.todoElDia.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(v => this.todoElDia.set(v));
+    // Si cambia algo, el aviso de citas ya no corresponde: se vuelve a comprobar antes de poder forzar.
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.conflictos.set(null));
   }
 
   elegirMotivo(m: string): void {

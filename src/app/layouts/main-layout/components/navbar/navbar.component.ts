@@ -1,163 +1,68 @@
-import { Component, OnInit, output, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../../../core/services/auth.service';
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
+import { AuthService } from '../../../../core/services/auth.service';
+import { SwalService } from '../../../../core/services/swal.service';
+import { AvisosComponent } from '../avisos/avisos.component';
 
-interface Notification {
-  id: number;
-  message: string;
-  time: string;
-  type: 'success' | 'warning' | 'error' | 'info';
-  read: boolean;
-}
+const ETIQUETAS_ROL: Record<string, string> = { admin: 'Administrador', abogado: 'Abogado' };
 
 @Component({
   standalone: true,
   selector: 'app-navbar',
-  imports: [CommonModule, RouterModule, FormsModule, LucideAngularModule],
+  imports: [RouterLink, LucideAngularModule, AvisosComponent],
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:click)': 'cerrarSiFuera($event)' }
 })
-export class NavbarComponent implements OnInit {
-  private authService = inject(AuthService);
-  private router = inject(Router);
+export class NavbarComponent {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly swal = inject(SwalService);
 
   readonly sidebarToggle = output<void>();
 
-  // Usuario (Signals)
-  userName = signal('');
-  userEmail = signal('');
-  userRole = signal('');
-  userAvatar = signal('');
+  readonly userName = signal('');
+  readonly userEmail = signal('');
+  readonly userRole = signal('');
+  readonly userAvatar = signal('');
+  readonly showUserMenu = signal(false);
 
-  // Estados de dropdowns (Signals)
-  showNotifications = signal(false);
-  showUserMenu = signal(false);
-
-  // Búsqueda
-  searchQuery = signal('');
-
-  // Notificaciones (Signals + Computed)
-  notifications = signal<Notification[]>([
-    {
-      id: 1,
-      message: 'Nueva cita agendada para el 25 de octubre',
-      time: 'Hace 5 minutos',
-      type: 'info',
-      read: false
-    },
-    {
-      id: 2,
-      message: 'El caso #1234 ha sido actualizado',
-      time: 'Hace 15 minutos',
-      type: 'success',
-      read: false
-    },
-    {
-      id: 3,
-      message: 'Recordatorio: Audiencia mañana a las 10:00 AM',
-      time: 'Hace 1 hora',
-      type: 'warning',
-      read: false
-    },
-    {
-      id: 4,
-      message: 'Documento pendiente de revisión',
-      time: 'Hace 2 horas',
-      type: 'error',
-      read: true
-    }
-  ]);
-
-  readonly unreadNotifications = computed(() => 
-    this.notifications().filter(n => !n.read).length
-  );
-
-  ngOnInit(): void {
-    this.loadUserData();
-    this.setupClickOutsideListeners();
+  constructor() {
+    this.cargarUsuario();
   }
 
-  private loadUserData(): void {
-    const currentUser = this.authService.getCurrentUser();
-    if (currentUser) {
-      this.userName.set(currentUser.nombre || 'Usuario');
-      this.userEmail.set(currentUser.email || '');
-      this.userRole.set(currentUser.rol || '');
-      this.userAvatar.set(currentUser.avatar || '');
-    }
-  }
-
-  getRoleLabel(role: string): string {
-    const roles: { [key: string]: string } = {
-      'ADMIN': 'Administrador',
-      'ABOGADO': 'Abogado',
-      'CLIENTE': 'Cliente'
-    };
-    return roles[role] || role;
+  getRoleLabel(rol: string): string {
+    return ETIQUETAS_ROL[rol] ?? rol;
   }
 
   toggleSidebar(): void {
     this.sidebarToggle.emit();
   }
 
-  toggleNotifications(): void {
-    this.showNotifications.update(v => !v);
-    this.showUserMenu.set(false);
-  }
-
   toggleUserMenu(): void {
+    this.cargarUsuario();
     this.showUserMenu.update(v => !v);
-    this.showNotifications.set(false);
   }
 
-  onSearch(): void {
-    const query = this.searchQuery().trim();
-    if (query) {
-      this.router.navigate(['/buscar'], { queryParams: { q: query } });
-      this.searchQuery.set('');
-    }
+  cerrarSiFuera(evento: Event): void {
+    const destino = evento.target;
+    if (this.showUserMenu() && destino instanceof Element && !destino.closest('.user-menu')) this.showUserMenu.set(false);
   }
 
-  markAllAsRead(): void {
-    this.notifications.update(list => list.map(n => ({ ...n, read: true })));
+  async logout(): Promise<void> {
+    if (!await this.swal.confirm('¿Cerrar sesión?', undefined, 'Cerrar sesión')) return;
+    this.authService.logout();
+    this.router.navigate(['/auth/login']);
   }
 
-  markAsRead(notification: Notification): void {
-    this.notifications.update(list => 
-      list.map(n => n.id === notification.id ? { ...n, read: true } : n)
-    );
-  }
-
-  getNotificationIcon(type: string): string {
-    const icons: { [key: string]: string } = {
-      'success': 'check-circle',
-      'warning': 'alert-triangle',
-      'error': 'x-circle',
-      'info': 'info'
-    };
-    return icons[type] || 'bell';
-  }
-
-  logout(): void {
-    if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
-      this.authService.logout();
-      this.router.navigate(['/auth/login']);
-    }
-  }
-
-  private setupClickOutsideListeners(): void {
-    document.addEventListener('click', (event: Event) => {
-      const target = event.target as HTMLElement;
-      if (this.showNotifications() && !target.closest('.navbar-item')) {
-        this.showNotifications.set(false);
-      }
-      if (this.showUserMenu() && !target.closest('.user-menu')) {
-        this.showUserMenu.set(false);
-      }
-    });
+  /** Se vuelve a leer al abrir el menú: el nombre puede haber cambiado en Configuración. */
+  private cargarUsuario(): void {
+    const usuario = this.authService.getCurrentUser();
+    this.userName.set(usuario?.nombreCompleto || usuario?.nombre || '');
+    this.userEmail.set(usuario?.email ?? '');
+    this.userRole.set(usuario?.rol ?? '');
+    this.userAvatar.set(usuario?.avatar ?? '');
   }
 }
