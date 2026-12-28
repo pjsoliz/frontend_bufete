@@ -2,13 +2,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
-import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { Caso, CasosService } from '../../../core/services/casos.service';
 
 /**
- * Chips de contexto de la caja de mensaje: caso (o «Sin caso» = consulta general) y, solo para el admin sin caso,
- * el abogado dueño de la conversación. En una conversación ya creada el caso no se puede cambiar.
+ * Chip de contexto de la caja de mensaje: caso (o «Sin caso» = consulta general). En una conversación ya creada el caso no se puede cambiar.
  */
 @Component({
   standalone: true,
@@ -30,23 +27,12 @@ import { Caso, CasosService } from '../../../core/services/casos.service';
         </select>
       </label>
     }
-    @if (pideAbogado()) {
-      <label class="chip chip-select" [class.chip-activo]="!!abogadoId()" [class.chip-aviso]="!abogadoId()">
-        <i-lucide name="user" [size]="14"></i-lucide>
-        <select [ngModel]="abogadoId()" (ngModelChange)="abogadoId.set($event)" aria-label="Abogado dueño de la consulta">
-          <option value="" disabled>Elige un abogado…</option>
-          @for (a of abogados(); track a.id) { <option [value]="a.id">{{ a.nombreCompleto }}</option> }
-        </select>
-      </label>
-    }
-    @if (error()) { <small class="ag-peligro" role="alert">No se pudo cargar la lista de casos o abogados.</small> }
+    @if (error()) { <small class="ag-peligro" role="alert">No se pudo cargar la lista de casos.</small> }
   `
 })
 export class ChatContextoComponent {
   private casosService = inject(CasosService);
-  private abogadosService = inject(AbogadosService);
   private destroyRef = inject(DestroyRef);
-  private esAdmin = inject(AuthService).isAdmin();
 
   /** Conversación ya creada: el contexto queda fijo. */
   readonly conversacionId = input<string | null>(null);
@@ -54,14 +40,11 @@ export class ChatContextoComponent {
   /** Resalta el chip de caso cuando la acción elegida lo necesita. */
   readonly resaltar = input(false);
   readonly casoId = model('');
-  readonly abogadoId = model('');
 
   readonly casos = signal<Caso[]>([]);
-  readonly abogados = signal<Abogado[]>([]);
   readonly cargando = signal(true);
   readonly error = signal(false);
   readonly bloqueado = computed(() => !!this.conversacionId());
-  readonly pideAbogado = computed(() => this.esAdmin && !this.bloqueado() && !this.casoId());
   readonly etiquetaFija = computed(() => {
     const id = this.casoFijo();
     const caso = id ? this.casos().find((c) => c.id === id) : null;
@@ -79,11 +62,5 @@ export class ChatContextoComponent {
         this.cargando.set(false);
       }
     });
-    if (this.esAdmin) {
-      this.abogadosService.getAbogados().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: (l) => this.abogados.set(l.filter((a) => a.activo !== false)),
-        error: () => this.error.set(true)
-      });
-    }
   }
 }

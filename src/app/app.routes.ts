@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
-import { roleGuard } from './core/guards/role.guard';
+import { roleGuard, soloAdmin } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -9,6 +9,10 @@ export const routes: Routes = [
       {
         path: 'login', title: 'Iniciar sesión · Genesis Integrales',
         loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
+      },
+      {
+        path: 'acceso', title: 'Crear contraseña · Genesis Integrales',
+        loadComponent: () => import('./features/auth/acceso/acceso.component').then(m => m.AccesoComponent)
       },
       {
         path: '',
@@ -22,22 +26,23 @@ export const routes: Routes = [
     loadComponent: () => import('./layouts/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
     canActivate: [authGuard],
     children: [
+      // Una sola dirección y dos pantallas: cada rol ve sus propias analíticas.
       {
-        path: 'dashboard', title: 'Dashboard · Genesis Integrales',
-        canActivate: [roleGuard],
-        data: { roles: ['admin'] },
-        loadComponent: () => import('./features/dashboard/admin-dashboard/admin-dashboard.component').then(m => m.DashboardAdminComponent)
+        path: 'analiticas', title: 'Analíticas · Genesis Integrales',
+        canMatch: [soloAdmin],
+        loadComponent: () => import('./features/analiticas/plataforma/plataforma.component').then(m => m.PlataformaComponent)
       },
       {
-        path: 'desempeno', title: 'Desempeño · Genesis Integrales',
-        canActivate: [roleGuard],
-        data: { roles: ['admin', 'abogado'] },
+        path: 'analiticas', title: 'Analíticas · Genesis Integrales',
         loadComponent: () => import('./features/desempeno/desempeno.component').then(m => m.DesempenoComponent)
       },
+      { path: 'desempeno', redirectTo: 'analiticas', pathMatch: 'full' },
+      { path: 'dashboard', redirectTo: 'analiticas', pathMatch: 'full' },
+      { path: 'reportes', redirectTo: 'analiticas', pathMatch: 'full' },
       {
         path: 'clientes', title: 'Clientes · Genesis Integrales',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'abogado'] },
+        data: { roles: ['abogado'] },
         children: [
           {
             path: '',
@@ -65,32 +70,32 @@ export const routes: Routes = [
             path: '',
             loadComponent: () => import('./features/citas/citas-list/citas-list.component').then(m => m.CitasListComponent),
             canActivate: [roleGuard],
-            data: { roles: ['admin', 'abogado'] }
+            data: { roles: ['abogado'] }
           },
           {
             path: 'nueva',
             loadComponent: () => import('./features/citas/cita-form/cita-form.component').then(m => m.CitaFormComponent),
             canActivate: [roleGuard],
-            data: { roles: ['admin', 'abogado'] }
+            data: { roles: ['abogado'] }
           },
           {
             path: 'editar/:id',
             loadComponent: () => import('./features/citas/cita-form/cita-form.component').then(m => m.CitaFormComponent),
             canActivate: [roleGuard],
-            data: { roles: ['admin', 'abogado'] }
+            data: { roles: ['abogado'] }
           },
           {
             path: ':id',
             loadComponent: () => import('./features/citas/cita-detalle/cita-detalle.component').then(m => m.CitaDetalleComponent),
             canActivate: [roleGuard],
-            data: { roles: ['admin', 'abogado'] }
+            data: { roles: ['abogado'] }
           }
         ]
       },
       {
         path: 'casos', title: 'Casos · Genesis Integrales',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'abogado'] },
+        data: { roles: ['abogado'] },
         children: [
           {
             path: '',
@@ -127,19 +132,8 @@ export const routes: Routes = [
       {
         path: 'agente', title: 'Agente · Genesis Integrales',
         canActivate: [roleGuard],
-        data: { roles: ['admin', 'abogado'] },
+        data: { roles: ['abogado'] },
         loadComponent: () => import('./features/agente/agente-page/agente-page.component').then(m => m.AgentePageComponent)
-      },
-      {
-        path: 'reportes', title: 'Analíticas · Genesis Integrales',
-        canActivate: [roleGuard],
-        data: { roles: ['admin'] },
-        children: [
-          {
-            path: '',
-            loadComponent: () => import('./features/reportes/reportes-list/reportes-list.component').then(m => m.ReportesListComponent)
-          }
-        ]
       },
       {
         path: 'usuarios', title: 'Usuarios · Genesis Integrales',
@@ -176,7 +170,7 @@ export const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: 'dashboard',
+        redirectTo: 'analiticas',
         pathMatch: 'full'
       }
     ]

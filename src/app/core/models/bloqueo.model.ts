@@ -20,7 +20,6 @@ export interface BloqueoCrear {
   horaFin?: string;
   motivo?: string;
   /** Solo admin. */
-  abogadoId?: string;
   /** Reenvío tras el 409: bloquea aunque haya citas superpuestas (no se cancelan). */
   forzar?: boolean;
 }

@@ -1,6 +1,5 @@
 import { Component, DestroyRef, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
 import { ModalComponent } from '../../../shared/modal/modal.component';
@@ -13,8 +12,6 @@ import { BloqueoFormComponent } from '../agenda/bloqueo-form.component';
 import { CitasTablaComponent } from '../agenda/citas-tabla.component';
 import { CitasService, Cita } from '../../../core/services/citas.service';
 import { BloqueosService } from '../../../core/services/bloqueos.service';
-import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { Bloqueo } from '../../../core/models/bloqueo.model';
 import { hoyBolivia, normalizarFecha, parsearFecha } from '../../../core/utils/fechas';
@@ -27,7 +24,7 @@ interface Precarga { fecha?: string; hora?: string }
   standalone: true,
   selector: 'app-citas-list',
   imports: [
-    FormsModule, LucideAngularModule, ModalComponent, CitaDetalleComponent, CitaFormComponent,
+    LucideAngularModule, ModalComponent, CitaDetalleComponent, CitaFormComponent,
     AgendaGrillaComponent, AgendaMesComponent, BloqueoFormComponent, CitasTablaComponent
   ],
   templateUrl: './citas-list.component.html',
@@ -37,10 +34,8 @@ interface Precarga { fecha?: string; hora?: string }
 export class CitasListComponent implements OnInit {
   private readonly citasService = inject(CitasService);
   private readonly bloqueosService = inject(BloqueosService);
-  private readonly abogadosService = inject(AbogadosService);
   private readonly swal = inject(SwalService);
   private readonly destroyRef = inject(DestroyRef);
-  readonly esAdmin = inject(AuthService).isAdmin();
 
   /** «Hoy» en Bolivia; se recalcula cada minuto y al volver a «Hoy» para no quedar fijo si la pestaña queda abierta. */
   readonly hoy = signal(hoyBolivia());
@@ -58,8 +53,6 @@ export class CitasListComponent implements OnInit {
   readonly verFinde = signal(false);
   readonly citas = signal<Cita[]>([]);
   readonly bloqueos = signal<Bloqueo[]>([]);
-  readonly abogados = signal<Abogado[]>([]);
-  readonly abogadoSel = signal('');
   readonly loading = signal(true);
 
   readonly ficha = signal<EstadoFicha | null>(null);
@@ -69,19 +62,14 @@ export class CitasListComponent implements OnInit {
   readonly tituloModal = computed(() => tituloFicha(this.ficha(), 'cita', 'la'));
   readonly tamanoModal = computed(() => tamanoFicha(this.ficha()));
 
-  private readonly pedirBloqueos = new Subject<{ desde: string; hasta: string; abogadoId: string }>();
-  private readonly pedirCitas = new Subject<{ fechaInicio: string; fechaFin: string; abogadoId?: string } | undefined>();
+  private readonly pedirBloqueos = new Subject<{ desde: string; hasta: string }>();
+  private readonly pedirCitas = new Subject<{ fechaInicio: string; fechaFin: string } | undefined>();
 
-  /** Citas del abogado elegido (el backend ya limita a cada abogado; el admin las filtra aquí). */
-  readonly citasAbogado = computed(() => {
-    const abogado = this.abogadoSel();
-    return abogado ? this.citas().filter(c => c.abogado.id === abogado) : this.citas();
-  });
   readonly rango = computed(() => rangoVisible(this.vista(), this.ancla(), true));
   /** Índice fecha → citas, calculado una sola vez por cambio de datos. */
   readonly citasPorFecha = computed(() => {
     const mapa = new Map<string, Cita[]>();
-    for (const c of this.citasAbogado()) {
+    for (const c of this.citas()) {
       const f = normalizarFecha(c.fecha);
       const lista = mapa.get(f);
       if (lista) lista.push(c); else mapa.set(f, [c]);
@@ -106,7 +94,7 @@ export class CitasListComponent implements OnInit {
     this.destroyRef.onDestroy(() => { clearInterval(reloj); this.pantalla.removeEventListener('change', alCambiarPantalla); });
 
     this.pedirBloqueos.pipe(
-      switchMap(p => this.bloqueosService.getBloqueos(p.desde, p.hasta, p.abogadoId || undefined).pipe(
+      switchMap(p => this.bloqueosService.getBloqueos(p.desde, p.hasta).pipe(
         map(lista => ({ lista })),
         catchError(() => of({ lista: null }))
       )),
@@ -129,18 +117,7 @@ export class CitasListComponent implements OnInit {
       else this.swal.error('Error de carga', 'Verifica la conexión con el servidor.');
     });
 
-    if (this.esAdmin) {
-      this.abogadosService.getAbogados().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: lista => {
-          this.abogados.set(lista);
-          if (this.vista() !== 'lista' && lista.length) this.abogadoSel.set(lista[0].id);
-          this.recargar();
-        },
-        error: () => { this.swal.error('Error de carga', 'No se pudo cargar la lista de abogados.'); this.recargar(); }
-      });
-    } else {
-      this.recargar();
-    }
+    this.recargar();
   }
 
   /** Lista: todas las citas. Agenda: solo el rango visible y los bloqueos del abogado. */
@@ -150,29 +127,24 @@ export class CitasListComponent implements OnInit {
   }
 
   cargarCitas(): void {
-    const abogadoId = this.esAdmin ? this.abogadoSel() || undefined : undefined;
     if (this.vista() === 'lista') { this.pedirCitas.next(undefined); return; }
     const { desde, hasta } = this.rango();
-    this.pedirCitas.next({ fechaInicio: desde, fechaFin: hasta, abogadoId });
+    this.pedirCitas.next({ fechaInicio: desde, fechaFin: hasta });
   }
 
   cargarBloqueos(): void {
     if (this.vista() === 'lista') return;
-    // Un admin sin abogado elegido no tiene agenda que mostrar: no se piden bloqueos de nadie.
-    if (this.esAdmin && !this.abogadoSel()) { this.bloqueos.set([]); return; }
-    this.pedirBloqueos.next({ ...this.rango(), abogadoId: this.esAdmin ? this.abogadoSel() : '' });
+    this.pedirBloqueos.next(this.rango());
   }
 
   cambiarVista(v: VistaAgenda): void {
     this.vista.set(v);
-    if (this.esAdmin && v !== 'lista' && !this.abogadoSel() && this.abogados().length) this.abogadoSel.set(this.abogados()[0].id);
     this.recargar();
   }
 
   irHoy(): void { this.hoy.set(hoyBolivia()); this.ancla.set(this.hoy()); this.recargar(); }
   mover(sentido: 1 | -1): void { this.ancla.set(moverAncla(this.vista(), this.ancla(), sentido)); this.recargar(); }
   abrirDia(fecha: string): void { this.ancla.set(fecha); this.cambiarVista('dia'); }
-  cambiarAbogado(id: string): void { this.abogadoSel.set(id); this.recargar(); }
   alternarFinde(): void { this.verFinde.update(v => !v); this.recargar(); }
 
   nuevaCita(p: Precarga = {}): void { this.precarga.set(p); this.ficha.set({ modo: 'nuevo' }); }

@@ -168,31 +168,10 @@
         <div class="form-group full-width">
           <label class="form-label" for="notas"><i-lucide name="clipboard-list" [size]="16"></i-lucide><span>Notas internas</span></label>
           <textarea id="notas" formControlName="notas" rows="3" maxlength="5000" class="form-control"
-            placeholder="Solo las ve el abogado responsable y el administrador."></textarea>
+            placeholder="Solo las ves tú."></textarea>
         </div>
       </div>
     </div>
-    @if (esAdmin) {
-      <div class="card form-section-card">
-        <div class="card-header card-header-gold">
-          <div class="card-title-group">
-            <i-lucide name="scale" [size]="18"></i-lucide>
-            <h2 class="card-title">Abogado Responsable</h2>
-          </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label" for="abogadoId">Solo él y el administrador verán a este cliente. Al cambiarlo, sus casos abiertos y citas pendientes pasan al nuevo abogado.</label>
-            <select id="abogadoId" formControlName="abogadoId" class="form-control">
-              <option value="">Sin asignar</option>
-              @for (abogado of abogados(); track abogado.id) {
-                <option [value]="abogado.id">{{ abogado.nombre }}</option>
-              }
-            </select>
-          </div>
-        </div>
-      </div>
-    }
     <!-- Acciones -->
     <div class="form-actions-bar">
       <button type="button" class="btn btn-secondary btn-lg" (click)="cancelar()" [disabled]="loading()">

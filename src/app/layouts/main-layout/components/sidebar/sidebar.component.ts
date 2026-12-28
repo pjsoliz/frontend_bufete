@@ -6,18 +6,15 @@ import { LucideAngularModule } from 'lucide-angular';
 
 interface EnlaceMenu { ruta: string; icono: string; texto: string; ayuda: string; }
 
-const INICIO_ADMIN: EnlaceMenu = { ruta: '/dashboard', icono: 'layout-dashboard', texto: 'Dashboard', ayuda: 'Panel de control' };
-const INICIO_ABOGADO: EnlaceMenu = { ruta: '/desempeno', icono: 'trending-up', texto: 'Mi desempeño', ayuda: 'Métricas de mi práctica' };
-const PRINCIPAL: EnlaceMenu[] = [
+const INICIO: EnlaceMenu = { ruta: '/analiticas', icono: 'chart-no-axes-combined', texto: 'Analíticas', ayuda: 'Analíticas' };
+/** El administrador lleva las cuentas; los expedientes son solo de cada abogado. */
+const MENU_ADMIN: EnlaceMenu[] = [INICIO, { ruta: '/usuarios', icono: 'users', texto: 'Cuentas', ayuda: 'Cuentas de los abogados' }];
+const MENU_ABOGADO: EnlaceMenu[] = [
+  INICIO,
   { ruta: '/citas', icono: 'calendar', texto: 'Citas Jurídicas', ayuda: 'Citas jurídicas' },
   { ruta: '/casos', icono: 'briefcase', texto: 'Casos', ayuda: 'Casos' },
   { ruta: '/agente', icono: 'bot', texto: 'Agente', ayuda: 'Agente jurídico' },
   { ruta: '/clientes', icono: 'user', texto: 'Clientes', ayuda: 'Clientes' }
-];
-const ADMINISTRACION: EnlaceMenu[] = [
-  { ruta: '/desempeno', icono: 'trending-up', texto: 'Desempeño', ayuda: 'Desempeño por abogado' },
-  { ruta: '/reportes', icono: 'chart-no-axes-combined', texto: 'Analíticas', ayuda: 'Analíticas y reportes' },
-  { ruta: '/usuarios', icono: 'users', texto: 'Usuarios', ayuda: 'Usuarios del sistema' }
 ];
 const SOPORTE: EnlaceMenu[] = [
   { ruta: '/configuracion', icono: 'settings', texto: 'Configuración', ayuda: 'Configuración' },
@@ -45,7 +42,6 @@ export class SidebarComponent implements OnInit {
   /** Pide plegar o desplegar el menú (escritorio). */
   readonly alternar = output<void>();
 
-  readonly administracion = ADMINISTRACION;
   readonly soporte = SOPORTE;
 
   readonly currentUser = signal<UserPayload | null>(this.authService.getUser());
@@ -60,8 +56,7 @@ export class SidebarComponent implements OnInit {
     this.userRole.set(this.authService.getUserRole() || '');
   }
 
-  /** El abogado no tiene Dashboard: su inicio es «Mi desempeño». */
-  readonly principal = computed(() => [this.isAdmin() ? INICIO_ADMIN : INICIO_ABOGADO, ...PRINCIPAL]);
+  readonly principal = computed(() => (this.isAdmin() ? MENU_ADMIN : MENU_ABOGADO));
 
   getUserIcon(): string {
     return this.isAdmin() ? 'shield' : this.userRole() === 'abogado' ? 'scale' : 'user';

@@ -40,14 +40,6 @@
       @if (vista() === 'semana') {
         <label class="opcion"><input type="checkbox" [checked]="verFinde()" (change)="alternarFinde()" /><span>Fin de semana</span></label>
       }
-      @if (esAdmin) {
-        <select class="form-control selector-abogado" aria-label="Abogado" [ngModel]="abogadoSel()" (ngModelChange)="cambiarAbogado($event)">
-          @if (vista() === 'lista') { <option value="">Todos los abogados</option> }
-          @for (a of abogados(); track a.id) {
-            <option [value]="a.id">{{ a.nombreCompleto }}</option>
-          }
-        </select>
-      }
     </div>
   </section>
 
@@ -68,7 +60,7 @@
   } @else {
     @switch (vista()) {
       @case ('lista') {
-        <app-citas-tabla [citas]="citasAbogado()" (ver)="verDetalle($event)" (editar)="editarCita($event)" (nueva)="nuevaCita()" (cambio)="cargarCitas()" />
+        <app-citas-tabla [citas]="citas()" (ver)="verDetalle($event)" (editar)="editarCita($event)" (nueva)="nuevaCita()" (cambio)="cargarCitas()" />
       }
       @case ('mes') {
         <app-agenda-mes [ancla]="ancla()" [citas]="citasRango()" [bloqueos]="bloqueos()" [hoy]="hoy()" (citaElegida)="verDetalle($event)" (diaElegido)="abrirDia($event)" />
@@ -86,7 +78,7 @@
     @if (f.modo === 'ver') {
       <app-cita-detalle [id]="f.id" [enModal]="true" (cerrar)="cerrarFicha()" (guardado)="alCambiar()" (editar)="ficha.set({ modo: 'editar', id: $event })" />
     } @else {
-      <app-cita-form [id]="f.id" [enModal]="true" [fechaInicial]="precarga().fecha" [horaInicial]="precarga().hora" [abogadoInicial]="esAdmin ? abogadoSel() : undefined"
+      <app-cita-form [id]="f.id" [enModal]="true" [fechaInicial]="precarga().fecha" [horaInicial]="precarga().hora"
         (cerrar)="cerrarFicha()" (guardado)="alCambiar()" />
     }
   }
@@ -94,7 +86,7 @@
 
 <app-modal [abierto]="bloqueando()" titulo="Bloquear horario" tamano="md" (cerrado)="bloqueando.set(false)">
   @if (bloqueando()) {
-    <app-bloqueo-form [esAdmin]="esAdmin" [abogados]="abogados()" [abogadoId]="abogadoSel()" [fecha]="ancla() < hoy() ? hoy() : ancla()"
+    <app-bloqueo-form [fecha]="ancla() < hoy() ? hoy() : ancla()"
       (cerrar)="bloqueando.set(false)" (guardado)="alBloquear()" />
   }
 </app-modal>

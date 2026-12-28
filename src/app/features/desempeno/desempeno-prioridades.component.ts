@@ -14,7 +14,7 @@ interface GrupoDia { fecha: string; dia: Date; items: ProximoDesempeno[]; }
 const ICONOS: Record<ProximoDesempeno['tipo'], string> = { plazo: 'clock', audiencia: 'scale', cita: 'calendar' };
 const ETIQUETAS: Record<ProximoDesempeno['tipo'], string> = { plazo: 'Plazo', audiencia: 'Audiencia', cita: 'Cita' };
 
-/** Lo primero de «Mi desempeño»: lo que vence pronto y lo que necesita atención hoy. */
+/** Lo primero de «Analíticas»: lo que vence pronto y lo que necesita atención hoy. */
 @Component({
   standalone: true,
   selector: 'app-desempeno-prioridades',

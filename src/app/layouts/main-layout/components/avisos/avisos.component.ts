@@ -18,7 +18,7 @@ interface Aviso {
 /** Días hacia adelante que cuentan como urgentes (hoy y mañana). */
 const DIAS_URGENTES = 1;
 
-/** Campana de la barra: plazos, audiencias y citas reales del abogado (mismos datos que «Mi desempeño»). */
+/** Campana de la barra: plazos, audiencias y citas reales del abogado (mismos datos que «Analíticas»). */
 @Component({
   standalone: true,
   selector: 'app-avisos',

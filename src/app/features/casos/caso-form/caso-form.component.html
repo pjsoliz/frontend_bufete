@@ -54,18 +54,6 @@
           </select>
         </div>
 
-        @if (esAdmin) {
-          <div class="form-group">
-            <label class="form-label" for="abogadoId"><i-lucide name="scale" [size]="16"></i-lucide><span>Abogado Responsable *</span></label>
-            <select id="abogadoId" formControlName="abogadoId" class="form-control">
-              <option value="">Seleccione un abogado</option>
-              @for (a of abogados(); track a.id) {
-                <option [value]="a.id">{{ a.nombre }}</option>
-              }
-            </select>
-          </div>
-        }
-
         <div class="form-group">
           <label class="form-label" for="areaDerechoId"><i-lucide name="book" [size]="16"></i-lucide><span>Área de Derecho</span></label>
           <select id="areaDerechoId" formControlName="areaDerechoId" class="form-control">

@@ -3,8 +3,6 @@ import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ClientesService, ClienteCreate, ClienteCandidato } from '../../../core/services/clientes.service';
-import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { LucideAngularModule } from 'lucide-angular';
 import { ESTADOS_CIVILES, EXTENSIONES_CI } from '../../../core/models/cliente.model';
@@ -34,9 +32,6 @@ export class ClienteFormComponent implements OnInit {
   private clientesService = inject(ClientesService);
   private router = inject(Router);
   private swal = inject(SwalService);
-  private abogadosService = inject(AbogadosService);
-  readonly esAdmin = inject(AuthService).isAdmin();
-  readonly abogados = signal<Abogado[]>([]);
 
   /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
   readonly id = input<string | undefined>(undefined);
@@ -63,7 +58,6 @@ export class ClienteFormComponent implements OnInit {
     nombreCompleto: ['', [Validators.required, Validators.minLength(3)]],
     telefono: ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
     email: ['', [Validators.email]],
-    abogadoId: [''],
     ci: ['', [Validators.pattern(/^[0-9A-Za-z-]{3,20}$/)]],
     ciExtension: [''],
     fechaNacimiento: ['', [(c: AbstractControl): ValidationErrors | null => fechaNacimientoInvalida(c.value)]],
@@ -74,12 +68,6 @@ export class ClienteFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.esAdmin) {
-      this.abogadosService.getAbogados().subscribe({
-        next: (abogados) => this.abogados.set(abogados),
-        error: () => this.errorMessage.set('No se pudo cargar la lista de abogados')
-      });
-    }
     const id = this.id();
     if (id) {
       this.isEditMode.set(true);
@@ -97,7 +85,6 @@ export class ClienteFormComponent implements OnInit {
             nombreCompleto: cliente.nombreCompleto,
             telefono: cliente.telefono,
             email: cliente.email ?? '',
-            abogadoId: cliente.abogadoId ?? '',
             ci: cliente.ci ?? '',
             ciExtension: cliente.ciExtension ?? '',
             fechaNacimiento: cliente.fechaNacimiento ?? '',
@@ -127,10 +114,6 @@ export class ClienteFormComponent implements OnInit {
         telefono: formValue.telefono.trim()
       };
 
-      if (this.esAdmin) {
-        if (formValue.abogadoId) clienteData.abogadoId = formValue.abogadoId;
-        else if (this.isEditMode()) clienteData.abogadoId = null;
-      }
       Object.assign(clienteData, this.datosAdicionales(formValue));
       if (formValue.email?.trim()) clienteData.email = formValue.email.trim();
 

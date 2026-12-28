@@ -6,14 +6,14 @@ export const PASOS_INICIO: readonly { titulo: string; detalle: string }[] = [
   { titulo: 'Abre el caso', detalle: 'En Casos pulsa «Nuevo Caso», elige al cliente y el área del derecho. Indica juzgado y NUREJ cuando los tengas.' },
   { titulo: 'Sube los documentos', detalle: 'Dentro del caso, en Documentos, sube el PDF, Word o TXT. El sistema oculta los datos personales; tú lo compruebas y pulsas «He revisado este documento».' },
   { titulo: 'Agenda tus citas y plazos', detalle: 'En Citas elige una franja libre de la agenda. Los plazos y audiencias se registran en el control procesal del caso.' },
-  { titulo: 'Revisa tu desempeño', detalle: 'En «Mi desempeño» ves lo que vence en los próximos 15 días y los casos que llevan tiempo sin movimiento.' }
+  { titulo: 'Revisa tus analíticas', detalle: 'En «Analíticas» ves lo que vence en los próximos 15 días y los casos que llevan tiempo sin movimiento.' }
 ];
 
 export const SECCIONES: readonly SeccionAyuda[] = [
   { id: 'clientes', titulo: 'Clientes', icono: 'user', preguntas: [
     { pregunta: '¿Cómo registro un cliente nuevo?', respuesta: 'Entra a Clientes y pulsa «Nuevo Cliente». Nombre y teléfono (8 dígitos) son obligatorios. Si ya existe alguien parecido, el sistema te lo muestra: revisa si es la misma persona o pulsa «Crear igualmente».' },
     { pregunta: '¿Por qué un cliente aparece como inactivo?', respuesta: 'Es inactivo cuando no tiene casos abiertos. La lista pone primero a los clientes con actividad reciente; puedes filtrar por Activos o Inactivos.' },
-    { pregunta: '¿Puedo ver los clientes de otro abogado?', respuesta: 'No. Cada abogado ve solo sus clientes, casos y citas. Solo el administrador ve todo.' }
+    { pregunta: '¿Puedo ver los clientes de otro abogado?', respuesta: 'No, ni nadie los tuyos. Cada abogado ve solo sus clientes, casos y citas; el administrador de la plataforma tampoco puede abrirlos.' }
   ] },
   { id: 'casos', titulo: 'Casos', icono: 'briefcase', preguntas: [
     { pregunta: '¿Cómo creo un caso?', respuesta: 'En Casos pulsa «Nuevo Caso». Elige al cliente, escribe el título y el área del derecho. El código del caso (CASO-2026-0001) se asigna solo.' },
@@ -29,7 +29,7 @@ export const SECCIONES: readonly SeccionAyuda[] = [
     { pregunta: '¿Cómo agendo una cita?', respuesta: 'En Citas haz clic en una franja libre o pulsa «Nueva Cita». Solo se permiten días hábiles y el horario de atención; el sistema rechaza dos citas a la misma hora.' },
     { pregunta: '¿Cómo bloqueo mi horario?', respuesta: 'En Citas pulsa «Bloquear horario» y elige el día y las horas (por ejemplo, una audiencia fuera de la oficina). Esas franjas ya no se pueden agendar. Para quitarlo, abre el bloqueo y elimínalo.' },
     { pregunta: '¿Qué vistas tiene la agenda?', respuesta: 'Semana, Mes, Día y Lista. En la Lista puedes buscar y filtrar por estado o fecha.' },
-    { pregunta: '¿Qué hago con una cita que ya pasó?', respuesta: 'Márcala como completada o cancelada. Las citas pasadas sin resultado aparecen en «Mi desempeño» como pendientes.' }
+    { pregunta: '¿Qué hago con una cita que ya pasó?', respuesta: 'Márcala como completada o cancelada. Las citas pasadas sin resultado aparecen en «Analíticas» como pendientes.' }
   ] },
   { id: 'agente', titulo: 'Agente IA, anonimización y revisión', icono: 'bot', preguntas: [
     { pregunta: '¿Qué puede hacer el Agente?', respuesta: 'Responder consultas de derecho de familia, analizar un documento, elaborar borradores de memoriales y crear cliente, caso y cita a partir de un documento. Nunca crea ni envía nada sin que tú lo confirmes.' },
@@ -39,15 +39,36 @@ export const SECCIONES: readonly SeccionAyuda[] = [
     { pregunta: '¿Puedo presentar el borrador tal cual?', respuesta: 'No. Todo borrador debe ser revisado y firmado por un abogado. Los plazos que calcula la IA hay que verificarlos.' },
     { pregunta: '¿Qué datos puedo usar si aparece el aviso «Modo de prueba»?', respuesta: 'Solo documentos ficticios. En ese modo la IA usa un nivel gratuito y nunca deben subirse datos reales de clientes.' }
   ] },
-  { id: 'desempeno', titulo: 'Mi desempeño', icono: 'trending-up', preguntas: [
-    { pregunta: '¿Qué veo en Mi desempeño?', respuesta: 'Arriba, lo que vence en los próximos 15 días (plazos, audiencias y citas), los plazos vencidos, las citas sin resultado y los casos sin movimiento. Abajo, tus casos, citas y uso del asistente por periodo.' },
+  { id: 'analiticas', titulo: 'Analíticas', icono: 'chart-no-axes-combined', preguntas: [
+    { pregunta: '¿Qué veo en Analíticas?', respuesta: 'Arriba, lo que vence en los próximos 15 días (plazos, audiencias y citas), los plazos vencidos, las citas sin resultado y los casos sin movimiento. Abajo, tus casos, citas y uso del asistente por periodo.' },
     { pregunta: '¿Qué es un caso sin movimiento?', respuesta: 'Un caso abierto que lleva varios días sin actuaciones ni cambios. Ábrelo desde la lista para ponerlo al día.' }
   ] },
   { id: 'configuracion', titulo: 'Configuración', icono: 'settings', preguntas: [
     { pregunta: '¿Cómo cambio mi contraseña?', respuesta: 'En Configuración, pestaña Seguridad, escribe la actual y la nueva (mínimo 10 caracteres). Al guardar se cerrará tu sesión y tendrás que entrar de nuevo.' },
-    { pregunta: '¿Qué hago si olvidé mi contraseña?', respuesta: 'Pide al administrador del bufete que la restablezca desde Usuarios.' },
+    { pregunta: '¿Qué hago si olvidé mi contraseña?', respuesta: 'Pide al administrador un enlace de acceso. Con él creas tú la contraseña nueva: el administrador nunca la ve.' },
     { pregunta: '¿Cómo cambio mi nombre o correo?', respuesta: 'En Configuración, pestaña Perfil. Si el correo ya lo usa otra cuenta, el sistema te lo avisará.' },
     { pregunta: '¿Hay tema oscuro?', respuesta: 'Sí. En Configuración, pestaña Preferencias, puedes elegir el tema y dejar el menú lateral plegado.' }
+  ] }
+];
+
+/** Ayuda del administrador: lleva las cuentas, no los expedientes. */
+export const PASOS_ADMIN: readonly { titulo: string; detalle: string }[] = [
+  { titulo: 'Crea la cuenta', detalle: 'En Cuentas pulsa «Nueva cuenta» y escribe el nombre y el correo del abogado.' },
+  { titulo: 'Entrega el enlace', detalle: 'Copia el enlace de acceso y envíaselo. Vale una sola vez, durante 48 horas.' },
+  { titulo: 'El abogado crea su contraseña', detalle: 'La escribe él al abrir el enlace. Tú no la ves en ningún momento.' },
+  { titulo: 'Sigue el uso', detalle: 'En Analíticas ves cuántas cuentas hay, quién entra y cuánto consume cada una de IA.' }
+];
+
+export const SECCIONES_ADMIN: readonly SeccionAyuda[] = [
+  { id: 'cuentas', titulo: 'Cuentas', icono: 'users', preguntas: [
+    { pregunta: '¿Puedo ver los casos o clientes de un abogado?', respuesta: 'No. Son información confidencial entre el abogado y sus clientes: el servidor te los niega aunque conozcas la dirección.' },
+    { pregunta: '¿Cómo quito el acceso a quien no paga?', respuesta: 'En Cuentas pulsa «Suspender Acceso». Sale del sistema al momento y no se borra nada; al reactivar la cuenta encuentra todo como lo dejó.' },
+    { pregunta: '¿Por qué no puedo eliminar una cuenta?', respuesta: 'Una cuenta con expedientes no se elimina, porque se perderían datos de clientes. Suspéndela.' },
+    { pregunta: 'Un abogado olvidó su contraseña, ¿qué hago?', respuesta: 'En Cuentas pulsa la llave «Enlace de acceso» y envíale el enlace. Su contraseña anterior sigue valiendo hasta que lo use.' }
+  ] },
+  { id: 'analiticas', titulo: 'Analíticas', icono: 'chart-no-axes-combined', preguntas: [
+    { pregunta: '¿Qué significa «En uso»?', respuesta: 'Cuentas activas que entraron al menos una vez en los últimos 30 días.' },
+    { pregunta: '¿Qué son los tokens?', respuesta: 'La unidad con la que se mide y cobra la IA. Unos 1.000 tokens equivalen a unas 750 palabras, sumando lo que se envía y lo que responde.' }
   ] }
 ];
 

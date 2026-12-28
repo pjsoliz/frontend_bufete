@@ -2,24 +2,16 @@
   <header class="cabecera-pagina">
     <div>
       <div class="cabecera-ceja">
-        <i-lucide name="trending-up" [size]="14"></i-lucide>
-        <span>{{ esAdmin ? 'Desempeño por abogado' : 'Mi práctica jurídica' }}</span>
+        <i-lucide name="chart-no-axes-combined" [size]="14"></i-lucide>
+        <span>Mi práctica jurídica</span>
       </div>
-      <h1>{{ esAdmin ? 'Desempeño' : 'Mi desempeño' }}</h1>
+      <h1>Analíticas</h1>
       <p>
         @if (datos(); as d) { {{ d.abogado.nombreCompleto }} · }
         Casos, citas y uso del asistente en los últimos {{ meses() }} meses.
       </p>
     </div>
     <div class="cabecera-acciones">
-      @if (esAdmin) {
-        <label class="filtro-pildora">
-          <i-lucide name="scale" [size]="15"></i-lucide>
-          <select [ngModel]="abogadoId()" (ngModelChange)="cambiarAbogado($event)" aria-label="Abogado">
-            @for (a of abogados(); track a.id) { <option [value]="a.id">{{ a.nombreCompleto }}</option> }
-          </select>
-        </label>
-      }
       <label class="filtro-pildora">
         <i-lucide name="calendar" [size]="15"></i-lucide>
         <select [ngModel]="meses()" (ngModelChange)="cambiarPeriodo($event)" aria-label="Periodo">
@@ -176,11 +168,6 @@
         </div>
       </div>
     </section>
-  } @else {
-    <div class="estado-pagina">
-      <i-lucide name="users" [size]="28"></i-lucide>
-      <p>No hay abogados activos para mostrar métricas.</p>
-    </div>
   }
 </div>
 

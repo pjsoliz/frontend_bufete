@@ -5,7 +5,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { BloqueosService } from '../../../core/services/bloqueos.service';
-import { Abogado } from '../../../core/services/abogados.service';
 import { BloqueoConflicto, BloqueoCrear, CitaAfectada } from '../../../core/models/bloqueo.model';
 import { hoyBolivia } from '../../../core/utils/fechas';
 
@@ -23,9 +22,6 @@ export class BloqueoFormComponent implements OnInit {
   private readonly service = inject(BloqueosService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly esAdmin = input(false);
-  readonly abogados = input<Abogado[]>([]);
-  readonly abogadoId = input('');
   readonly fecha = input(hoyBolivia());
   readonly cerrar = output<void>();
   readonly guardado = output<void>();
@@ -40,7 +36,6 @@ export class BloqueoFormComponent implements OnInit {
   readonly todoElDia = signal(true);
 
   readonly form = this.fb.nonNullable.group({
-    abogadoId: [''],
     fechaInicio: ['', Validators.required],
     fechaFin: ['', Validators.required],
     todoElDia: [true],
@@ -50,7 +45,7 @@ export class BloqueoFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.form.patchValue({ fechaInicio: this.fecha(), fechaFin: this.fecha(), abogadoId: this.abogadoId() });
+    this.form.patchValue({ fechaInicio: this.fecha(), fechaFin: this.fecha() });
     this.form.controls.todoElDia.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(v => this.todoElDia.set(v));
     // Si cambia algo, el aviso de citas ya no corresponde: se vuelve a comprobar antes de poder forzar.
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.conflictos.set(null));
@@ -73,7 +68,6 @@ export class BloqueoFormComponent implements OnInit {
     const datos: BloqueoCrear = { fechaInicio: v.fechaInicio, fechaFin: v.fechaFin };
     if (!v.todoElDia) { datos.horaInicio = v.horaInicio; datos.horaFin = v.horaFin; }
     if (v.motivo.trim()) datos.motivo = v.motivo.trim();
-    if (this.esAdmin() && v.abogadoId) datos.abogadoId = v.abogadoId;
     if (forzar) datos.forzar = true;
 
     this.enviando.set(true);

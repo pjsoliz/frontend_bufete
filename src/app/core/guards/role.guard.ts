@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 /**
@@ -21,7 +21,9 @@ export const roleGuard: CanActivateFn = (route) => {
   }
 
   // Cada rol vuelve a su pantalla de inicio. Un rol desconocido va al login (evita bucles de redirección).
-  if (userRole === 'admin') return router.parseUrl('/dashboard');
-  if (userRole === 'abogado') return router.parseUrl('/desempeno');
+  if (userRole === 'admin' || userRole === 'abogado') return router.parseUrl('/analiticas');
   return router.parseUrl('/auth/login');
 };
+
+/** Elige entre dos rutas con la misma dirección según el rol. */
+export const soloAdmin: CanMatchFn = () => inject(AuthService).isAdmin();

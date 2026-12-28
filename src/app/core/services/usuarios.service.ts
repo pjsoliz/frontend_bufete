@@ -14,10 +14,13 @@ export interface Usuario {
   updatedAt?: Date;
 }
 
+/** Enlace de un solo uso con el que el dueño de la cuenta crea su contraseña. */
+export interface EnlaceAcceso { token: string; caduca: string; }
+
+/** Sin contraseña: la crea el dueño de la cuenta. */
 export interface UsuarioCreate {
   nombreCompleto: string;
   email: string;
-  password: string;
   rol: 'admin' | 'abogado';
   activo?: boolean;
 }
@@ -43,6 +46,10 @@ export class UsuariosService {
 
   updateUsuario(id: string, usuario: Partial<UsuarioCreate>): Observable<Usuario> {
     return this.http.put<Usuario>(`${this.apiUrl}/${id}`, usuario);
+  }
+
+  crearEnlaceAcceso(id: string): Observable<EnlaceAcceso> {
+    return this.http.post<EnlaceAcceso>(`${this.apiUrl}/${id}/enlace-acceso`, {});
   }
 
   deleteUsuario(id: string): Observable<void> {

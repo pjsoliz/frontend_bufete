@@ -1,0 +1,78 @@
+<div class="plataforma fade-in">
+  <header class="cabecera-pagina">
+    <div>
+      <div class="cabecera-ceja"><i-lucide name="chart-no-axes-combined" [size]="14"></i-lucide><span>Plataforma</span></div>
+      <h1>Analíticas</h1>
+      <p>Cuentas, uso y consumo de IA. Los expedientes de cada abogado son confidenciales y no se ven desde aquí.</p>
+    </div>
+    <div class="cabecera-acciones">
+      <label class="filtro-pildora">
+        <i-lucide name="calendar" [size]="15"></i-lucide>
+        <select [ngModel]="meses()" (ngModelChange)="cambiarPeriodo($event)" aria-label="Periodo">
+          @for (p of periodos; track p) { <option [ngValue]="p">Últimos {{ p }} meses</option> }
+        </select>
+      </label>
+      <button type="button" class="btn btn-primary btn-sm" (click)="cargar()" [disabled]="cargando()">
+        <i-lucide name="refresh-cw" [size]="14" [class.giro]="cargando()"></i-lucide><span>Actualizar</span>
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="estado-pagina">
+      <i-lucide name="alert-triangle" [size]="28"></i-lucide>
+      <p>No se pudieron cargar las analíticas.</p>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (datos(); as d) {
+    <section class="rejilla-metricas" aria-label="Resumen">
+      <app-tarjeta-metrica icono="users" [valor]="d.cuentas.activas" etiqueta="Cuentas activas" [detalle]="'de ' + d.cuentas.total + ' en total'" />
+      <app-tarjeta-metrica icono="check-circle" tono="exito" [valor]="d.cuentas.enUso" etiqueta="En uso" detalle="entraron en los últimos 30 días" />
+      <app-tarjeta-metrica icono="pause-circle" tono="alerta" [valor]="d.cuentas.suspendidas" etiqueta="Suspendidas" [detalle]="d.cuentas.sinEstrenar + ' activas sin estrenar'" />
+      <app-tarjeta-metrica icono="bot" tono="dorado" [valor]="(d.ia.tokensMes | number) ?? 0" etiqueta="Tokens de IA este mes" [detalle]="d.ia.tareasMes + ' tareas · ' + d.ia.fallidasMes + ' fallidas'" />
+    </section>
+
+    <section class="rejilla-2">
+      <div class="card tarjeta">
+        <div class="card-header"><div class="card-title-group"><i-lucide name="user-plus" [size]="18"></i-lucide><h2 class="card-title">Cuentas nuevas por mes</h2></div></div>
+        <app-grafica tipo="barras" [etiquetas]="etiquetas()" [series]="serieAltas()" descripcion="Cuentas nuevas por mes" />
+      </div>
+      <div class="card tarjeta">
+        <div class="card-header"><div class="card-title-group"><i-lucide name="bot" [size]="18"></i-lucide><h2 class="card-title">Consumo de IA por mes</h2></div></div>
+        @if (hayTokens()) {
+          <app-grafica tipo="barras" [etiquetas]="etiquetas()" [series]="serieTokens()" descripcion="Tokens de IA por mes" />
+        } @else { <div class="vacio"><p>Aún no se ha usado la IA en este periodo.</p></div> }
+      </div>
+    </section>
+
+    <section class="card tarjeta">
+      <div class="card-header">
+        <div class="card-title-group"><i-lucide name="users" [size]="18"></i-lucide><h2 class="card-title">Uso por cuenta</h2></div>
+        <a routerLink="/usuarios" class="btn btn-secondary btn-sm">Gestionar cuentas</a>
+      </div>
+      @if (d.porCuenta.length > 0) {
+        <div class="table-container"><div class="table-responsive" tabindex="0" role="region" aria-label="Uso por cuenta">
+          <table class="table">
+            <thead><tr><th>Abogado</th><th>Estado</th><th>Alta</th><th>Último acceso</th><th class="text-right">Tareas de IA (mes)</th><th class="text-right">Tokens (mes)</th></tr></thead>
+            <tbody>
+              @for (c of d.porCuenta; track c.usuarioId) {
+                <tr>
+                  <td><a class="cuenta" [routerLink]="['/usuarios', c.usuarioId]">{{ c.nombre }}</a><span class="correo">{{ c.email }}</span></td>
+                  <td>
+                    <span class="badge" [class.badge-success]="c.activo" [class.badge-danger]="!c.activo"><span class="badge-dot"></span><span>{{ c.activo ? 'Activa' : 'Suspendida' }}</span></span>
+                  </td>
+                  <td>{{ c.altaEn | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ c.ultimoAcceso ? (c.ultimoAcceso | date: 'dd/MM/yyyy') : 'Nunca' }}</td>
+                  <td class="text-right numero">{{ c.tareasMes | number }}</td>
+                  <td class="text-right numero">{{ c.tokensMes | number }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div></div>
+      } @else { <div class="vacio"><p>Todavía no hay cuentas de abogados.</p></div> }
+    </section>
+  } @else {
+    <div class="estado-pagina"><div class="spinner spinner-gold"></div><p>Cargando analíticas...</p></div>
+  }
+</div>

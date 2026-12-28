@@ -77,6 +77,11 @@ export class AuthService {
     );
   }
 
+  /** POST /auth/definir-contrasena: 204, o 400 con `codigo: 'enlace_invalido'` si el enlace ya se usó o caducó. */
+  definirContrasena(datos: { token: string; nueva: string }): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/definir-contrasena`, datos);
+  }
+
   /** PUT /auth/contrasena: 204, o 400 con `codigo: 'contrasena_actual_incorrecta'`. Los tokens anteriores dejan de valer. */
   cambiarContrasena(datos: { actual: string; nueva: string }): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/auth/contrasena`, datos);

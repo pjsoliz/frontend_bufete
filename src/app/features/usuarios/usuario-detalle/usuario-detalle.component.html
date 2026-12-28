@@ -12,7 +12,7 @@
         <i-lucide name="alert-triangle" [size]="40"></i-lucide>
       </div>
       <h2>{{ errorMessage() }}</h2>
-      <button class="btn btn-primary" (click)="volver()">Volver a Usuarios</button>
+      <button class="btn btn-primary" (click)="volver()">Volver a Cuentas</button>
     </div>
   }
 
@@ -55,6 +55,12 @@
           </div>
 
           <div class="header-actions">
+            @if (!esAdmin() && u.activo) {
+              <button class="btn btn-secondary" (click)="pidiendoEnlace.set(true)">
+                <i-lucide name="key" [size]="16"></i-lucide>
+                <span>Enlace de acceso</span>
+              </button>
+            }
             <button class="btn btn-secondary" (click)="cambiarEstado()">
               <i-lucide [name]="u.activo ? 'pause-circle' : 'play-circle'" [size]="16"></i-lucide>
               <span>{{ u.activo ? 'Suspender Cuenta' : 'Activar Cuenta' }}</span>
@@ -119,8 +125,8 @@
                     <i-lucide name="check-circle" [size]="16"></i-lucide>
                   </div>
                   <div>
-                    <strong>Supervisión Global del Despacho</strong>
-                    <p>Acceso completo a todos los expedientes, reportes analíticos, citas y administración de usuarios.</p>
+                    <strong>Cuentas y consumo</strong>
+                    <p>Crea, suspende y reactiva cuentas, y ve el consumo de IA. No tiene acceso a los expedientes.</p>
                   </div>
                 </div>
               } @else {
@@ -130,7 +136,7 @@
                   </div>
                   <div>
                     <strong>Gestión de Citas & Agenda</strong>
-                    <p>Programación, confirmación y reprogramación de audiencias para todos los abogados del bufete.</p>
+                    <p>Programa, confirma y reprograma sus propias citas y audiencias.</p>
                   </div>
                 </div>
 
@@ -140,7 +146,7 @@
                   </div>
                   <div>
                     <strong>Atención & Registro de Clientes</strong>
-                    <p>Creación y actualización de expedientes de clientes y canales de contacto.</p>
+                    <p>Lleva sus clientes y casos. Solo este abogado los ve.</p>
                   </div>
                 </div>
               }
@@ -165,9 +171,9 @@
               <h3>{{ getRolTexto(u.rol) }}</h3>
               <p class="role-desc">
                 @if (u.rol === 'admin') {
-                  Cuenta de administración con nivel de acceso directivo sobre la plataforma Genesis Integrales.
+                  Administra la plataforma, no los expedientes.
                 } @else {
-                  Cuenta operativa para la asistencia legal y la fluidez del flujo de citas con clientes.
+                  Trabaja con sus propios clientes, casos, citas y agente.
                 }
               </p>
             </div>
@@ -179,3 +185,7 @@
     </div>
   }
 </div>
+
+<app-modal [abierto]="pidiendoEnlace()" titulo="Enlace de acceso" tamano="md" (cerrado)="pidiendoEnlace.set(false)">
+  @if (pidiendoEnlace() && usuario(); as u) { <app-enlace-acceso [usuarioId]="u.id" [nombre]="u.nombreCompleto" (cerrar)="pidiendoEnlace.set(false)" /> }
+</app-modal>

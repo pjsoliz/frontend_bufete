@@ -72,7 +72,7 @@ export class LoginComponent implements OnInit {
         } else {
           this.storage.removeItem('rememberedEmail');
         }
-        setTimeout(() => { this.loading.set(false); this.router.navigate(['/dashboard']); }, 500);
+        setTimeout(() => { this.loading.set(false); this.router.navigate(['/analiticas']); }, 500);
       },
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);

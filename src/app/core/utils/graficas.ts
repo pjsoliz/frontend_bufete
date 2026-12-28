@@ -176,3 +176,11 @@ export function construirGrafica(tipo: TipoGrafica, etiquetas: string[], series:
     }
   };
 }
+
+const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+/** «2026-03» -> «Mar 26». */
+export function etiquetaMes(mes: string): string {
+  const [anio, numero] = mes.split('-').map(Number);
+  return `${MESES_CORTOS[(numero || 1) - 1]} ${String(anio).slice(2)}`;
+}

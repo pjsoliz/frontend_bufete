@@ -17,17 +17,6 @@
     </div>
   }
 
-  @if (esAdmin()) {
-    <div class="form-group">
-      <label class="form-label" for="bq-abogado">Abogado</label>
-      <select id="bq-abogado" class="form-control" formControlName="abogadoId">
-        @for (a of abogados(); track a.id) {
-          <option [value]="a.id">{{ a.nombreCompleto }}</option>
-        }
-      </select>
-    </div>
-  }
-
   <div class="bq-fila">
     <div class="form-group">
       <label class="form-label" for="bq-desde">Desde</label>

@@ -7,8 +7,6 @@ import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { CasosService, CasoCreate } from '../../../core/services/casos.service';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
-import { AbogadosService } from '../../../core/services/abogados.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
 import { hoyIso } from '../../../core/utils/fechas';
@@ -35,11 +33,9 @@ export class CasoFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private casosService = inject(CasosService);
   private clientesService = inject(ClientesService);
-  private abogadosService = inject(AbogadosService);
   private http = inject(HttpClient);
   private router = inject(Router);
   private swal = inject(SwalService);
-  readonly esAdmin = inject(AuthService).isAdmin();
 
   /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
   readonly id = input<string | undefined>(undefined);
@@ -63,7 +59,6 @@ export class CasoFormComponent implements OnInit {
   });
 
   readonly clientes = signal<Cliente[]>([]);
-  readonly abogados = signal<CatalogoItem[]>([]);
   readonly areasDerecho = signal<CatalogoItem[]>([]);
 
   private casoId: string | null = null;
@@ -72,7 +67,6 @@ export class CasoFormComponent implements OnInit {
     titulo: ['', [Validators.required, Validators.minLength(4)]],
     descripcion: [''],
     clienteId: ['', Validators.required],
-    abogadoId: ['', Validators.required],
     areaDerechoId: [''],
     estado: ['en_evaluacion', Validators.required],
     etapaProcesal: ['inicio', Validators.required],
@@ -83,8 +77,6 @@ export class CasoFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Un abogado no elige responsable: el backend lo toma de su sesión
-    if (!this.esAdmin) this.casoForm.get('abogadoId')?.disable();
     this.cargarCatalogos();
     const id = this.id();
     if (id) {
@@ -98,12 +90,10 @@ export class CasoFormComponent implements OnInit {
     this.loading.set(true);
     forkJoin({
       clientes: this.clientesService.getClientes(),
-      abogados: this.abogadosService.getAbogados(),
       areas: this.http.get<CatalogoItem[]>(`${environment.apiUrl}/areas-derecho`)
     }).subscribe({
       next: (data) => {
         this.clientes.set(data.clientes);
-        this.abogados.set(data.abogados);
         this.areasDerecho.set(data.areas);
         this.loading.set(false);
       },
@@ -122,7 +112,6 @@ export class CasoFormComponent implements OnInit {
           titulo: caso.titulo,
           descripcion: caso.descripcion ?? '',
           clienteId: caso.clienteId,
-          abogadoId: caso.abogadoId,
           areaDerechoId: caso.areaDerechoId ?? '',
           estado: caso.estado,
           etapaProcesal: caso.etapaProcesal,
@@ -158,7 +147,6 @@ export class CasoFormComponent implements OnInit {
     const payload: CasoCreate = {
       titulo: v.titulo.trim(),
       clienteId: v.clienteId,
-      abogadoId: v.abogadoId,
       estado: v.estado,
       etapaProcesal: v.etapaProcesal,
       ...(v.descripcion?.trim() && { descripcion: v.descripcion.trim() }),
@@ -172,7 +160,6 @@ export class CasoFormComponent implements OnInit {
     if (this.isEditMode() && this.casoId) {
       const updatePayload: Partial<CasoCreate> = {
         titulo: v.titulo.trim(),
-        abogadoId: v.abogadoId,
         estado: v.estado,
         etapaProcesal: v.etapaProcesal,
           ...(v.descripcion?.trim() && { descripcion: v.descripcion.trim() }),

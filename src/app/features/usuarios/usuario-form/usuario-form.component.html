@@ -8,10 +8,10 @@
     <div class="header-titles">
       <div class="header-badge">
         <i-lucide [name]="isEditMode() ? 'pencil' : 'user-plus'" [size]="14"></i-lucide>
-        <span>Control de Usuarios</span>
+        <span>Cuentas</span>
       </div>
-      <h1>{{ isEditMode() ? 'Editar Cuenta de Usuario' : 'Crear Nuevo Usuario' }}</h1>
-      <p>{{ isEditMode() ? 'Modifique las credenciales o el rol del personal' : 'Configure el acceso al sistema institucional para un nuevo miembro del bufete' }}</p>
+      <h1>{{ isEditMode() ? 'Editar cuenta' : 'Nueva cuenta' }}</h1>
+      <p>{{ isEditMode() ? 'Nombre y correo con el que entra el abogado' : 'Al guardar recibirás un enlace para que el abogado cree su propia contraseña' }}</p>
     </div>
   </header>
 
@@ -68,7 +68,7 @@
         <div class="form-group">
           <label class="form-label" for="email">
             <i-lucide name="mail" [size]="14"></i-lucide>
-            <span>Correo Institucional *</span>
+            <span>Correo para entrar *</span>
           </label>
           <input
             type="email"
@@ -82,28 +82,6 @@
             <div class="invalid-feedback">
               <i-lucide name="alert-circle" [size]="13"></i-lucide>
               <span>{{ getFieldErrorMessage('email') }}</span>
-            </div>
-          }
-        </div>
-
-        <!-- Contraseña -->
-        <div class="form-group">
-          <label class="form-label" for="password">
-            <i-lucide name="lock" [size]="14"></i-lucide>
-            <span>{{ isEditMode() ? 'Nueva Contraseña (dejar en blanco para conservar)' : 'Contraseña de Acceso *' }}</span>
-          </label>
-          <input
-            type="password"
-            id="password"
-            formControlName="password"
-            [placeholder]="isEditMode() ? 'Dejar en blanco para no cambiar' : 'Mínimo 10 caracteres'"
-            class="form-control"
-            [class.is-invalid]="usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched"
-          />
-          @if (usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched) {
-            <div class="invalid-feedback">
-              <i-lucide name="alert-circle" [size]="13"></i-lucide>
-              <span>{{ getFieldErrorMessage('password') }}</span>
             </div>
           }
         </div>
@@ -127,13 +105,17 @@
               <i-lucide name="scale" [size]="14"></i-lucide>
               <span>Perfil de Abogado</span>
             </label>
-            <select id="perfilAbogado" formControlName="perfilAbogado" class="form-control">
-              <option value="">Sin vincular (no podrá ver datos)</option>
-              <option value="nuevo">Crear perfil nuevo con estos datos</option>
-              @for (perfil of perfiles(); track perfil.id) {
-                <option [value]="perfil.id">{{ perfil.nombre }}</option>
-              }
-            </select>
+            @if (perfilActual(); as p) {
+              <input id="perfilAbogado" type="text" class="form-control" [value]="p.nombre" readonly />
+            } @else {
+              <select id="perfilAbogado" formControlName="perfilAbogado" class="form-control">
+                @if (isEditMode()) { <option value="">Sin vincular (no podrá trabajar)</option> }
+                <option value="nuevo">Crear perfil nuevo con estos datos</option>
+                @for (perfil of perfiles(); track perfil.id) {
+                  <option [value]="perfil.id">{{ perfil.nombre }} (ficha sin cuenta)</option>
+                }
+              </select>
+            }
           </div>
         }
       </div>
@@ -146,9 +128,9 @@
         <div class="permisos-text">
           <strong>Alcance del Rol:</strong>
           @if (usuarioForm.get('rol')?.value === 'admin') {
-            <span>Acceso irrestricto: gestión de usuarios, analíticas, configuración y todos los expedientes.</span>
+            <span>Administrador: cuentas de los abogados y consumo de la plataforma. No ve expedientes.</span>
           } @else {
-            <span>Abogado: gestión de citas, casos jurídicos, clientes y herramientas del despacho.</span>
+            <span>Abogado: sus propios clientes, casos, citas y agente. Nadie más los ve, tampoco el administrador.</span>
           }
         </div>
       </div>
@@ -165,10 +147,14 @@
           <span>Guardando...</span>
         } @else {
           <i-lucide name="check" [size]="18"></i-lucide>
-          <span>{{ isEditMode() ? 'Guardar Cambios' : 'Crear Usuario' }}</span>
+          <span>{{ isEditMode() ? 'Guardar cambios' : 'Crear cuenta' }}</span>
         }
       </button>
     </div>
 
   </form>
 </div>
+
+<app-modal [abierto]="creada() !== null" titulo="Enlace de acceso" tamano="md" (cerrado)="volver()">
+  @if (creada(); as c) { <app-enlace-acceso [usuarioId]="c.id" [nombre]="c.nombre" (cerrar)="volver()" /> }
+</app-modal>

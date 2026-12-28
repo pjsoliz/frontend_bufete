@@ -17,7 +17,7 @@
   @if (!buscando()) {
     <section class="card ayuda-pasos" aria-labelledby="ayuda-inicio">
       <div class="card-header card-header-gold">
-        <div class="card-title-group"><i-lucide name="check-circle" [size]="18"></i-lucide><h2 id="ayuda-inicio" class="card-title">Cómo empezar en 5 pasos</h2></div>
+        <div class="card-title-group"><i-lucide name="check-circle" [size]="18"></i-lucide><h2 id="ayuda-inicio" class="card-title">Cómo empezar en {{ pasos.length }} pasos</h2></div>
       </div>
       <ol class="pasos-lista">
         @for (p of pasos; track p.titulo) {
@@ -40,6 +40,6 @@
       }
     </section>
   } @empty {
-    <div class="card ayuda-vacio"><i-lucide name="search" [size]="22"></i-lucide><p>No encontramos nada para «{{ busqueda() }}». Prueba con otra palabra o consulta al administrador del bufete.</p></div>
+    <div class="card ayuda-vacio"><i-lucide name="search" [size]="22"></i-lucide><p>No encontramos nada para «{{ busqueda() }}». Prueba con otra palabra o consulta al administrador.</p></div>
   }
 </div>

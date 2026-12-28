@@ -6,7 +6,6 @@ import { EMPTY, Observable, catchError, map, of, switchMap, throwError } from 'r
 import { LucideAngularModule } from 'lucide-angular';
 import { AdmisionesService } from '../../../core/services/admisiones.service';
 import { AgenteService } from '../../../core/services/agente.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { mensajeErrorRevision } from '../../../core/services/revisiones.service';
 import { AVISO_SIN_CASO, ConfirmarAnonimizacion, RequisitosEscrito } from '../../../core/models/agente.model';
 import { DocumentoResumen } from '../../../core/models/documento.model';
@@ -42,7 +41,6 @@ export class ChatEntradaComponent {
   private admisiones = inject(AdmisionesService);
   private ui = inject(AgenteUiService);
   private destroyRef = inject(DestroyRef);
-  readonly esAdmin = inject(AuthService).isAdmin();
   private readonly caja = viewChild<ElementRef<HTMLTextAreaElement>>('caja');
   private readonly adjuntos = viewChild(ChatAdjuntosComponent);
 
@@ -60,7 +58,6 @@ export class ChatEntradaComponent {
   readonly intencion = signal<Intencion | null>(null);
   readonly tipoEscrito = signal<TipoEscrito | null>(null);
   readonly casoElegido = signal('');
-  readonly abogadoElegido = signal('');
   readonly admisionId = signal('');
   readonly seleccion = signal<DocumentoResumen[]>([]);
   readonly documentosAmbito = signal<DocumentoResumen[]>([]);
@@ -89,7 +86,6 @@ export class ChatEntradaComponent {
   readonly bloqueos = computed(() => (this.requisitos()?.faltantes ?? []).filter((f) => f.gravedad === 'bloquea').map((f) => f.mensaje));
   readonly avisos = computed(() => (this.requisitos()?.faltantes ?? []).filter((f) => f.gravedad === 'aviso').map((f) => f.mensaje));
   readonly motivoAdjuntar = computed(() => (this.esAdmision() ? 'Preparando el documento…' : 'Elige un caso, o usa «Analizar documento» para adjuntar uno sin caso.'));
-  readonly faltaAbogado = computed(() => !this.conversacionId() && this.esAdmin && !this.caso() && !this.abogadoElegido());
 
   /** Lo siguiente que debe hacer el abogado antes de enviar; null si ya puede. */
   readonly problema = computed<string | null>(() => {
@@ -101,7 +97,6 @@ export class ChatEntradaComponent {
     if (a.necesitaCaso && !this.caso()) {
       return this.conversacionId() ? 'Esta conversación es una consulta general: empieza una nueva y elige un caso.' : 'Elige un caso en el chip de abajo.';
     }
-    if (this.esAdmision() && this.faltaAbogado()) return 'Elige el abogado dueño del documento en el chip de abajo.';
     if (a.documentos === 'uno' && sel.length === 0) return 'Adjunta el documento con el clip.';
     return sinListos;
   });
@@ -109,7 +104,7 @@ export class ChatEntradaComponent {
   readonly puedeEnviar = computed(() => {
     if (this.enviando()) return false;
     if (this.accion() && !this.esPregunta()) return !this.problema() && this.bloqueos().length === 0 && (!this.esAdmision() || !!this.admisionId());
-    return this.texto().trim().length > 0 && !this.ocupado() && !this.faltaAbogado() && !this.problema();
+    return this.texto().trim().length > 0 && !this.ocupado() && !this.problema();
   });
 
   constructor() {
@@ -124,7 +119,7 @@ export class ChatEntradaComponent {
     // Analizar sin caso: los documentos se suben a una admisión que se prepara al elegir la acción.
     // Si el abogado cambia de idea (elige un caso u otra acción), la admisión sin usar se descarta.
     effect(() => {
-      if (this.esAdmision() && !this.admisionId() && !(this.esAdmin && !this.abogadoElegido())) untracked(() => this.prepararAdmision());
+      if (this.esAdmision() && !this.admisionId()) untracked(() => this.prepararAdmision());
       else if (!this.esAdmision() && this.admisionId()) untracked(() => this.descartarAdmision(false));
     });
     // Peticiones de otras piezas (sugerencias, botón del asistente, tarjetas).
@@ -254,7 +249,7 @@ export class ChatEntradaComponent {
     const existente = this.conversacionId() ?? this.creadaAqui;
     if (existente) return of(existente);
     const casoId = this.caso();
-    return this.agente.crearConversacion(casoId ? { casoId } : this.esAdmin ? { abogadoId: this.abogadoElegido() } : {}).pipe(
+    return this.agente.crearConversacion(casoId ? { casoId } : {}).pipe(
       map((c) => {
         this.creadaAqui = c.id;
         this.conversacionCreada.emit(c.id);
@@ -266,7 +261,7 @@ export class ChatEntradaComponent {
   private prepararAdmision(): void {
     if (this.creandoAdmision) return;
     this.creandoAdmision = true;
-    this.admisiones.crear(this.esAdmin ? this.abogadoElegido() : undefined).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.admisiones.crear().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (a) => {
         this.creandoAdmision = false;
         this.admisionId.set(a.id);

@@ -1,0 +1,23 @@
+<div class="enlace">
+  @if (error()) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>No se pudo generar el enlace.</span></div>
+    <button type="button" class="btn btn-secondary" (click)="generar()">Reintentar</button>
+  } @else if (enlace(); as e) {
+    <p>Envía este enlace a <strong>{{ nombre() }}</strong>. Al abrirlo creará su contraseña; tú no la verás.</p>
+    <div class="enlace-fila">
+      <input #campo type="text" class="form-control" readonly [value]="direccion()" aria-label="Enlace de acceso" (focus)="campo.select()" />
+      <button type="button" class="btn btn-primary" (click)="copiar(campo)">
+        <i-lucide [name]="copiado() ? 'check' : 'copy'" [size]="16"></i-lucide>
+        <span aria-live="polite">{{ copiado() ? 'Copiado' : 'Copiar' }}</span>
+      </button>
+    </div>
+    <ul class="enlace-notas">
+      <li>Vale una sola vez y caduca el {{ e.caduca | date: 'd/MM/yyyy' }} a las {{ e.caduca | date: 'HH:mm' }}.</li>
+      <li>Mándalo solo a esa persona: quien lo abra primero elige la contraseña.</li>
+      <li>Si ya tenía contraseña, sigue valiendo hasta que use el enlace. Los enlaces anteriores quedan anulados.</li>
+    </ul>
+    <div class="enlace-pie"><button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Listo</button></div>
+  } @else {
+    <div class="enlace-espera"><div class="spinner spinner-gold"></div><p>Generando el enlace...</p></div>
+  }
+</div>

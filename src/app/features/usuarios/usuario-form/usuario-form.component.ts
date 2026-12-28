@@ -4,10 +4,11 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
 import { AbogadosService, Abogado } from '../../../core/services/abogados.service';
 import { UsuariosService } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { ModalComponent } from '../../../shared/modal/modal.component';
+import { EnlaceAccesoComponent } from '../enlace-acceso/enlace-acceso.component';
 import { LucideAngularModule } from 'lucide-angular';
 
 interface HttpErrorResponse {
@@ -18,7 +19,7 @@ interface HttpErrorResponse {
 @Component({
   standalone: true,
   selector: 'app-usuario-form',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule, ModalComponent, EnlaceAccesoComponent],
   templateUrl: './usuario-form.component.html',
   styleUrls: ['./usuario-form.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -32,9 +33,12 @@ export class UsuarioFormComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private abogadosService = inject(AbogadosService);
 
-  /** Abogados sin cuenta, más el ya vinculado a este usuario. */
+  /** Fichas de abogado que todavía no tienen cuenta. */
   readonly perfiles = signal<Abogado[]>([]);
-  private perfilActualId = '';
+  /** Ficha de esta cuenta: una vez vinculada no se cambia, porque arrastra sus expedientes. */
+  readonly perfilActual = signal<Abogado | null>(null);
+  /** Cuenta recién creada: se muestra su enlace de acceso antes de volver a la lista. */
+  readonly creada = signal<{ id: string; nombre: string } | null>(null);
 
   readonly loading = signal(false);
   readonly isEditMode = signal(false);
@@ -47,7 +51,6 @@ export class UsuarioFormComponent implements OnInit {
   usuarioForm: FormGroup = this.fb.group({
     nombreCompleto: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(255)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(10)]],
     rol: ['abogado', Validators.required],
     perfilAbogado: ['nuevo']
   });
@@ -57,8 +60,6 @@ export class UsuarioFormComponent implements OnInit {
     if (id) {
       this.isEditMode.set(true);
       this.usuarioId = id;
-      this.usuarioForm.get('password')?.setValidators([Validators.minLength(10)]);
-      this.usuarioForm.get('password')?.updateValueAndValidity();
       this.usuarioForm.patchValue({ perfilAbogado: '' });
       this.cargarUsuario(id);
     }
@@ -80,33 +81,29 @@ export class UsuarioFormComponent implements OnInit {
   private cargarPerfiles(): void {
     this.abogadosService.getAbogados().subscribe({
       next: (abogados) => {
-        this.perfiles.set(abogados.filter(a => !a.usuarioId || a.usuarioId === this.usuarioId));
-        this.perfilActualId = this.usuarioId ? abogados.find(a => a.usuarioId === this.usuarioId)?.id ?? '' : '';
-        if (this.perfilActualId) this.usuarioForm.patchValue({ perfilAbogado: this.perfilActualId });
-        else this.preseleccionarPorEmail();
+        this.perfiles.set(abogados.filter(a => !a.usuarioId));
+        this.perfilActual.set((this.usuarioId && abogados.find(a => a.usuarioId === this.usuarioId)) || null);
+        this.preseleccionarPorEmail();
       },
       error: () => this.errorMessage.set('No se pudo cargar la lista de abogados')
     });
   }
 
   private vincularPerfil(usuarioId: string, perfil: string): Observable<unknown> {
-    if (this.usuarioForm.value.rol !== 'abogado' || perfil === this.perfilActualId) return of(null);
-    const desvincular = this.perfilActualId
-      ? this.abogadosService.updateAbogado(this.perfilActualId, { usuarioId: null })
-      : of(null);
-    return desvincular.pipe(
-      switchMap(() => {
-        if (!perfil) return of(null);
-        if (perfil !== 'nuevo') return this.abogadosService.updateAbogado(perfil, { usuarioId });
-        const { nombreCompleto, email } = this.usuarioForm.value;
-        return this.abogadosService.createAbogado({ nombre: nombreCompleto, email, usuarioId });
-      })
-    );
+    if (this.usuarioForm.value.rol !== 'abogado' || this.perfilActual() || !perfil) return of(null);
+    if (perfil !== 'nuevo') return this.abogadosService.updateAbogado(perfil, { usuarioId });
+    const { nombreCompleto, email } = this.usuarioForm.value;
+    return this.abogadosService.createAbogado({ nombre: nombreCompleto, email, usuarioId });
   }
 
   private guardado(usuarioId: string, perfil: string, mensaje: string): void {
     this.vincularPerfil(usuarioId, perfil).subscribe({
-      next: () => { this.loading.set(false); this.swal.toast(mensaje); this.router.navigate(['/usuarios']); },
+      next: () => {
+        this.loading.set(false);
+        this.swal.toast(mensaje);
+        if (this.isEditMode()) this.volver();
+        else this.creada.set({ id: usuarioId, nombre: this.usuarioForm.value.nombreCompleto });
+      },
       error: () => {
         this.loading.set(false);
         this.cargarPerfiles();
@@ -134,7 +131,6 @@ export class UsuarioFormComponent implements OnInit {
       this.loading.set(true);
       this.errorMessage.set('');
       const { perfilAbogado, ...usuarioData } = this.usuarioForm.value;
-      if (this.isEditMode() && !usuarioData.password) delete usuarioData.password;
 
       if (this.isEditMode() && this.usuarioId) {
         this.usuariosService.updateUsuario(this.usuarioId, usuarioData).subscribe({
@@ -152,6 +148,8 @@ export class UsuarioFormComponent implements OnInit {
       Object.keys(this.usuarioForm.controls).forEach(key => this.usuarioForm.get(key)?.markAsTouched());
     }
   }
+
+  volver(): void { this.router.navigate(['/usuarios']); }
 
   cancelar(): void {
     if (this.usuarioForm.dirty) {

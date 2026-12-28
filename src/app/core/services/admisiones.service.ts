@@ -16,8 +16,8 @@ export class AdmisionesService {
   private http = inject(HttpClient);
   private base = `${environment.apiUrl}/admisiones`;
 
-  crear(abogadoId?: string): Observable<AdmisionCreada> {
-    return this.http.post<AdmisionCreada>(this.base, abogadoId ? { abogadoId } : {});
+  crear(): Observable<AdmisionCreada> {
+    return this.http.post<AdmisionCreada>(this.base, {});
   }
 
   listar(): Observable<AdmisionResumen[]> {

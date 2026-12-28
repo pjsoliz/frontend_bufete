@@ -1,8 +1,11 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UsuariosService, Usuario } from '../../../core/services/usuarios.service';
 import { SwalService } from '../../../core/services/swal.service';
+import { ModalComponent } from '../../../shared/modal/modal.component';
+import { EnlaceAccesoComponent } from '../enlace-acceso/enlace-acceso.component';
 import { LucideAngularModule } from 'lucide-angular';
 
 const ROL_TEXTOS: Record<string, string> = {
@@ -15,7 +18,7 @@ const ROL_ICONS: Record<string, string> = { admin: 'shield', abogado: 'scale' };
 @Component({
   standalone: true,
   selector: 'app-usuario-detalle',
-  imports: [CommonModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, RouterModule, LucideAngularModule, ModalComponent, EnlaceAccesoComponent],
   templateUrl: './usuario-detalle.component.html',
   styleUrls: ['./usuario-detalle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,6 +32,7 @@ export class UsuarioDetalleComponent implements OnInit {
   readonly usuario = signal<Usuario | null>(null);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+  readonly pidiendoEnlace = signal(false);
 
   readonly esAdmin = computed(() => this.usuario()?.rol === 'admin');
 
@@ -71,7 +75,7 @@ export class UsuarioDetalleComponent implements OnInit {
         if (confirmado) {
           this.usuariosService.deleteUsuario(u.id).subscribe({
             next: () => { this.swal.toast('Usuario eliminado exitosamente'); this.router.navigate(['/usuarios']); },
-            error: () => this.swal.error('Error', 'No se pudo eliminar el usuario.')
+            error: (e: HttpErrorResponse) => this.swal.error('No se pudo eliminar', e.error?.message ?? 'Inténtalo de nuevo.')
           });
         }
       });
@@ -82,15 +86,15 @@ export class UsuarioDetalleComponent implements OnInit {
     if (!u) return;
     if (this.esAdmin()) { this.swal.warning('Acción no permitida', 'No se puede cambiar el estado de un Administrador.'); return; }
     const nuevoEstado = !u.activo;
-    const accion = nuevoEstado ? 'activar' : 'desactivar';
+    const accion = nuevoEstado ? 'reactivar' : 'suspender';
     this.swal.confirm(
-      `¿${accion.charAt(0).toUpperCase() + accion.slice(1)} usuario?`,
-      `Se ${accion}á a "${u.nombreCompleto}".`,
+      `¿${accion.charAt(0).toUpperCase() + accion.slice(1)} la cuenta?`,
+      nuevoEstado ? `${u.nombreCompleto} podrá volver a entrar.` : `${u.nombreCompleto} pierde el acceso al momento. No se borra ninguno de sus datos.`,
       `Sí, ${accion}`
     ).then(confirmado => {
       if (confirmado) {
         this.usuariosService.cambiarEstadoUsuario(u.id, nuevoEstado).subscribe({
-          next: (actualizado) => { this.usuario.set(actualizado); this.swal.toast(`Usuario ${accion}do exitosamente`); },
+          next: (actualizado) => { this.usuario.set(actualizado); this.swal.toast(nuevoEstado ? 'Cuenta reactivada' : 'Cuenta suspendida'); },
           error: () => this.swal.error('Error', 'No se pudo cambiar el estado del usuario.')
         });
       }

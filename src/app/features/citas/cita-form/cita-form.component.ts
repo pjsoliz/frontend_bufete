@@ -7,8 +7,6 @@ import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { CitasService, CitaCreate } from '../../../core/services/citas.service';
 import { ClientesService, Cliente } from '../../../core/services/clientes.service';
-import { AbogadosService } from '../../../core/services/abogados.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { SwalService } from '../../../core/services/swal.service';
 import { environment } from '../../../../environments/environment';
 import { aFechaIso, hoyBolivia, normalizarFecha } from '../../../core/utils/fechas';
@@ -17,7 +15,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { CasoSelectComponent } from './caso-select.component';
 import { CitaHorarioComponent } from './cita-horario.component';
 
-interface Abogado { id: string; nombre: string; }
 interface AreaDerecho { id: string; nombre: string; }
 interface TipoCita { id: string; nombre: string; }
 
@@ -51,12 +48,10 @@ export class CitaFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private citasService = inject(CitasService);
   private clientesService = inject(ClientesService);
-  private abogadosService = inject(AbogadosService);
   private http = inject(HttpClient);
   private router = inject(Router);
   private swal = inject(SwalService);
   private destroyRef = inject(DestroyRef);
-  readonly esAdmin = inject(AuthService).isAdmin();
 
   /** Enlazado desde la ruta (`withComponentInputBinding`) o pasado por el modal de la lista. */
   readonly id = input<string | undefined>(undefined);
@@ -65,7 +60,6 @@ export class CitaFormComponent implements OnInit {
   /** Precarga al crear desde la agenda (clic en una franja libre). */
   readonly fechaInicial = input<string | undefined>(undefined);
   readonly horaInicial = input<string | undefined>(undefined);
-  readonly abogadoInicial = input<string | undefined>(undefined);
   readonly cerrar = output<void>();
   readonly guardado = output<void>();
 
@@ -76,18 +70,15 @@ export class CitaFormComponent implements OnInit {
   private citaId: string | null = null;
 
   readonly clientes = signal<Cliente[]>([]);
-  readonly abogados = signal<Abogado[]>([]);
   readonly areasderecho = signal<AreaDerecho[]>([]);
   readonly tiposCita = signal<TipoCita[]>([]);
-  /** Cliente y abogado elegidos: alimentan el selector «Caso (opcional)». */
+  /** Cliente elegido: alimenta el selector «Caso (opcional)». */
   readonly clienteElegido = signal('');
-  readonly abogadoElegido = signal('');
 
   citaForm: FormGroup = this.fb.group({
     fecha: ['', [Validators.required, validarDiaLaboral]],
     hora: ['', [Validators.required, validarHorarioPermitido]],
     clienteId: ['', Validators.required],
-    abogadoId: ['', Validators.required],
     areaDerechoId: ['', Validators.required],
     tipoCitaId: ['', Validators.required],
     descripcion: [''],
@@ -100,11 +91,7 @@ export class CitaFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Un abogado no elige responsable: el backend lo toma de su sesión
-    if (!this.esAdmin) this.citaForm.get('abogadoId')?.disable();
-    for (const [campo, destino] of [['clienteId', this.clienteElegido], ['abogadoId', this.abogadoElegido]] as const) {
-      this.citaForm.get(campo)?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((v: string | null) => destino.set(v ?? ''));
-    }
+    this.citaForm.get('clienteId')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((v: string | null) => this.clienteElegido.set(v ?? ''));
     this.cargarDatos();
     const id = this.id();
     if (id) {
@@ -112,11 +99,9 @@ export class CitaFormComponent implements OnInit {
       this.citaId = id;
       this.cargarCita(id);
     } else {
-      const abogado = this.abogadoInicial();
       this.citaForm.patchValue({
         ...(this.fechaInicial() ? { fecha: this.fechaInicial() } : {}),
-        ...(this.horaInicial() ? { hora: this.horaInicial() } : {}),
-        ...(abogado ? { abogadoId: abogado } : {})
+        ...(this.horaInicial() ? { hora: this.horaInicial() } : {})
       });
     }
   }
@@ -125,13 +110,11 @@ export class CitaFormComponent implements OnInit {
     this.loading.set(true);
     forkJoin({
       clientes: this.clientesService.getClientes(),
-      abogados: this.abogadosService.getAbogados(),
       areas: this.http.get<AreaDerecho[]>(`${environment.apiUrl}/areas-derecho`),
       tiposCita: this.http.get<TipoCita[]>(`${environment.apiUrl}/tipos-cita`)
     }).subscribe({
       next: (data) => {
         this.clientes.set(data.clientes);
-        this.abogados.set(data.abogados);
         this.areasderecho.set(data.areas);
         this.tiposCita.set(data.tiposCita);
 
@@ -155,7 +138,6 @@ export class CitaFormComponent implements OnInit {
             fecha: this.formatearFechaParaInput(cita.fecha),
             hora: cita.hora.slice(0, 5),
             clienteId: cita.cliente.id,
-            abogadoId: cita.abogado.id,
             areaDerechoId: cita.areaDerecho.id,
             tipoCitaId: cita.tipoCita?.id ?? '',
             descripcion: cita.descripcion ?? '',
@@ -179,7 +161,6 @@ export class CitaFormComponent implements OnInit {
         const updateData: Record<string, unknown> = {
           fecha: formValue.fecha,
           hora: formValue.hora,
-          ...(formValue.abogadoId ? { abogadoId: formValue.abogadoId } : {}),
           areaDerechoId: formValue.areaDerechoId,
           tipoCitaId: formValue.tipoCitaId
         };
@@ -196,7 +177,6 @@ export class CitaFormComponent implements OnInit {
           fecha: formValue.fecha,
           hora: formValue.hora,
           clienteId: formValue.clienteId,
-          abogadoId: formValue.abogadoId || undefined,
           areaDerechoId: formValue.areaDerechoId,
           tipoCitaId: formValue.tipoCitaId,
           origen: 'panel_web'
@@ -247,7 +227,7 @@ export class CitaFormComponent implements OnInit {
       if (error.error?.message) {
         return Array.isArray(error.error.message) ? error.error.message.join(', ') : error.error.message;
       }
-      return 'Datos inválidos. Verifica los campos del formulario (el caso debe ser del mismo cliente y abogado).';
+      return 'Datos inválidos. Verifica los campos del formulario (el caso debe ser del mismo cliente).';
     }
     if (error.status === 404) return 'El caso, el cliente o la cita ya no existe. Actualiza la lista e inténtalo de nuevo.';
     if (error.status === 409) {

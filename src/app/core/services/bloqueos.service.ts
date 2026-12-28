@@ -9,10 +9,9 @@ export class BloqueosService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/bloqueos`;
 
-  /** Bloqueos que tocan el rango [desde, hasta] ('YYYY-MM-DD'); `abogadoId` solo lo usa el admin. */
-  getBloqueos(desde: string, hasta: string, abogadoId?: string): Observable<Bloqueo[]> {
-    let params = new HttpParams().set('desde', desde).set('hasta', hasta);
-    if (abogadoId) params = params.set('abogadoId', abogadoId);
+  /** Bloqueos que tocan el rango [desde, hasta] ('YYYY-MM-DD'). */
+  getBloqueos(desde: string, hasta: string): Observable<Bloqueo[]> {
+    const params = new HttpParams().set('desde', desde).set('hasta', hasta);
     return this.http.get<Bloqueo[]>(this.apiUrl, { params });
   }
 

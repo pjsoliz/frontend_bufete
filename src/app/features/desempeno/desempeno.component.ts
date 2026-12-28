@@ -6,11 +6,9 @@ import { EMPTY, Subject, catchError, switchMap, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import { AbogadosService, Abogado } from '../../core/services/abogados.service';
-import { AuthService } from '../../core/services/auth.service';
 import { MiDesempeno, NivelRecomendacion, ReportesService } from '../../core/services/reportes.service';
 import { parsearFecha } from '../../core/utils/fechas';
-import { SerieGrafica } from '../../core/utils/graficas';
+import { SerieGrafica, etiquetaMes } from '../../core/utils/graficas';
 import { GraficaComponent } from '../../shared/grafica/grafica.component';
 import { ModalComponent } from '../../shared/modal/modal.component';
 import { EstadoFicha, tamanoFicha, tituloFicha } from '../../shared/modal/estado-ficha';
@@ -19,13 +17,7 @@ import { DesempenoPrioridadesComponent } from './desempeno-prioridades.component
 import { CitaDetalleComponent } from '../citas/cita-detalle/cita-detalle.component';
 import { CitaFormComponent } from '../citas/cita-form/cita-form.component';
 
-const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const ICONO_NIVEL: Record<NivelRecomendacion, string> = { info: 'info', atencion: 'alert-circle', alerta: 'alert-triangle' };
-
-function etiquetaMes(mes: string): string {
-  const [anio, numero] = mes.split('-').map(Number);
-  return `${MESES_CORTOS[(numero || 1) - 1]} ${String(anio).slice(2)}`;
-}
 
 function capitalizar(texto: string): string {
   const limpio = texto.replace(/_/g, ' ');
@@ -42,15 +34,10 @@ function capitalizar(texto: string): string {
 })
 export class DesempenoComponent implements OnInit {
   private reportes = inject(ReportesService);
-  private abogadosService = inject(AbogadosService);
-  private auth = inject(AuthService);
 
   private readonly peticion$ = new Subject<void>();
-  readonly esAdmin = this.auth.isAdmin();
   readonly periodos = [3, 6, 12];
   readonly meses = signal(6);
-  readonly abogados = signal<Abogado[]>([]);
-  readonly abogadoId = signal('');
   readonly datos = signal<MiDesempeno | null>(null);
   readonly cargando = signal(true);
   readonly error = signal('');
@@ -83,13 +70,13 @@ export class DesempenoComponent implements OnInit {
   });
 
   constructor() {
-    // switchMap cancela la petición anterior si el usuario cambia de abogado o de periodo.
+    // switchMap cancela la petición anterior si el usuario cambia de periodo.
     this.peticion$.pipe(
       tap(() => { this.cargando.set(true); this.error.set(''); }),
-      switchMap(() => this.reportes.getMiDesempeno(this.meses(), this.esAdmin ? this.abogadoId() : undefined).pipe(
+      switchMap(() => this.reportes.getMiDesempeno(this.meses()).pipe(
         catchError((e: HttpErrorResponse) => {
           this.datos.set(null);
-          this.error.set(e.status === 404 ? 'No se encontró al abogado seleccionado.' : e.status === 400 ? 'Los parámetros del periodo no son válidos.' : 'No se pudieron cargar las métricas.');
+          this.error.set(e.status === 400 ? 'Los parámetros del periodo no son válidos.' : 'No se pudieron cargar las métricas.');
           this.cargando.set(false);
           return EMPTY;
         })
@@ -99,26 +86,11 @@ export class DesempenoComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (!this.esAdmin) { this.cargar(); return; }
-    this.abogadosService.getAbogados().subscribe({
-      next: (lista) => {
-        const activos = lista.filter(a => a.activo);
-        this.abogados.set(activos);
-        if (activos.length === 0) { this.cargando.set(false); return; }
-        this.abogadoId.set(activos[0].id);
-        this.cargar();
-      },
-      error: () => { this.error.set('No se pudo cargar la lista de abogados.'); this.cargando.set(false); }
-    });
+    this.cargar();
   }
 
   cambiarPeriodo(valor: number): void {
     this.meses.set(valor);
-    this.cargar();
-  }
-
-  cambiarAbogado(id: string): void {
-    this.abogadoId.set(id);
     this.cargar();
   }
 

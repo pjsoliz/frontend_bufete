@@ -3,12 +3,23 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
-export interface AbogadoSolicitado { abogado?: string; total: string; }
-export interface AreaDerechoReporte { areaDerecho?: string; total: string; }
-export interface EstadisticasMes {
-  totalCitas: number;
-  citasPorEstado: Array<{ estado: string; total: string }>;
-  citasPorOrigen: Array<{ origen: string; total: string }>;
+/** Cuenta de un abogado vista por el administrador: nada de sus expedientes. */
+export interface CuentaPlataforma {
+  usuarioId: string;
+  nombre: string;
+  email: string;
+  activo: boolean;
+  altaEn: string;
+  ultimoAcceso: string | null;
+  tokensMes: number;
+  tareasMes: number;
+}
+
+export interface ResumenPlataforma {
+  cuentas: { total: number; activas: number; suspendidas: number; enUso: number; sinEstrenar: number };
+  ia: { tokensMes: number; tareasMes: number; fallidasMes: number };
+  porMes: Array<{ mes: string; altas: number; tokens: number; tareas: number }>;
+  porCuenta: CuentaPlataforma[];
 }
 
 export interface ProximoDesempeno {
@@ -59,31 +70,14 @@ export class ReportesService {
   private apiUrl = `${environment.apiUrl}/reportes`;
   private http = inject(HttpClient);
 
-  getAbogadosMasSolicitados(mes?: number, anio?: number): Observable<AbogadoSolicitado[]> {
-    let params = new HttpParams();
-    if (mes) params = params.set('mes', mes.toString());
-    if (anio) params = params.set('anio', anio.toString());
-    return this.http.get<AbogadoSolicitado[]>(`${this.apiUrl}/abogados-mas-solicitados`, { params });
+  /** Analíticas del administrador: cuentas y consumo de IA. */
+  getPlataforma(meses: number): Observable<ResumenPlataforma> {
+    return this.http.get<ResumenPlataforma>(`${this.apiUrl}/plataforma`, { params: new HttpParams().set('meses', meses) });
   }
 
-  getEstadisticasMes(mes: number, anio: number): Observable<EstadisticasMes> {
-    const params = new HttpParams()
-      .set('mes', mes.toString())
-      .set('anio', anio.toString());
-    return this.http.get<EstadisticasMes>(`${this.apiUrl}/estadisticas-mes`, { params });
-  }
-
-  getAreasMasSolicitadas(mes?: number, anio?: number): Observable<AreaDerechoReporte[]> {
-    let params = new HttpParams();
-    if (mes) params = params.set('mes', mes.toString());
-    if (anio) params = params.set('anio', anio.toString());
-    return this.http.get<AreaDerechoReporte[]>(`${this.apiUrl}/areas-mas-solicitadas`, { params });
-  }
-
-  /** Métricas del abogado autenticado; el admin debe indicar `abogadoId`. */
-  getMiDesempeno(meses: number, abogadoId?: string): Observable<MiDesempeno> {
-    let params = new HttpParams().set('meses', meses.toString());
-    if (abogadoId) params = params.set('abogadoId', abogadoId);
+  /** Métricas del abogado autenticado. */
+  getMiDesempeno(meses: number): Observable<MiDesempeno> {
+    const params = new HttpParams().set('meses', meses);
     return this.http.get<MiDesempeno>(`${this.apiUrl}/mi-desempeno`, { params });
   }
 }

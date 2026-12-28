@@ -6,13 +6,13 @@
         <i-lucide name="shield" [size]="14"></i-lucide>
         <span>Control de Acceso</span>
       </div>
-      <h1>Personal del Bufete & Usuarios</h1>
-      <p>Administración de cuentas de acceso, roles institucionales y estados operativos.</p>
+      <h1>Cuentas de los abogados</h1>
+      <p>Crea cuentas, entrega el enlace para la contraseña y suspende el acceso. Los expedientes de cada abogado no se ven desde aquí.</p>
     </div>
     <div class="header-right">
       <button class="btn btn-primary btn-lg" (click)="nuevoUsuario()">
         <i-lucide name="user-plus" [size]="18"></i-lucide>
-        <span>Nuevo Usuario</span>
+        <span>Nueva cuenta</span>
       </button>
     </div>
   </header>
@@ -30,7 +30,7 @@
           <input
             id="busqueda-usuarios"
             type="text"
-            placeholder="Escriba para filtrar personal..."
+            placeholder="Escribe un nombre o correo..."
             [(ngModel)]="filtroBusqueda"
             (input)="onFiltroChange()"
             class="form-control"
@@ -41,7 +41,7 @@
       <div class="form-group filtro-item">
         <label class="form-label" for="rol-usuarios">
           <i-lucide name="user-circle" [size]="14"></i-lucide>
-          <span>Rol en el Despacho</span>
+          <span>Rol</span>
         </label>
         <select id="rol-usuarios" class="form-control" [(ngModel)]="filtroRol" (change)="onFiltroChange()">
           <option value="todos">Todos los roles</option>
@@ -68,14 +68,14 @@
   @if (loading()) {
     <div class="loading-state">
       <div class="spinner spinner-gold"></div>
-      <p class="loading-text">Cargando personal del sistema...</p>
+      <p class="loading-text">Cargando cuentas...</p>
     </div>
   } @else {
     <div class="usuarios-content">
       <!-- Toolbar -->
       <div class="usuarios-toolbar">
         <span class="results-counter">
-          Mostrando <strong>{{ usuariosFiltrados().length }}</strong> de <strong>{{ usuarios.length }}</strong> usuarios
+          Mostrando <strong>{{ usuariosFiltrados().length }}</strong> de <strong>{{ usuarios.length }}</strong> cuentas
         </span>
       </div>
 
@@ -85,11 +85,11 @@
           <div class="empty-icon-box">
             <i-lucide name="users" [size]="48"></i-lucide>
           </div>
-          <h3>No se encontraron usuarios</h3>
-          <p>No existen coincidencias con los filtros aplicados en el sistema.</p>
+          <h3>No se encontraron cuentas</h3>
+          <p>Ninguna coincide con los filtros.</p>
           <button class="btn btn-primary" (click)="nuevoUsuario()">
             <i-lucide name="user-plus" [size]="16"></i-lucide>
-            <span>Crear Usuario</span>
+            <span>Crear cuenta</span>
           </button>
         </div>
       } @else {
@@ -100,7 +100,7 @@
               <thead>
                 <tr>
                   <th>Usuario</th>
-                  <th>Correo Institucional</th>
+                  <th>Correo</th>
                   <th>Rol Asignado</th>
                   <th>Estado</th>
                   <th>Último Acceso</th>
@@ -180,6 +180,9 @@
 
                         @if (!esAdmin(usuario)) {
                           @if (usuario.activo) {
+                            <button class="btn btn-secondary btn-icon-only btn-sm" (click)="enlaceDe.set(usuario)" title="Enlace de acceso" aria-label="Enlace de acceso">
+                              <i-lucide name="key" [size]="15"></i-lucide>
+                            </button>
                             <button class="btn btn-secondary btn-icon-only btn-sm" (click)="cambiarEstado(usuario, false, $event)" title="Suspender Acceso" aria-label="Suspender Acceso">
                               <i-lucide name="pause-circle" [size]="15"></i-lucide>
                             </button>
@@ -205,3 +208,7 @@
     </div>
   }
 </div>
+
+<app-modal [abierto]="enlaceDe() !== null" titulo="Enlace de acceso" tamano="md" (cerrado)="enlaceDe.set(null)">
+  @if (enlaceDe(); as u) { <app-enlace-acceso [usuarioId]="u.id" [nombre]="u.nombreCompleto" (cerrar)="enlaceDe.set(null)" /> }
+</app-modal>
