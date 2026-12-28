@@ -153,7 +153,7 @@ export class CitaFormComponent implements OnInit {
         if (cita) {
           this.citaForm.patchValue({
             fecha: this.formatearFechaParaInput(cita.fecha),
-            hora: cita.hora,
+            hora: cita.hora.slice(0, 5),
             clienteId: cita.cliente.id,
             abogadoId: cita.abogado.id,
             areaDerechoId: cita.areaDerecho.id,
