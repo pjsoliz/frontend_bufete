@@ -1,0 +1,7 @@
+.aviso { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; padding: 0.55rem 0.9rem; border: 1px solid var(--color-advertencia-border); border-radius: var(--radius-md); background: var(--color-advertencia-bg); color: var(--color-advertencia); font-size: 0.8125rem; }
+.aviso-peligro { border-color: var(--color-peligro-border); background: var(--color-peligro-bg); color: var(--color-peligro); }
+.aviso i-lucide { flex-shrink: 0; }
+p { flex: 1; margin: 0; }
+a { color: inherit; font-weight: 600; white-space: nowrap; }
+button { display: inline-flex; padding: 0.25rem; border: 0; background: none; color: inherit; cursor: pointer; }
+@media (max-width: 480px) { .aviso { flex-wrap: wrap; } p { flex-basis: 70%; } }

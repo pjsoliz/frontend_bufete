@@ -1,0 +1,14 @@
+<form class="formulario" (ngSubmit)="enviar()">
+  @if (error()) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>{{ error() }}</span></div>
+  }
+  <p>El archivo lleva datos personales de tus clientes sin anonimizar. Guárdalo en un lugar seguro.</p>
+  <div class="form-group">
+    <label class="form-label" for="exportar-clave">Tu contraseña</label>
+    <input id="exportar-clave" name="contrasena" type="password" autocomplete="current-password" class="form-control" [ngModel]="contrasena()" (ngModelChange)="contrasena.set($event)" [disabled]="enviando()" />
+  </div>
+  <div class="acciones">
+    <button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="enviando()"><i-lucide name="download" [size]="16"></i-lucide><span>{{ enviando() ? 'Preparando...' : 'Descargar' }}</span></button>
+  </div>
+</form>

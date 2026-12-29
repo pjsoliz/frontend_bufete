@@ -3,7 +3,7 @@
     <div>
       <div class="cabecera-ceja"><i-lucide name="credit-card" [size]="14"></i-lucide><span>Plataforma</span></div>
       <h1>Suscripciones</h1>
-      <p>Plan, vencimiento y cupo de IA de cada abogado. Al vencer se apaga la IA; el acceso lo suspendes tú desde Cuentas.</p>
+      <p>Plan, vencimiento y cupo de IA de cada abogado. Al vencer se apaga la IA y, a los 7 días, la cuenta pasa a solo lectura.</p>
     </div>
     <div class="cabecera-acciones">
       <button type="button" class="btn btn-secondary" (click)="abrir('planes')"><i-lucide name="settings" [size]="16"></i-lucide><span>Planes y precios</span></button>
@@ -37,9 +37,10 @@
                   </td>
                   <td>@if (c.plan; as p) { {{ p.nombre }}<span class="menor">Bs {{ p.precioMensual | number: '1.2-2' }} al mes</span> } @else { Ninguno }</td>
                   <td><span class="badge" [class]="estados[c.estado].clase">{{ estados[c.estado].texto }}</span>
+                    @if (c.fase === 'lectura') { <span class="menor">Solo lectura</span> } @else if (c.fase === 'gracia' && c.venceEl) { <span class="menor">En gracia hasta pasar a solo lectura el {{ c.soloLecturaDesde | date: 'dd/MM/yyyy' }}</span> }
                     @if (c.enPrueba && c.estado !== 'en_prueba') { <span class="menor">Periodo de prueba</span> }
                   </td>
-                  <td>{{ restante(c) }}@if (c.venceEl) { <span class="menor">{{ c.venceEl | date: 'dd/MM/yyyy' }}</span> }</td>
+                  <td>{{ restante(c.diasRestantes) }}@if (c.venceEl) { <span class="menor">{{ c.venceEl | date: 'dd/MM/yyyy' }}</span> }</td>
                   <td>
                     @if (c.plan; as p) {
                       <progress max="100" [value]="uso(c)" [class.agotado]="uso(c) >= 80" [attr.aria-label]="'Cupo de IA usado por ' + c.nombre"></progress>

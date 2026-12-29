@@ -1,0 +1,20 @@
+<form class="formulario" (ngSubmit)="enviar()">
+  @if (error()) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>{{ error() }}</span></div>
+  }
+  <p>Se eliminarán para siempre <strong>{{ resumir(datos()) }}</strong>. Nadie podrá recuperarlos desde el sistema.</p>
+  @if (sinCopia()) { <p><strong>Aún no descargaste una copia.</strong> Si puedes necesitar algo, cancela y descárgala antes.</p> }
+  <p class="nota">Las copias de seguridad del servidor los conservan hasta que se renuevan.</p>
+  <div class="form-group">
+    <label class="form-label" for="borrar-palabra">Escribe {{ palabra }}</label>
+    <input id="borrar-palabra" name="confirmacion" type="text" autocomplete="off" class="form-control" [ngModel]="confirmacion()" (ngModelChange)="confirmacion.set($event)" [disabled]="enviando()" />
+  </div>
+  <div class="form-group">
+    <label class="form-label" for="borrar-clave">Tu contraseña</label>
+    <input id="borrar-clave" name="contrasena" type="password" autocomplete="current-password" class="form-control" [ngModel]="contrasena()" (ngModelChange)="contrasena.set($event)" [disabled]="enviando()" />
+  </div>
+  <div class="acciones">
+    <button type="button" class="btn btn-secondary" (click)="cerrar.emit()" [disabled]="enviando()">Cancelar</button>
+    <button type="submit" class="btn btn-danger" [disabled]="enviando()"><i-lucide name="trash-2" [size]="16"></i-lucide><span>{{ enviando() ? 'Borrando...' : 'Borrar para siempre' }}</span></button>
+  </div>
+</form>

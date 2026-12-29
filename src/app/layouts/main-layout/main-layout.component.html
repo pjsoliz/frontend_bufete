@@ -13,6 +13,7 @@
     <div class="sidebar-overlay" [class.active]="menuMovilAbierto()" (click)="cerrarMenuMovil()"></div>
 
     <main class="content-area">
+      @if (esAbogado) { <app-aviso-suscripcion /> }
       <router-outlet></router-outlet>
     </main>
   </div>

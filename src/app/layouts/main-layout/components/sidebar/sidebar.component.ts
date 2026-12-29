@@ -25,6 +25,8 @@ const SOPORTE: EnlaceMenu[] = [
   { ruta: '/ayuda', icono: 'help-circle', texto: 'Centro de Ayuda', ayuda: 'Centro de ayuda' }
 ];
 
+const SOPORTE_ABOGADO: EnlaceMenu[] = [{ ruta: '/mi-suscripcion', icono: 'credit-card', texto: 'Mi suscripción', ayuda: 'Mi suscripción y mis datos' }, ...SOPORTE];
+
 @Component({
   standalone: true,
   selector: 'app-sidebar',
@@ -46,7 +48,7 @@ export class SidebarComponent implements OnInit {
   /** Pide plegar o desplegar el menú (escritorio). */
   readonly alternar = output<void>();
 
-  readonly soporte = SOPORTE;
+  readonly soporte = computed(() => (this.isAdmin() ? SOPORTE : SOPORTE_ABOGADO));
 
   readonly currentUser = signal<UserPayload | null>(this.authService.getUser());
   readonly userRole = signal<string>(this.authService.getUserRole() || '');

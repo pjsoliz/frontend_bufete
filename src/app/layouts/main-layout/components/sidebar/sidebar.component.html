@@ -30,7 +30,7 @@
 
     <div class="nav-group nav-group-bottom">
       <div class="divider-dorado"></div>
-      @for (e of soporte; track e.ruta) {
+      @for (e of soporte(); track e.ruta) {
         <a [routerLink]="e.ruta" routerLinkActive="active" class="nav-item" [attr.title]="e.ayuda" (click)="navegado.emit()">
           <span class="nav-icon-wrapper"><i-lucide [name]="e.icono" [size]="20"></i-lucide></span>
           <span class="nav-text">{{ e.texto }}</span>

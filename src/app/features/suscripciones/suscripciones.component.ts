@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, forkJoin, startWith, switchMap } from 'rxjs';
 import { LucideAngularModule } from 'lucide-angular';
-import { CuentaSuscripcion, ESTADOS_SUSCRIPCION, EstadoSuscripcion, Plan } from '../../core/models/suscripcion.model';
+import { CuentaSuscripcion, ESTADOS_SUSCRIPCION, EstadoSuscripcion, Plan, porcentajeIa, textoRestante } from '../../core/models/suscripcion.model';
 import { SuscripcionesService } from '../../core/services/suscripciones.service';
 import { SwalService } from '../../core/services/swal.service';
 import { ModalComponent } from '../../shared/modal/modal.component';
@@ -84,17 +84,6 @@ export class SuscripcionesComponent {
     this.cargar();
   }
 
-  restante(c: CuentaSuscripcion): string {
-    const d = c.diasRestantes;
-    if (d === null) return 'Sin fecha';
-    if (d === 0) return 'Vence hoy';
-    const dias = `${Math.abs(d)} ${Math.abs(d) === 1 ? 'día' : 'días'}`;
-    return d > 0 ? `Quedan ${dias}` : `Venció hace ${dias}`;
-  }
-
-  /** Porcentaje del cupo mensual de IA consumido (0 a 100). */
-  uso(c: CuentaSuscripcion): number {
-    if (!c.plan) return 0;
-    return c.plan.tokensMes === 0 ? 100 : Math.min(100, Math.round((c.tokensUsados / c.plan.tokensMes) * 100));
-  }
+  readonly restante = textoRestante;
+  readonly uso = porcentajeIa;
 }

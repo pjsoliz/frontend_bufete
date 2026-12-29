@@ -1,0 +1,95 @@
+<div class="pagina fade-in">
+  <header class="cabecera-pagina">
+    <div>
+      <div class="cabecera-ceja"><i-lucide name="credit-card" [size]="14"></i-lucide><span>Cuenta</span></div>
+      <h1>Mi suscripción</h1>
+      <p>Tu plan, tus pagos y el control de tus datos.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="estado-pagina">
+      <i-lucide name="alert-triangle" [size]="28"></i-lucide>
+      <p>No se pudo cargar tu suscripción.</p>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (datos() && suscripcion(); as s) {
+    <section class="card tarjeta" aria-labelledby="t-plan">
+      <div class="titulo">
+        <h2 id="t-plan">{{ s.plan ? 'Plan ' + s.plan.nombre : 'Sin plan asignado' }}</h2>
+        <span class="badge" [class]="estados[s.estado].clase">{{ s.fase === 'lectura' ? 'Solo lectura' : estados[s.estado].texto }}</span>
+      </div>
+      @if (s.plan; as p) {
+        <dl class="datos">
+          <div><dt>Precio</dt><dd>Bs {{ p.precioMensual | number: '1.2-2' }} al mes</dd></div>
+          <div><dt>{{ s.enPrueba ? 'Fin de la prueba' : 'Vencimiento' }}</dt><dd>{{ s.venceEl | date: 'dd/MM/yyyy' }}<small>{{ restante() }}</small></dd></div>
+          <div>
+            <dt>IA usada este mes</dt>
+            <dd>{{ uso() }} %
+              <progress max="100" [value]="uso()" [class.agotado]="uso() >= 80" aria-label="Cupo de IA usado este mes"></progress>
+              <small>{{ s.tokensUsados | number }} de {{ p.tokensMes | number }} tokens. Se renueva el día 1.</small>
+            </dd>
+          </div>
+        </dl>
+      }
+      <div class="renovar">
+        <h3>Cómo renovar</h3>
+        <p>{{ s.contacto ?? 'Escribe al administrador de la plataforma para pagar. Cuando registre tu pago, los meses se suman a lo que te quede.' }}</p>
+        <p class="nota">Al vencer, la IA se pausa y tienes 7 días para renovar con todo lo demás abierto. Después la cuenta queda en solo lectura: consultas y exportas, pero no guardas cambios. No se borra nada.</p>
+      </div>
+    </section>
+
+    <section class="card tarjeta" aria-labelledby="t-pagos">
+      <h2 id="t-pagos">Pagos</h2>
+      @if (pagos().length > 0) {
+        <div class="table-container"><div class="table-responsive" tabindex="0" role="region" aria-label="Pagos">
+          <table class="table">
+            <thead><tr><th>Fecha</th><th>Plan</th><th>Monto</th><th>Forma</th><th>Cubre</th></tr></thead>
+            <tbody>
+              @for (p of pagos(); track p.id) {
+                <tr>
+                  <td>{{ p.pagadoEl | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ p.plan }} · {{ p.meses }} {{ p.meses === 1 ? 'mes' : 'meses' }}</td>
+                  <td>Bs {{ p.monto | number: '1.2-2' }} @if (p.anulado) { <span class="badge badge-danger">Anulado</span> }</td>
+                  <td>{{ metodos[p.metodo] }}@if (p.referencia) { <small>{{ p.referencia }}</small> }</td>
+                  <td>{{ p.cubreDesde | date: 'dd/MM/yyyy' }} al {{ p.cubreHasta | date: 'dd/MM/yyyy' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div></div>
+      } @else { <p class="nota">Todavía no hay pagos registrados.</p> }
+    </section>
+
+    @if (datos(); as d) {
+      <section class="card tarjeta" aria-labelledby="t-datos">
+        <h2 id="t-datos">Mis datos</h2>
+        <p>Tienes {{ resumir(d) }} con el agente. Son tuyos: puedes llevártelos cuando quieras, también con la suscripción vencida.</p>
+        <div class="accion">
+          <div>
+            <h3>Descargar una copia</h3>
+            <p class="nota">Un ZIP con tablas para Excel, tus documentos, los escritos en Word y las conversaciones.
+              @if (s.ultimaExportacion) { Última copia: {{ s.ultimaExportacion | date: 'dd/MM/yyyy HH:mm' }}. } @else { Aún no descargaste ninguna. }</p>
+          </div>
+          <button type="button" class="btn btn-primary" (click)="dialogo.set('exportar')" [disabled]="vacio()"><i-lucide name="download" [size]="16"></i-lucide><span>Descargar copia</span></button>
+        </div>
+        <div class="accion">
+          <div>
+            <h3>Borrar todos mis datos</h3>
+            <p class="nota">Elimina para siempre clientes, casos, citas, documentos y conversaciones. Tu cuenta y tus pagos se conservan.</p>
+          </div>
+          <button type="button" class="btn btn-danger" (click)="dialogo.set('borrar')" [disabled]="vacio()"><i-lucide name="trash-2" [size]="16"></i-lucide><span>Borrar mis datos</span></button>
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="estado-pagina"><div class="spinner spinner-gold"></div><p>Cargando tu suscripción...</p></div>
+  }
+</div>
+
+<app-modal [abierto]="dialogo() !== null" [titulo]="dialogo() === 'borrar' ? 'Borrar todos mis datos' : 'Descargar una copia'" tamano="sm" (cerrado)="dialogo.set(null)">
+  @switch (dialogo()) {
+    @case ('exportar') { <app-exportar-form (cerrar)="dialogo.set(null)" (exportado)="alExportar()" /> }
+    @case ('borrar') { @if (datos(); as d) { <app-borrar-form [datos]="d" [sinCopia]="!suscripcion()?.ultimaExportacion" (cerrar)="dialogo.set(null)" (borrado)="alBorrar($event)" /> } }
+  }
+</app-modal>

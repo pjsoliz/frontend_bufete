@@ -1,0 +1,26 @@
+@if (suscripcion(); as s) {
+  @if (s.fase === 'lectura') {
+    <div class="aviso aviso-peligro" role="status">
+      <i-lucide name="lock" [size]="16"></i-lucide>
+      <p><strong>Cuenta en solo lectura.</strong> Tu suscripción venció el {{ s.venceEl | date: 'dd/MM/yyyy' }}. Puedes consultar y exportar todo, pero no guardar cambios.</p>
+      <a routerLink="/mi-suscripcion">Cómo renovar</a>
+    </div>
+  } @else if (s.fase === 'gracia') {
+    <div class="aviso aviso-peligro" role="status">
+      <i-lucide name="alert-triangle" [size]="16"></i-lucide>
+      @if (s.venceEl) {
+        <p><strong>Tu suscripción venció el {{ s.venceEl | date: 'dd/MM/yyyy' }}.</strong> La IA está en pausa. Si no renuevas, el {{ s.soloLecturaDesde | date: 'dd/MM/yyyy' }} la cuenta pasa a solo lectura.</p>
+      } @else {
+        <p><strong>Tu cuenta no tiene un plan asignado.</strong> La IA está en pausa; lo demás funciona con normalidad.</p>
+      }
+      <a routerLink="/mi-suscripcion">Cómo renovar</a>
+    </div>
+  } @else if (porVencer()) {
+    <div class="aviso" role="status">
+      <i-lucide name="clock" [size]="16"></i-lucide>
+      <p><strong>Tu {{ s.enPrueba ? 'periodo de prueba' : 'suscripción' }} {{ cuando() }}</strong> ({{ s.venceEl | date: 'dd/MM/yyyy' }}).</p>
+      <a routerLink="/mi-suscripcion">Cómo renovar</a>
+      <button type="button" (click)="cerrar()" aria-label="Cerrar aviso"><i-lucide name="x" [size]="16"></i-lucide></button>
+    </div>
+  }
+}

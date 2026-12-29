@@ -43,6 +43,12 @@ export const SECCIONES: readonly SeccionAyuda[] = [
     { pregunta: '¿Qué veo en Analíticas?', respuesta: 'Arriba, lo que vence en los próximos 15 días (plazos, audiencias y citas), los plazos vencidos, las citas sin resultado y los casos sin movimiento. Abajo, tus casos, citas y uso del asistente por periodo.' },
     { pregunta: '¿Qué es un caso sin movimiento?', respuesta: 'Un caso abierto que lleva varios días sin actuaciones ni cambios. Ábrelo desde la lista para ponerlo al día.' }
   ] },
+  { id: 'mi-suscripcion', titulo: 'Mi suscripción y mis datos', icono: 'credit-card', preguntas: [
+    { pregunta: '¿Qué pasa si no renuevo a tiempo?', respuesta: 'La IA se pausa al vencer. Durante 7 días sigues trabajando con todo lo demás; después la cuenta queda en solo lectura: consultas y exportas, pero no guardas cambios. No se borra nada y al renovar todo vuelve a funcionar.' },
+    { pregunta: '¿Cómo renuevo?', respuesta: 'En «Mi suscripción» está cómo pagar. Si renuevas antes de vencer no pierdes días: los meses se suman a los que te quedan.' },
+    { pregunta: '¿Puedo llevarme mis datos?', respuesta: 'Sí, cuando quieras. En «Mi suscripción» pulsa «Descargar copia»: recibes un ZIP con tablas para Excel, tus documentos, los escritos en Word y las conversaciones.' },
+    { pregunta: '¿Puedo borrar todos mis datos?', respuesta: 'Sí, en «Mi suscripción», con tu contraseña. Es definitivo: descarga antes una copia. Tu cuenta y tus pagos se conservan.' }
+  ] },
   { id: 'configuracion', titulo: 'Configuración', icono: 'settings', preguntas: [
     { pregunta: '¿Cómo cambio mi contraseña?', respuesta: 'En Configuración, pestaña Seguridad, escribe la actual y la nueva (mínimo 10 caracteres). Al guardar se cerrará tu sesión y tendrás que entrar de nuevo.' },
     { pregunta: '¿Qué hago si olvidé mi contraseña?', respuesta: 'Pide al administrador un enlace de acceso. Con él creas tú la contraseña nueva: el administrador nunca la ve.' },
@@ -63,13 +69,13 @@ export const PASOS_ADMIN: readonly { titulo: string; detalle: string }[] = [
 export const SECCIONES_ADMIN: readonly SeccionAyuda[] = [
   { id: 'cuentas', titulo: 'Cuentas', icono: 'users', preguntas: [
     { pregunta: '¿Puedo ver los casos o clientes de un abogado?', respuesta: 'No. Son información confidencial entre el abogado y sus clientes: el servidor te los niega aunque conozcas la dirección.' },
-    { pregunta: '¿Cómo quito el acceso a quien no paga?', respuesta: 'En Cuentas pulsa «Suspender Acceso». Sale del sistema al momento y no se borra nada; al reactivar la cuenta encuentra todo como lo dejó.' },
-    { pregunta: '¿Por qué no puedo eliminar una cuenta?', respuesta: 'Una cuenta con expedientes no se elimina, porque se perderían datos de clientes. Suspéndela.' },
+    { pregunta: '¿Cómo quito el acceso a quien no paga?', respuesta: 'A los 7 días de vencer queda sola en solo lectura. Para cortar del todo, en Cuentas pulsa «Suspender Acceso»: tampoco podrá descargar sus datos. Sale del sistema al momento y no se borra nada; al reactivar la cuenta encuentra todo como lo dejó.' },
+    { pregunta: '¿Por qué no puedo eliminar una cuenta?', respuesta: 'Una cuenta con expedientes no se elimina, porque se perderían datos de clientes. Suspéndela, o pide al abogado que borre sus datos desde «Mi suscripción».' },
     { pregunta: 'Un abogado olvidó su contraseña, ¿qué hago?', respuesta: 'En Cuentas pulsa la llave «Enlace de acceso» y envíale el enlace. Su contraseña anterior sigue valiendo hasta que lo use.' }
   ] },
   { id: 'suscripciones', titulo: 'Suscripciones', icono: 'credit-card', preguntas: [
     { pregunta: '¿El sistema cobra solo?', respuesta: 'No. Cobras tú por QR, transferencia o efectivo y lo anotas con «Registrar pago». Los meses se suman al final de lo que ya tenía pagado.' },
-    { pregunta: '¿Qué pasa cuando vence una suscripción?', respuesta: 'Se apaga la IA de esa cuenta. El abogado sigue entrando a sus casos. Si quieres cortar también el acceso, suspende la cuenta en Cuentas.' },
+    { pregunta: '¿Qué pasa cuando vence una suscripción?', respuesta: 'Se apaga la IA. Tras 7 días de gracia la cuenta queda en solo lectura: el abogado consulta y exporta lo suyo, pero no guarda cambios. Al registrar su pago vuelve a la normalidad.' },
     { pregunta: '¿Cómo cambio precios o el cupo de IA?', respuesta: 'En Suscripciones pulsa «Planes y precios». El cupo nuevo vale desde ese momento y los pagos ya registrados no cambian.' },
     { pregunta: 'Registré mal un pago, ¿qué hago?', respuesta: 'Abre «Pagos» en su fila y anula el último. La suscripción vuelve a como estaba y la anulación queda en el historial.' }
   ] },
