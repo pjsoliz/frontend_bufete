@@ -1,7 +1,11 @@
 <div class="enlace">
   @if (error()) {
-    <div class="alert alert-danger" role="alert"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>No se pudo generar el enlace.</span></div>
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>{{ error() }}</span></div>
     <button type="button" class="btn btn-secondary" (click)="generar()">Reintentar</button>
+  } @else if (enlace()?.enviadoA; as correo) {
+    <div class="alert alert-success" role="status"><i-lucide name="mail" [size]="18"></i-lucide><span>Enlace enviado a <strong>{{ correo }}</strong>.</span></div>
+    <p>{{ nombre() }} creará su contraseña al abrirlo. Vale una sola vez y caduca el {{ enlace()?.caduca | date: 'd/MM/yyyy HH:mm' }}. Si no le llega, que revise la carpeta de spam y que el correo de la cuenta esté bien escrito.</p>
+    <div class="enlace-pie"><button type="button" class="btn btn-secondary" (click)="cerrar.emit()">Listo</button></div>
   } @else if (enlace(); as e) {
     <p>Envía este enlace a <strong>{{ nombre() }}</strong>. Al abrirlo creará su contraseña; tú no la verás.</p>
     <div class="enlace-fila">

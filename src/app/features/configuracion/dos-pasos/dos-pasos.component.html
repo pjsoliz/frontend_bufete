@@ -1,0 +1,80 @@
+<section class="dos-pasos" aria-labelledby="t-dos-pasos">
+  <h2 id="t-dos-pasos" class="config-subtitulo titulo-icono"><i-lucide name="shield-check" [size]="20"></i-lucide><span>Verificación en dos pasos</span></h2>
+  @if (error()) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ error() }}</span></div>
+  }
+
+  @switch (paso()) {
+    @case ('estado') {
+      @if (estado(); as e) {
+        @if (e.activo) {
+          <p class="config-ayuda"><span class="badge badge-success">Activa</span> desde el {{ e.activadoEn | date: 'dd/MM/yyyy' }}. Te quedan {{ e.codigosRestantes }} códigos de respaldo.
+            @if (e.codigosRestantes < 3) { <strong>Para tener códigos nuevos, desactívala y vuelve a activarla.</strong> }</p>
+          <div class="config-acciones"><button type="button" class="btn btn-secondary" (click)="ir('desactivar')">Desactivar</button></div>
+        } @else {
+          <p class="config-ayuda">Además de tu contraseña, al entrar se pedirá un código de tu teléfono. Así nadie entra a tu cuenta aunque conozca la contraseña. Necesitas una app como Google Authenticator, Microsoft Authenticator o Authy.</p>
+          <div class="config-acciones"><button type="button" class="btn btn-primary" (click)="ir('contrasena')">Activar</button></div>
+        }
+      } @else if (error()) {
+        <div class="config-acciones"><button type="button" class="btn btn-secondary" (click)="cargar()">Reintentar</button></div>
+      }
+    }
+    @case ('contrasena') {
+      <form (ngSubmit)="iniciar()">
+        <div class="form-group">
+          <label class="form-label" for="dp-clave">Tu contraseña</label>
+          <input id="dp-clave" name="contrasena" type="password" autocomplete="current-password" class="form-control" [ngModel]="contrasena()" (ngModelChange)="contrasena.set($event)" />
+        </div>
+        <div class="config-acciones">
+          <button type="button" class="btn btn-secondary" (click)="ir('estado')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="enviando() || !contrasena()">Continuar</button>
+        </div>
+      </form>
+    }
+    @case ('escanear') {
+      @if (secreto(); as s) {
+        <form (ngSubmit)="activar()">
+          <ol class="pasos">
+            <li>Abre la app de códigos en tu teléfono y escanea esta imagen.
+              <img class="qr" [src]="s.qr" width="220" height="220" alt="Código QR para la app de códigos" />
+              <span class="config-ayuda">¿No puedes escanearla? Escribe esta clave en la app: <code>{{ s.secreto }}</code></span>
+            </li>
+            <li><label for="dp-codigo">Escribe el código de 6 dígitos que muestra la app.</label>
+              <input id="dp-codigo" name="codigo" type="text" inputmode="numeric" maxlength="7" autocomplete="one-time-code" class="form-control" [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
+            </li>
+          </ol>
+          <div class="config-acciones">
+            <button type="button" class="btn btn-secondary" (click)="ir('estado')">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="enviando() || !codigo()">Activar</button>
+          </div>
+        </form>
+      }
+    }
+    @case ('respaldo') {
+      <div class="alert alert-success" role="status"><i-lucide name="check-circle" [size]="16"></i-lucide><span>Verificación activada. Se cerraron tus otras sesiones.</span></div>
+      <p><strong>Guarda estos códigos ahora: no se vuelven a mostrar.</strong> Si pierdes el teléfono, cada uno te deja entrar una vez. No los guardes en ese mismo teléfono.</p>
+      <ul class="codigos">@for (c of codigos(); track c) { <li><code>{{ c }}</code></li> }</ul>
+      <div class="config-acciones">
+        <button type="button" class="btn btn-secondary" (click)="descargarCodigos()"><i-lucide name="download" [size]="16"></i-lucide><span>Descargar</span></button>
+        <button type="button" class="btn btn-primary" (click)="ir('estado')">Ya los guardé</button>
+      </div>
+    }
+    @case ('desactivar') {
+      <form (ngSubmit)="desactivar()">
+        <p class="config-ayuda">Tu cuenta quedará protegida solo por la contraseña.</p>
+        <div class="form-group">
+          <label class="form-label" for="dp-clave-fin">Tu contraseña</label>
+          <input id="dp-clave-fin" name="contrasena" type="password" autocomplete="current-password" class="form-control" [ngModel]="contrasena()" (ngModelChange)="contrasena.set($event)" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dp-codigo-fin">Código de la app o de respaldo</label>
+          <input id="dp-codigo-fin" name="codigo" type="text" maxlength="12" autocomplete="one-time-code" class="form-control" [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
+        </div>
+        <div class="config-acciones">
+          <button type="button" class="btn btn-secondary" (click)="ir('estado')">Cancelar</button>
+          <button type="submit" class="btn btn-danger" [disabled]="enviando() || !contrasena() || !codigo()">Desactivar</button>
+        </div>
+      </form>
+    }
+  }
+</section>

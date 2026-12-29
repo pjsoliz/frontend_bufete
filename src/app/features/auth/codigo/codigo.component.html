@@ -1,0 +1,12 @@
+@if (error()) {
+  <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="18"></i-lucide><span>{{ error() }}</span></div>
+}
+<form (ngSubmit)="enviar()" class="login-form">
+  <div class="form-group">
+    <label class="form-label" for="codigo"><i-lucide name="smartphone" [size]="15"></i-lucide><span>Código de verificación</span></label>
+    <input #campo id="codigo" name="codigo" type="text" inputmode="text" maxlength="12" autocomplete="one-time-code" class="form-control" aria-describedby="codigo-ayuda" [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
+    <small id="codigo-ayuda" class="acceso-ayuda">Los 6 dígitos de tu app de códigos. Si no tienes el teléfono, usa uno de tus códigos de respaldo.</small>
+  </div>
+  <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="enviando()"><i-lucide name="shield-check" [size]="18"></i-lucide><span>{{ enviando() ? 'Comprobando...' : 'Verificar y entrar' }}</span></button>
+  <button type="button" class="btn btn-secondary btn-block" (click)="volver.emit('')">Volver</button>
+</form>

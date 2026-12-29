@@ -11,6 +11,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
       },
       {
+        path: 'recuperar', title: 'Recuperar contraseña · Genesis Integrales',
+        loadComponent: () => import('./features/auth/recuperar/recuperar.component').then(m => m.RecuperarComponent)
+      },
+      {
         path: 'acceso', title: 'Crear contraseña · Genesis Integrales',
         loadComponent: () => import('./features/auth/acceso/acceso.component').then(m => m.AccesoComponent)
       },

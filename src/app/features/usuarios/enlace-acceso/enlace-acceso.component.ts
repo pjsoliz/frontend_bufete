@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideAngularModule } from 'lucide-angular';
 import { EnlaceAcceso, UsuariosService } from '../../../core/services/usuarios.service';
@@ -22,21 +23,21 @@ export class EnlaceAccesoComponent implements OnInit {
   readonly cerrar = output<void>();
 
   readonly enlace = signal<EnlaceAcceso | null>(null);
-  readonly error = signal(false);
+  readonly error = signal('');
   readonly copiado = signal(false);
   /** El token va tras «#»: el navegador no lo envía a ningún servidor ni queda en sus registros. */
   readonly direccion = computed(() => {
     const e = this.enlace();
-    return e ? `${window.location.origin}/auth/acceso#${e.token}` : '';
+    return e?.token ? `${window.location.origin}/auth/acceso#${e.token}` : '';
   });
 
   ngOnInit(): void { this.generar(); }
 
   generar(): void {
-    this.error.set(false);
+    this.error.set('');
     this.usuarios.crearEnlaceAcceso(this.usuarioId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (e) => this.enlace.set(e),
-      error: () => this.error.set(true)
+      error: (e: HttpErrorResponse) => this.error.set(e.status === 502 ? 'No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.' : 'No se pudo generar el enlace.')
     });
   }
 

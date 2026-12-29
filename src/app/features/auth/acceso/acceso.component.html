@@ -13,7 +13,7 @@
         <a routerLink="/auth/login" class="btn btn-primary btn-block btn-lg">Ir a iniciar sesión</a>
       }
       @case ('invalido') {
-        <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="18"></i-lucide><span>Este enlace ya se usó, caducó o está incompleto. Pide uno nuevo al administrador.</span></div>
+        <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="18"></i-lucide><span>Este enlace ya se usó, caducó o está incompleto. Pide uno nuevo desde el inicio de sesión o al administrador.</span></div>
         <a routerLink="/auth/login" class="btn btn-secondary btn-block btn-lg">Volver al inicio de sesión</a>
       }
       @default {

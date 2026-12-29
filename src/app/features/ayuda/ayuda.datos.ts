@@ -51,7 +51,7 @@ export const SECCIONES: readonly SeccionAyuda[] = [
   ] },
   { id: 'configuracion', titulo: 'Configuración', icono: 'settings', preguntas: [
     { pregunta: '¿Cómo cambio mi contraseña?', respuesta: 'En Configuración, pestaña Seguridad, escribe la actual y la nueva (mínimo 10 caracteres). Al guardar se cerrará tu sesión y tendrás que entrar de nuevo.' },
-    { pregunta: '¿Qué hago si olvidé mi contraseña?', respuesta: 'Pide al administrador un enlace de acceso. Con él creas tú la contraseña nueva: el administrador nunca la ve.' },
+    { pregunta: '¿Qué hago si olvidé mi contraseña?', respuesta: 'En la pantalla de entrada pulsa «¿Olvidaste tu contraseña?» y recibirás un enlace en tu correo. Si esa opción no aparece, pide al administrador un enlace de acceso; él nunca ve tu contraseña.' },
     { pregunta: '¿Cómo cambio mi nombre o correo?', respuesta: 'En Configuración, pestaña Perfil. Si el correo ya lo usa otra cuenta, el sistema te lo avisará.' },
     { pregunta: '¿Hay tema oscuro?', respuesta: 'Sí. En Configuración, pestaña Preferencias, puedes elegir el tema y dejar el menú lateral plegado.' }
   ] }
@@ -71,7 +71,11 @@ export const SECCIONES_ADMIN: readonly SeccionAyuda[] = [
     { pregunta: '¿Puedo ver los casos o clientes de un abogado?', respuesta: 'No. Son información confidencial entre el abogado y sus clientes: el servidor te los niega aunque conozcas la dirección.' },
     { pregunta: '¿Cómo quito el acceso a quien no paga?', respuesta: 'A los 7 días de vencer queda sola en solo lectura. Para cortar del todo, en Cuentas pulsa «Suspender Acceso»: tampoco podrá descargar sus datos. Sale del sistema al momento y no se borra nada; al reactivar la cuenta encuentra todo como lo dejó.' },
     { pregunta: '¿Por qué no puedo eliminar una cuenta?', respuesta: 'Una cuenta con expedientes no se elimina, porque se perderían datos de clientes. Suspéndela, o pide al abogado que borre sus datos desde «Mi suscripción».' },
-    { pregunta: 'Un abogado olvidó su contraseña, ¿qué hago?', respuesta: 'En Cuentas pulsa la llave «Enlace de acceso» y envíale el enlace. Su contraseña anterior sigue valiendo hasta que lo use.' }
+    { pregunta: 'Un abogado olvidó su contraseña, ¿qué hago?', respuesta: 'Si configuraste el correo, puede recuperarla solo desde la pantalla de entrada. Si no, en Cuentas pulsa la llave «Enlace de acceso» y envíale el enlace. Su contraseña anterior sigue valiendo hasta que lo use.' }
+  ] },
+  { id: 'seguridad', titulo: 'Seguridad de tu cuenta', icono: 'shield-check', preguntas: [
+    { pregunta: '¿Cómo protejo mi cuenta de administrador?', respuesta: 'En Configuración, pestaña Seguridad, activa la verificación en dos pasos. Al entrar se pedirá, además de la contraseña, un código de tu teléfono.' },
+    { pregunta: 'Perdí el teléfono con los códigos, ¿qué hago?', respuesta: 'Entra con uno de tus códigos de respaldo, desactiva la verificación y vuelve a activarla en el teléfono nuevo. Si tampoco los tienes, hay que quitarla desde el servidor.' }
   ] },
   { id: 'suscripciones', titulo: 'Suscripciones', icono: 'credit-card', preguntas: [
     { pregunta: '¿El sistema cobra solo?', respuesta: 'No. Cobras tú por QR, transferencia o efectivo y lo anotas con «Registrar pago». Los meses se suman al final de lo que ya tenía pagado.' },

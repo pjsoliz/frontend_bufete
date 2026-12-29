@@ -1,8 +1,11 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError } from 'rxjs';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { CodigoComponent } from '../codigo/codigo.component';
 import { StorageService } from '../../../core/services/storage.service';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -14,7 +17,7 @@ interface HttpErrorResponse {
 @Component({
   standalone: true,
   selector: 'app-login',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideAngularModule, CodigoComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -24,16 +27,21 @@ export class LoginComponent implements OnInit {
   private authService = inject(AuthService);
   private storage = inject(StorageService);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
 
   loginForm!: FormGroup;
   readonly loading = signal(false);
   readonly showPassword = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
+  /** Con valor, la contraseña ya se comprobó y falta el código de dos pasos. */
+  readonly desafio = signal('');
+  readonly recuperarPorCorreo = signal(false);
 
   ngOnInit(): void {
     this.initForm();
     this.checkAutoLogin();
+    this.authService.opciones().pipe(catchError(() => EMPTY), takeUntilDestroyed(this.destroyRef)).subscribe(o => this.recuperarPorCorreo.set(o.recuperarPorCorreo));
   }
 
   private initForm(): void {
@@ -62,17 +70,12 @@ export class LoginComponent implements OnInit {
     this.errorMessage.set('');
     this.successMessage.set('');
 
-    const { email, password, remember } = this.loginForm.value;
+    const { email, password } = this.loginForm.value;
 
     this.authService.login({ email, password }).subscribe({
-      next: () => {
-        this.successMessage.set('¡Inicio de sesión exitoso!');
-        if (remember) {
-          this.storage.setItem('rememberedEmail', email);
-        } else {
-          this.storage.removeItem('rememberedEmail');
-        }
-        setTimeout(() => { this.loading.set(false); this.router.navigate(['/analiticas']); }, 500);
+      next: (r) => {
+        if ('requiereCodigo' in r) { this.loading.set(false); this.desafio.set(r.desafio); return; }
+        this.entrar();
       },
       error: (error: HttpErrorResponse) => {
         this.loading.set(false);
@@ -80,6 +83,23 @@ export class LoginComponent implements OnInit {
         setTimeout(() => this.errorMessage.set(''), 5000);
       }
     });
+  }
+
+  entrar(): void {
+    const { email, remember } = this.loginForm.value;
+    this.successMessage.set('¡Inicio de sesión exitoso!');
+    if (remember) {
+      this.storage.setItem('rememberedEmail', email);
+    } else {
+      this.storage.removeItem('rememberedEmail');
+    }
+    setTimeout(() => { this.loading.set(false); this.router.navigate(['/analiticas']); }, 500);
+  }
+
+  volverAContrasena(motivo: string): void {
+    this.desafio.set('');
+    this.loginForm.patchValue({ password: '' });
+    this.errorMessage.set(motivo);
   }
 
   private getErrorMessage(error: HttpErrorResponse): string {

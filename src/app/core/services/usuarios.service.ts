@@ -15,7 +15,8 @@ export interface Usuario {
 }
 
 /** Enlace de un solo uso con el que el dueño de la cuenta crea su contraseña. */
-export interface EnlaceAcceso { token: string; caduca: string; }
+/** `enviadoA` si salió por correo; `token` si hay que entregarlo a mano. */
+export interface EnlaceAcceso { caduca: string; token?: string; enviadoA?: string; }
 
 /** Sin contraseña: la crea el dueño de la cuenta. */
 export interface UsuarioCreate {

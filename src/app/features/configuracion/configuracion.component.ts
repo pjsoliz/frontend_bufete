@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { SwalService } from '../../core/services/swal.service';
 import { PreferenciasService, TemaInterfaz } from '../../core/services/preferencias.service';
+import { DosPasosComponent } from './dos-pasos/dos-pasos.component';
 import { LucideAngularModule } from 'lucide-angular';
 
 interface PerfilForm { nombreCompleto: string; email: string; actual: string; }
@@ -18,7 +19,7 @@ const FORM_SEGURIDAD_VACIO: SeguridadForm = { passwordActual: '', passwordNuevo:
 @Component({
   standalone: true,
   selector: 'app-configuracion',
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, DosPasosComponent],
   templateUrl: './configuracion.component.html',
   styleUrls: ['./configuracion.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -33,6 +34,7 @@ export class ConfiguracionComponent implements OnInit {
     { id: 'seguridad', texto: 'Seguridad', icono: 'lock' },
     { id: 'preferencias', texto: 'Preferencias', icono: 'sliders-horizontal' }
   ];
+  readonly esAdmin = this.authService.isAdmin();
   readonly pestana = signal<PestanaConfig>('perfil');
 
   readonly currentUser = signal<CurrentUser | null>(null);

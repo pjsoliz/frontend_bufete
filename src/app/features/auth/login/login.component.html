@@ -26,13 +26,16 @@
       </div>
     }
 
+    @if (desafio()) {
+      <app-codigo [desafio]="desafio()" (aceptado)="entrar()" (volver)="volverAContrasena($event)" />
+    } @else {
     <!-- Formulario de Autenticación -->
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
       <!-- Usuario / Correo -->
       <div class="form-group">
         <label class="form-label" for="login-email">
           <i-lucide name="user" [size]="15"></i-lucide>
-          <span>Usuario o Correo Institucional</span>
+          <span>Correo de tu cuenta</span>
         </label>
         <div class="input-group">
           <i-lucide name="user" class="input-icon" [size]="17"></i-lucide>
@@ -42,7 +45,7 @@
             formControlName="email"
             class="form-control"
             [class.is-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
-            placeholder="admin o admin@genesis.com"
+            placeholder="tu-correo@ejemplo.com"
             autocomplete="username"
           />
         </div>
@@ -108,7 +111,11 @@
           <span class="checkbox-label">Recordar credenciales</span>
         </label>
       </div>
-      <p class="olvido-ayuda">Si olvidaste tu contraseña, pide al administrador un enlace para crear otra.</p>
+      @if (recuperarPorCorreo()) {
+        <p class="olvido-ayuda"><a routerLink="/auth/recuperar">¿Olvidaste tu contraseña?</a></p>
+      } @else {
+        <p class="olvido-ayuda">Si olvidaste tu contraseña, pide al administrador un enlace para crear otra.</p>
+      }
 
       <!-- Botón de Entrada (Apple Physics Button) -->
       <button
@@ -125,6 +132,7 @@
         }
       </button>
     </form>
+    }
 
     <!-- Footer de Tarjeta -->
     <div class="login-footer">
