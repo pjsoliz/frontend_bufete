@@ -1,0 +1,18 @@
+<app-modal [abierto]="abierto()" titulo="Términos y privacidad" tamano="md" [fijo]="true">
+  @if (abierto()) {
+    <p>Para seguir usando Genesis Integrales, lee y acepta estos textos. Explican qué puedes esperar del servicio y cómo se protegen tus datos y los de tus clientes.</p>
+    <ul class="textos">
+      <li><a routerLink="/legal/terminos" target="_blank"><i-lucide name="file-text" [size]="18"></i-lucide><span>Términos y condiciones (se abre aparte)</span></a></li>
+      <li><a routerLink="/legal/privacidad" target="_blank"><i-lucide name="lock" [size]="18"></i-lucide><span>Política de privacidad (se abre aparte)</span></a></li>
+    </ul>
+    @if (error()) {
+      <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="16"></i-lucide><span>{{ error() }}</span></div>
+    }
+    <label class="acepto"><input type="checkbox" [checked]="leido()" (change)="leido.set(!leido())" /><span>He leído y acepto los términos y la política de privacidad.</span></label>
+    <p class="nota">¿No estás de acuerdo? Puedes <a routerLink="/mi-suscripcion">descargar o borrar tus datos</a>.</p>
+    <div class="acciones">
+      <button type="button" class="btn btn-secondary" (click)="salir()">Salir</button>
+      <button type="button" class="btn btn-primary" [disabled]="!leido() || enviando()" (click)="aceptar()">{{ enviando() ? 'Guardando...' : 'Aceptar y continuar' }}</button>
+    </div>
+  }
+</app-modal>

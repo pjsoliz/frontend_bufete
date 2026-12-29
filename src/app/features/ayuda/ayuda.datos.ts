@@ -45,6 +45,8 @@ export const SECCIONES: readonly SeccionAyuda[] = [
   ] },
   { id: 'mi-suscripcion', titulo: 'Mi suscripción y mis datos', icono: 'credit-card', preguntas: [
     { pregunta: '¿Qué pasa si no renuevo a tiempo?', respuesta: 'La IA se pausa al vencer. Durante 7 días sigues trabajando con todo lo demás; después la cuenta queda en solo lectura: consultas y exportas, pero no guardas cambios. No se borra nada y al renovar todo vuelve a funcionar.' },
+    { pregunta: '¿Me avisarán antes de vencer?', respuesta: 'Sí: verás un aviso en el sistema 7, 3 y 1 días antes. Si la plataforma tiene activado el correo, también lo recibirás ahí.' },
+    { pregunta: '¿Dónde leo los términos y la política de privacidad?', respuesta: 'En la pantalla de entrada, abajo: «Términos» y «Privacidad». Si cambian, se te pedirá aceptarlos de nuevo al entrar.' },
     { pregunta: '¿Cómo renuevo?', respuesta: 'En «Mi suscripción» está cómo pagar. Si renuevas antes de vencer no pierdes días: los meses se suman a los que te quedan.' },
     { pregunta: '¿Puedo llevarme mis datos?', respuesta: 'Sí, cuando quieras. En «Mi suscripción» pulsa «Descargar copia»: recibes un ZIP con tablas para Excel, tus documentos, los escritos en Word y las conversaciones.' },
     { pregunta: '¿Puedo borrar todos mis datos?', respuesta: 'Sí, en «Mi suscripción», con tu contraseña. Es definitivo: descarga antes una copia. Tu cuenta y tus pagos se conservan.' }

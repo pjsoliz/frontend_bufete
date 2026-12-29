@@ -26,6 +26,10 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'legal/:documento', title: 'Términos y privacidad · Genesis Integrales',
+    loadComponent: () => import('./features/legal/legal.component').then(m => m.LegalComponent)
+  },
+  {
     path: '',
     loadComponent: () => import('./layouts/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
     canActivate: [authGuard],

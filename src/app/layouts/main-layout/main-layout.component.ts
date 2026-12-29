@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
 import { AvisoSuscripcionComponent } from './components/aviso-suscripcion/aviso-suscripcion.component';
+import { AceptarLegalComponent } from './components/aceptar-legal/aceptar-legal.component';
 import { AuthService } from '../../core/services/auth.service';
 import { MiCuentaService } from '../../core/services/mi-cuenta.service';
 import { ActividadAgenteService } from '../../core/services/actividad-agente.service';
@@ -13,7 +14,7 @@ const CONSULTA_MOVIL = '(max-width: 768px)';
 @Component({
   standalone: true,
   selector: 'app-main-layout',
-  imports: [RouterOutlet, NavbarComponent, SidebarComponent, AvisoSuscripcionComponent],
+  imports: [RouterOutlet, NavbarComponent, SidebarComponent, AvisoSuscripcionComponent, AceptarLegalComponent],
   templateUrl: './main-layout.component.html',
   styleUrls: ['./main-layout.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

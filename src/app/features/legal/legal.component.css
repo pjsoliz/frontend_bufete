@@ -1,0 +1,10 @@
+.legal { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; line-height: 1.65; color: var(--color-texto-principal); }
+.legal-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-borde); font-size: 0.875rem; }
+.legal-nav a { color: var(--color-texto-secundario); }
+.legal-nav a:first-child { margin-right: auto; font-weight: 600; color: var(--color-texto-principal); }
+h1 { margin: 0 0 0.5rem; }
+h2 { margin: 2rem 0 0.5rem; font-size: 1.125rem; }
+p { margin: 0 0 0.75rem; }
+ul { margin: 0 0 0.75rem; padding-left: 1.25rem; }
+li { margin-bottom: 0.375rem; }
+.legal-fecha { color: var(--color-texto-secundario); font-size: 0.875rem; }

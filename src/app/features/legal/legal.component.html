@@ -1,0 +1,33 @@
+<main class="legal">
+  <nav class="legal-nav" aria-label="Textos legales">
+    <a routerLink="/">Genesis Integrales</a>
+    <a routerLink="/legal/terminos">Términos</a>
+    <a routerLink="/legal/privacidad">Privacidad</a>
+  </nav>
+  @if (documento(); as d) {
+    <article>
+      <h1>{{ d.titulo }}</h1>
+      @if (d.vigenteDesde) {
+        <p class="legal-fecha">En vigor desde el {{ d.vigenteDesde | date: 'dd/MM/yyyy' }}</p>
+      } @else {
+        <div class="alert alert-warning" role="note"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>Borrador pendiente de revisión. Todavía no está en vigor.</span></div>
+      }
+      @for (s of d.secciones; track s.titulo) {
+        <section>
+          <h2>{{ s.titulo }}</h2>
+          @for (b of s.bloques; track $index) {
+            @if (b.tipo === 'lista') {
+              <ul>@for (l of b.lineas; track $index) { <li>{{ l }}</li> }</ul>
+            } @else {
+              @for (l of b.lineas; track $index) { <p>{{ l }}</p> }
+            }
+          }
+        </section>
+      }
+    </article>
+  } @else if (error()) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-circle" [size]="18"></i-lucide><span>No se pudo cargar el texto. Recarga la página.</span></div>
+  } @else {
+    <div class="spinner spinner-gold" role="status" aria-label="Cargando"></div>
+  }
+</main>
