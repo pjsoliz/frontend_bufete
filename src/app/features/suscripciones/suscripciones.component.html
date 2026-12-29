@@ -1,0 +1,75 @@
+<div class="suscripciones fade-in">
+  <header class="cabecera-pagina">
+    <div>
+      <div class="cabecera-ceja"><i-lucide name="credit-card" [size]="14"></i-lucide><span>Plataforma</span></div>
+      <h1>Suscripciones</h1>
+      <p>Plan, vencimiento y cupo de IA de cada abogado. Al vencer se apaga la IA; el acceso lo suspendes tú desde Cuentas.</p>
+    </div>
+    <div class="cabecera-acciones">
+      <button type="button" class="btn btn-secondary" (click)="abrir('planes')"><i-lucide name="settings" [size]="16"></i-lucide><span>Planes y precios</span></button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="estado-pagina">
+      <i-lucide name="alert-triangle" [size]="28"></i-lucide>
+      <p>No se pudieron cargar las suscripciones.</p>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (cuentas()) {
+    <div class="filtros" role="group" aria-label="Filtrar por estado">
+      @for (f of filtros; track f.clave) {
+        <button type="button" class="chip" [class.chip-activo]="filtro() === f.clave" [attr.aria-pressed]="filtro() === f.clave" (click)="filtro.set(f.clave)">{{ f.texto }} ({{ contar(f.clave) }})</button>
+      }
+    </div>
+
+    <section class="card tarjeta">
+      @if (visibles().length > 0) {
+        <div class="table-container"><div class="table-responsive" tabindex="0" role="region" aria-label="Suscripciones">
+          <table class="table">
+            <thead><tr><th>Abogado</th><th>Plan</th><th>Estado</th><th>Vencimiento</th><th>IA este mes</th><th class="text-right">Acciones</th></tr></thead>
+            <tbody>
+              @for (c of visibles(); track c.usuarioId) {
+                <tr>
+                  <td>
+                    <a class="cuenta" [routerLink]="['/usuarios', c.usuarioId]">{{ c.nombre }}</a><span class="menor">{{ c.email }}</span>
+                    @if (!c.activo) { <span class="menor">Acceso suspendido</span> }
+                  </td>
+                  <td>@if (c.plan; as p) { {{ p.nombre }}<span class="menor">Bs {{ p.precioMensual | number: '1.2-2' }} al mes</span> } @else { Ninguno }</td>
+                  <td><span class="badge" [class]="estados[c.estado].clase">{{ estados[c.estado].texto }}</span>
+                    @if (c.enPrueba && c.estado !== 'en_prueba') { <span class="menor">Periodo de prueba</span> }
+                  </td>
+                  <td>{{ restante(c) }}@if (c.venceEl) { <span class="menor">{{ c.venceEl | date: 'dd/MM/yyyy' }}</span> }</td>
+                  <td>
+                    @if (c.plan; as p) {
+                      <progress max="100" [value]="uso(c)" [class.agotado]="uso(c) >= 80" [attr.aria-label]="'Cupo de IA usado por ' + c.nombre"></progress>
+                      <span class="menor">{{ uso(c) }} % de {{ p.tokensMes | number }}</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="fila-acciones">
+                      <button type="button" class="btn btn-primary btn-sm" (click)="abrir('pago', c)">Registrar pago</button>
+                      <button type="button" class="btn btn-secondary btn-sm" (click)="abrir('ajuste', c)">Ajustar</button>
+                      <button type="button" class="btn btn-secondary btn-sm" (click)="abrir('historial', c)">Pagos</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div></div>
+      } @else { <div class="vacio"><p>No hay cuentas en este estado.</p></div> }
+    </section>
+  } @else {
+    <div class="estado-pagina"><div class="spinner spinner-gold"></div><p>Cargando suscripciones...</p></div>
+  }
+</div>
+
+<app-modal [abierto]="dialogo() !== null" [titulo]="titulo()" tamano="md" (cerrado)="cerrar()">
+  @switch (dialogo()) {
+    @case ('pago') { @if (elegida(); as c) { <app-pago-form [cuenta]="c" [planes]="elegibles()" (cerrar)="cerrar()" (guardado)="alGuardar($event, 'Pago registrado')" /> } }
+    @case ('ajuste') { @if (elegida(); as c) { <app-ajuste-form [cuenta]="c" [planes]="elegibles()" (cerrar)="cerrar()" (guardado)="alGuardar($event, 'Suscripción actualizada')" /> } }
+    @case ('historial') { @if (elegida(); as c) { <app-pagos-historial [cuenta]="c" (cambiado)="alCambiar($event)" /> } }
+    @case ('planes') { <app-planes [planes]="planes()" (cambiado)="cargar()" /> }
+  }
+</app-modal>

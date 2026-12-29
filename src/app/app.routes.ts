@@ -136,6 +136,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/agente/agente-page/agente-page.component').then(m => m.AgentePageComponent)
       },
       {
+        path: 'suscripciones', title: 'Suscripciones · Genesis Integrales',
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] },
+        loadComponent: () => import('./features/suscripciones/suscripciones.component').then(m => m.SuscripcionesComponent)
+      },
+      {
         path: 'usuarios', title: 'Usuarios · Genesis Integrales',
         canActivate: [roleGuard],
         data: { roles: ['admin'] },

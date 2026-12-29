@@ -45,6 +45,8 @@ export function mensajeErrorTarea(codigo: string | null): string {
   switch (codigo) {
     case 'sin_consentimiento': return MSG_SIN_CONSENTIMIENTO;
     case 'tope_diario': return 'Se alcanzó el límite diario de uso de IA. Inténtalo mañana.';
+    case 'cupo_mensual': return 'Usaste todo el cupo de IA de tu plan este mes. Se renueva el día 1; para ampliarlo antes, escribe al administrador.';
+    case 'suscripcion_vencida': return 'Tu suscripción no está vigente y la IA está en pausa. Tus casos y documentos siguen disponibles. Para reactivarla, escribe al administrador.';
     case 'tarea_perdida': return 'La tarea se interrumpió (el servidor se reinició). Vuelve a generar el borrador.';
     case 'tiempo_agotado': return 'La IA tardó demasiado en responder. Inténtalo de nuevo.';
     case 'salida_invalida': return 'La IA devolvió una respuesta que no se pudo usar. Inténtalo de nuevo.';

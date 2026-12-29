@@ -29,10 +29,25 @@
       <app-tarjeta-metrica icono="users" [valor]="d.cuentas.activas" etiqueta="Cuentas activas" [detalle]="'de ' + d.cuentas.total + ' en total'" />
       <app-tarjeta-metrica icono="check-circle" tono="exito" [valor]="d.cuentas.enUso" etiqueta="En uso" detalle="entraron en los últimos 30 días" />
       <app-tarjeta-metrica icono="pause-circle" tono="alerta" [valor]="d.cuentas.suspendidas" etiqueta="Suspendidas" [detalle]="d.cuentas.sinEstrenar + ' activas sin estrenar'" />
-      <app-tarjeta-metrica icono="bot" tono="dorado" [valor]="(d.ia.tokensMes | number) ?? 0" etiqueta="Tokens de IA este mes" [detalle]="d.ia.tareasMes + ' tareas · ' + d.ia.fallidasMes + ' fallidas'" />
+      <app-tarjeta-metrica icono="bot" tono="dorado" [valor]="(d.ia.tokensMes | number) ?? 0" etiqueta="Tokens de IA este mes" [detalle]="d.ia.tareasMes + ' tareas · ' + d.ia.fallidasMes + ' fallidas' + (d.ia.costoMesUsd === null ? '' : ' · costo aprox. US$ ' + d.ia.costoMesUsd)" />
     </section>
 
+    @if (cobros(); as s) {
+      <section class="rejilla-metricas" aria-label="Suscripciones">
+        <app-tarjeta-metrica icono="wallet" tono="exito" [valor]="'Bs ' + (s.resumen.ingresosMes | number: '1.0-2')" etiqueta="Cobrado este mes" [detalle]="'Bs ' + (s.resumen.ingresoMensualPrevisto | number: '1.0-2') + ' al mes en planes vigentes'" />
+        <app-tarjeta-metrica icono="credit-card" [valor]="s.resumen.alDia" etiqueta="Suscripciones al día" [detalle]="s.resumen.enPrueba + ' en prueba'" />
+        <app-tarjeta-metrica icono="calendar" tono="alerta" [valor]="s.resumen.porVencer" etiqueta="Por vencer" detalle="en los próximos 7 días" />
+        <app-tarjeta-metrica icono="alert-triangle" tono="peligro" [valor]="s.resumen.vencidas" etiqueta="Vencidas" [detalle]="s.resumen.sinPlan + ' sin plan'" />
+      </section>
+    }
+
     <section class="rejilla-2">
+      <div class="card tarjeta">
+        <div class="card-header"><div class="card-title-group"><i-lucide name="wallet" [size]="18"></i-lucide><h2 class="card-title">Ingresos por mes (Bs)</h2></div><a routerLink="/suscripciones" class="btn btn-secondary btn-sm">Ver suscripciones</a></div>
+        @if (hayIngresos()) {
+          <app-grafica tipo="barras" [etiquetas]="etiquetas()" [series]="serieIngresos()" descripcion="Ingresos por mes en bolivianos" />
+        } @else { <div class="vacio"><p>Aún no hay pagos registrados en este periodo.</p></div> }
+      </div>
       <div class="card tarjeta">
         <div class="card-header"><div class="card-title-group"><i-lucide name="user-plus" [size]="18"></i-lucide><h2 class="card-title">Cuentas nuevas por mes</h2></div></div>
         <app-grafica tipo="barras" [etiquetas]="etiquetas()" [series]="serieAltas()" descripcion="Cuentas nuevas por mes" />

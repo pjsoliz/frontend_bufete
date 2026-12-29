@@ -1,0 +1,45 @@
+<form [formGroup]="form" (ngSubmit)="enviar()" class="formulario">
+  @if (error()) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>{{ error() }}</span></div>
+  }
+  <p>Pago de <strong>{{ cuenta().nombre }}</strong>.
+    @if ((cuenta().diasRestantes ?? -1) >= 0) { Los meses se suman a partir del {{ cuenta().venceEl | date: 'dd/MM/yyyy' }}. } @else { Los meses cuentan desde hoy. }
+  </p>
+  <div class="fila">
+    <div class="form-group">
+      <label class="form-label" for="pago-plan">Plan</label>
+      <select id="pago-plan" class="form-control" formControlName="planId">
+        @for (p of planes(); track p.id) { <option [value]="p.id">{{ p.nombre }}</option> }
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="pago-meses">Meses</label>
+      <select id="pago-meses" class="form-control" formControlName="meses">
+        @for (m of duraciones; track m) { <option [ngValue]="m">{{ m }} {{ m === 1 ? 'mes' : 'meses' }}</option> }
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="pago-monto">Monto recibido (Bs)</label>
+      <input id="pago-monto" type="number" min="0" step="0.01" class="form-control" formControlName="monto" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="pago-metodo">Forma de pago</label>
+      <select id="pago-metodo" class="form-control" formControlName="metodo">
+        @for (m of metodos; track m[0]) { <option [value]="m[0]">{{ m[1] }}</option> }
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="pago-fecha">Fecha del pago</label>
+      <input id="pago-fecha" type="date" class="form-control" formControlName="pagadoEl" [max]="hoy" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="pago-referencia">Referencia (opcional)</label>
+      <input id="pago-referencia" type="text" maxlength="120" class="form-control" formControlName="referencia" placeholder="N.º de comprobante" />
+    </div>
+  </div>
+  <p class="nota">Esto solo registra un pago que ya recibiste; no cobra nada.</p>
+  <div class="acciones">
+    <button type="button" class="btn btn-secondary" (click)="cerrar.emit()" [disabled]="enviando()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="enviando()"><i-lucide name="check" [size]="16"></i-lucide><span>Registrar pago</span></button>
+  </div>
+</form>

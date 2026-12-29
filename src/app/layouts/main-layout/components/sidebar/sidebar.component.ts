@@ -8,7 +8,11 @@ interface EnlaceMenu { ruta: string; icono: string; texto: string; ayuda: string
 
 const INICIO: EnlaceMenu = { ruta: '/analiticas', icono: 'chart-no-axes-combined', texto: 'Analíticas', ayuda: 'Analíticas' };
 /** El administrador lleva las cuentas; los expedientes son solo de cada abogado. */
-const MENU_ADMIN: EnlaceMenu[] = [INICIO, { ruta: '/usuarios', icono: 'users', texto: 'Cuentas', ayuda: 'Cuentas de los abogados' }];
+const MENU_ADMIN: EnlaceMenu[] = [
+  INICIO,
+  { ruta: '/usuarios', icono: 'users', texto: 'Cuentas', ayuda: 'Cuentas de los abogados' },
+  { ruta: '/suscripciones', icono: 'credit-card', texto: 'Suscripciones', ayuda: 'Suscripciones y pagos' }
+];
 const MENU_ABOGADO: EnlaceMenu[] = [
   INICIO,
   { ruta: '/citas', icono: 'calendar', texto: 'Citas Jurídicas', ayuda: 'Citas jurídicas' },

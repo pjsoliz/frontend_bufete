@@ -56,6 +56,7 @@ export const PASOS_ADMIN: readonly { titulo: string; detalle: string }[] = [
   { titulo: 'Crea la cuenta', detalle: 'En Cuentas pulsa «Nueva cuenta» y escribe el nombre y el correo del abogado.' },
   { titulo: 'Entrega el enlace', detalle: 'Copia el enlace de acceso y envíaselo. Vale una sola vez, durante 48 horas.' },
   { titulo: 'El abogado crea su contraseña', detalle: 'La escribe él al abrir el enlace. Tú no la ves en ningún momento.' },
+  { titulo: 'Registra sus pagos', detalle: 'La cuenta empieza con 14 días de prueba. Cuando te pague, regístralo en Suscripciones y se suman los meses.' },
   { titulo: 'Sigue el uso', detalle: 'En Analíticas ves cuántas cuentas hay, quién entra y cuánto consume cada una de IA.' }
 ];
 
@@ -65,6 +66,12 @@ export const SECCIONES_ADMIN: readonly SeccionAyuda[] = [
     { pregunta: '¿Cómo quito el acceso a quien no paga?', respuesta: 'En Cuentas pulsa «Suspender Acceso». Sale del sistema al momento y no se borra nada; al reactivar la cuenta encuentra todo como lo dejó.' },
     { pregunta: '¿Por qué no puedo eliminar una cuenta?', respuesta: 'Una cuenta con expedientes no se elimina, porque se perderían datos de clientes. Suspéndela.' },
     { pregunta: 'Un abogado olvidó su contraseña, ¿qué hago?', respuesta: 'En Cuentas pulsa la llave «Enlace de acceso» y envíale el enlace. Su contraseña anterior sigue valiendo hasta que lo use.' }
+  ] },
+  { id: 'suscripciones', titulo: 'Suscripciones', icono: 'credit-card', preguntas: [
+    { pregunta: '¿El sistema cobra solo?', respuesta: 'No. Cobras tú por QR, transferencia o efectivo y lo anotas con «Registrar pago». Los meses se suman al final de lo que ya tenía pagado.' },
+    { pregunta: '¿Qué pasa cuando vence una suscripción?', respuesta: 'Se apaga la IA de esa cuenta. El abogado sigue entrando a sus casos. Si quieres cortar también el acceso, suspende la cuenta en Cuentas.' },
+    { pregunta: '¿Cómo cambio precios o el cupo de IA?', respuesta: 'En Suscripciones pulsa «Planes y precios». El cupo nuevo vale desde ese momento y los pagos ya registrados no cambian.' },
+    { pregunta: 'Registré mal un pago, ¿qué hago?', respuesta: 'Abre «Pagos» en su fila y anula el último. La suscripción vuelve a como estaba y la anulación queda en el historial.' }
   ] },
   { id: 'analiticas', titulo: 'Analíticas', icono: 'chart-no-axes-combined', preguntas: [
     { pregunta: '¿Qué significa «En uso»?', respuesta: 'Cuentas activas que entraron al menos una vez en los últimos 30 días.' },

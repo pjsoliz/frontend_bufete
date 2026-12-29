@@ -17,7 +17,7 @@ export interface CuentaPlataforma {
 
 export interface ResumenPlataforma {
   cuentas: { total: number; activas: number; suspendidas: number; enUso: number; sinEstrenar: number };
-  ia: { tokensMes: number; tareasMes: number; fallidasMes: number };
+  ia: { tokensMes: number; tareasMes: number; fallidasMes: number; costoMesUsd: number | null };
   porMes: Array<{ mes: string; altas: number; tokens: number; tareas: number }>;
   porCuenta: CuentaPlataforma[];
 }

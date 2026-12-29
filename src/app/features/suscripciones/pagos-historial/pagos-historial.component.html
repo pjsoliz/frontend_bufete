@@ -1,0 +1,33 @@
+<div class="formulario">
+  @if (error()) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>{{ error() }}</span></div>
+  }
+  @if (pagos(); as lista) {
+    @for (p of lista; track p.id) {
+      <article class="pago" [class.pago-anulado]="p.anulado">
+        <div class="pago-cabeza">
+          <strong>Bs {{ p.monto | number: '1.2-2' }}</strong>
+          @if (p.anulado) { <span class="badge badge-danger">Anulado</span> }
+          <span class="pago-fecha">{{ p.pagadoEl | date: 'dd/MM/yyyy' }}</span>
+        </div>
+        <p class="nota">
+          {{ p.plan }} · {{ p.meses }} {{ p.meses === 1 ? 'mes' : 'meses' }} · {{ metodos[p.metodo] }}@if (p.referencia) { · {{ p.referencia }} }
+        </p>
+        <p class="nota">Cubre del {{ p.cubreDesde | date: 'dd/MM/yyyy' }} al {{ p.cubreHasta | date: 'dd/MM/yyyy' }}</p>
+        @if (p.anulado) { <p class="nota">Motivo: {{ p.anuladoMotivo }}</p> }
+        @if (anulando() === p.id) {
+          <div class="form-group">
+            <label class="form-label" for="motivo-anular">¿Por qué lo anulas?</label>
+            <input id="motivo-anular" type="text" maxlength="200" class="form-control" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" placeholder="Ej.: se registró dos veces" />
+          </div>
+          <div class="acciones">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="anulando.set('')" [disabled]="enviando()">Cancelar</button>
+            <button type="button" class="btn btn-danger btn-sm" (click)="anular(p.id)" [disabled]="enviando()">Anular el pago</button>
+          </div>
+        } @else if (p.anulable) {
+          <button type="button" class="btn btn-secondary btn-sm pago-boton" (click)="empezar(p.id)"><i-lucide name="undo-2" [size]="14"></i-lucide><span>Anular</span></button>
+        }
+      </article>
+    } @empty { <p class="nota">Esta cuenta todavía no tiene pagos registrados.</p> }
+  } @else if (!error()) { <p class="nota">Cargando pagos...</p> }
+</div>

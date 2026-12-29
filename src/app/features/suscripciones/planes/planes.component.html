@@ -1,0 +1,45 @@
+<div class="formulario">
+  @if (error()) {
+    <div class="alert alert-danger" role="alert"><i-lucide name="alert-triangle" [size]="18"></i-lucide><span>{{ error() }}</span></div>
+  }
+  @if (editando()) {
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
+      <div class="form-group">
+        <label class="form-label" for="plan-nombre">Nombre</label>
+        <input id="plan-nombre" type="text" maxlength="60" class="form-control" formControlName="nombre" />
+      </div>
+      <div class="fila">
+        <div class="form-group">
+          <label class="form-label" for="plan-precio">Precio por mes (Bs)</label>
+          <input id="plan-precio" type="number" min="0" step="0.01" class="form-control" formControlName="precioMensual" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="plan-tokens">Tokens de IA por mes</label>
+          <input id="plan-tokens" type="number" min="0" step="10000" class="form-control" formControlName="tokensMes" />
+        </div>
+      </div>
+      <p class="nota">Equivale a unas {{ tareas(form.controls.tokensMes.value) | number }} tareas de IA al mes. El cambio vale desde ya para las cuentas con este plan.</p>
+      <div class="acciones">
+        <button type="button" class="btn btn-secondary" (click)="editando.set('')" [disabled]="enviando()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="enviando()">Guardar plan</button>
+      </div>
+    </form>
+  } @else {
+    @for (p of planes(); track p.id) {
+      <article class="plan">
+        <div>
+          <strong>{{ p.nombre }}</strong>
+          @if (!p.activo) { <span class="badge badge-danger">No se ofrece</span> }
+          <p>Bs {{ p.precioMensual | number: '1.2-2' }} al mes</p>
+          <p class="nota">{{ p.tokensMes | number }} tokens (unas {{ tareas(p.tokensMes) | number }} tareas) · {{ p.cuentas }} {{ p.cuentas === 1 ? 'cuenta' : 'cuentas' }}</p>
+        </div>
+        <div class="plan-acciones">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="editar(p)">Editar</button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="alternar(p)" [disabled]="enviando()">{{ p.activo ? 'Dejar de ofrecer' : 'Volver a ofrecer' }}</button>
+        </div>
+      </article>
+    }
+    <p class="nota">Las cuentas nuevas empiezan con 14 días de prueba en el plan más barato que ofrezcas.</p>
+    <div class="acciones"><button type="button" class="btn btn-primary" (click)="editar(null)"><i-lucide name="plus" [size]="16"></i-lucide><span>Nuevo plan</span></button></div>
+  }
+</div>
