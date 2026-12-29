@@ -21,6 +21,8 @@ export class ModalComponent {
   readonly abierto = input(false);
   readonly titulo = input('');
   readonly tamano = input<'sm' | 'md' | 'lg' | 'xl'>('md');
+  /** Sin botón X: para lo que hay que responder. */
+  readonly fijo = input(false);
   readonly cerrado = output<void>();
 
   readonly idTitulo = `modal-titulo-${++contador}`;
@@ -44,6 +46,19 @@ export class ModalComponent {
     evento.preventDefault();
     if (document.querySelector('.swal2-container')) return;
     this.cerrado.emit();
+  }
+
+  /**
+   * El navegador puede cerrar el diálogo por su cuenta (un segundo Esc no se puede cancelar). Se avisa al padre y, si
+   * decide mantenerlo abierto, se vuelve a mostrar: así lo que se ve coincide siempre con `abierto`.
+   */
+  alCerrarse(): void {
+    if (!this.abierto()) return;
+    if (!document.querySelector('.swal2-container')) this.cerrado.emit();
+    setTimeout(() => {
+      const el = this.dialogo()?.nativeElement;
+      if (el && this.abierto() && !el.open) el.showModal();
+    });
   }
 
   /** Clic sobre el fondo (el propio `<dialog>`, no su contenido). */
